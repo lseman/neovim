@@ -1,6 +1,5 @@
 return {
     { import = "plugins.editor.flash" },
-    { import = "plugins.editor.claudecode" },
     { import = "plugins.editor.grug-far" },
     { import = "plugins.editor.kulala" },
     { import = "plugins.editor.md" },
@@ -8,6 +7,7 @@ return {
     { import = "plugins.editor.nabla" },
     { import = "plugins.editor.todo" },
     { import = "plugins.editor.ts-comments" },
-    { import = "plugins.editor.treesitter-context" },
     { import = "plugins.editor.treesitter" },
+    { import = "plugins.editor.treesitter-context" },
+    { import = "plugins.editor.neotest" },
 }

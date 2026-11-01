@@ -1,6 +1,7 @@
 local ensure_installed = {
     "c",
     "cpp",
+    "rust",
     "lua",
     "vimdoc",
     "query",
@@ -39,6 +40,7 @@ return {
     "nvim-treesitter/nvim-treesitter",
     lazy = false,
     build = ":TSUpdate",
+    opts = { ensure_installed = ensure_installed },
     dependencies = {
         {
             "JoosepAlviste/nvim-ts-context-commentstring",
@@ -97,13 +99,13 @@ return {
         },
     },
 
-    config = function()
+    config = function(_, opts)
         local treesitter = require "nvim-treesitter"
 
         -- `main` is a full rewrite: setup now only configures the install path.
         -- Parsers and queries live together under stdpath("data")/site.
         treesitter.setup()
-        treesitter.install(ensure_installed)
+        treesitter.install(opts.ensure_installed)
 
         local group = vim.api.nvim_create_augroup("TreesitterFeatures", { clear = true })
         vim.api.nvim_create_autocmd("FileType", {
@@ -198,102 +200,9 @@ return {
             desc = "Force full reparse+redraw so new markdown/quarto code-fence injections highlight immediately",
         })
 
-        -- `main` nvim-treesitter also dropped incremental_selection. This is
-        -- a small native reimplementation: <C-Space> expands the visual
-        -- selection outward node by node, <BS> shrinks back.
-        do
-            ---@type table<integer, [integer, integer, integer, integer][]>
-            local stacks = {}
-
-            local function node_range(bufnr, node)
-                local srow, scol, erow, ecol = node:range()
-                if ecol == 0 then
-                    erow = math.max(erow - 1, srow)
-                    ecol = #(vim.api.nvim_buf_get_lines(bufnr, erow, erow + 1, false)[1] or "")
-                end
-                return { srow, scol, erow, ecol }
-            end
-
-            local function select_range(range)
-                local srow, scol, erow, ecol = range[1], range[2], range[3], range[4]
-                local mode = vim.api.nvim_get_mode().mode
-                if mode:match "^[vV\22]" then
-                    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "nx", false)
-                end
-                vim.api.nvim_win_set_cursor(0, { srow + 1, scol })
-                vim.cmd "normal! v"
-                vim.api.nvim_win_set_cursor(0, { erow + 1, math.max(ecol - 1, 0) })
-            end
-
-            local function ranges_equal(a, b)
-                return a and b and a[1] == b[1] and a[2] == b[2] and a[3] == b[3] and a[4] == b[4]
-            end
-
-            local function expand_selection()
-                local bufnr = vim.api.nvim_get_current_buf()
-                local mode = vim.api.nvim_get_mode().mode
-                local stack = stacks[bufnr]
-
-                if not mode:match "^[vV\22]" or not stack or #stack == 0 then
-                    local node = vim.treesitter.get_node { include_anonymous = true }
-                    if not node then
-                        vim.notify("No Tree-sitter node at cursor", vim.log.levels.WARN)
-                        return
-                    end
-                    local range = node_range(bufnr, node)
-                    stacks[bufnr] = { range }
-                    select_range(range)
-                    return
-                end
-
-                local current = stack[#stack]
-
-                -- The point at `current`'s start may belong to a smaller,
-                -- unrelated node (e.g. current is itself an identifier), so
-                -- first climb to the node that actually contains the whole
-                -- current range before climbing further outward from it.
-                local node =
-                    vim.treesitter.get_node { bufnr = bufnr, pos = { current[1], current[2] }, include_anonymous = true }
-                local range
-                while node do
-                    range = node_range(bufnr, node)
-                    local contains = range[1] <= current[1]
-                        and range[3] >= current[3]
-                        and (range[1] < current[1] or range[2] <= current[2])
-                        and (range[3] > current[3] or range[4] >= current[4])
-                    if contains then
-                        break
-                    end
-                    node = node:parent()
-                end
-
-                while node and ranges_equal(range, current) do
-                    node = node:parent()
-                    if node then
-                        range = node_range(bufnr, node)
-                    end
-                end
-
-                if not node then
-                    vim.notify("Already at the outermost node", vim.log.levels.INFO)
-                    return
-                end
-
-                table.insert(stack, range)
-                select_range(range)
-            end
-
-            local function shrink_selection()
-                local stack = stacks[vim.api.nvim_get_current_buf()]
-                if not stack or #stack < 2 then
-                    return
-                end
-                table.remove(stack)
-                select_range(stack[#stack])
-            end
-
-            vim.keymap.set({ "n", "x" }, "<C-Space>", expand_selection, { desc = "Expand Tree-sitter selection" })
-            vim.keymap.set("x", "<BS>", shrink_selection, { desc = "Shrink Tree-sitter selection" })
-        end
+        -- Incremental selection uses Neovim 0.12 defaults: an/in, ]n/[n, ]N/[N.
+        vim.keymap.set("x", "<C-Space>", function()
+            vim.treesitter.select("parent", vim.v.count1)
+        end, { desc = "Expand syntax selection", nowait = true })
     end,
 }

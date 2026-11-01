@@ -112,15 +112,32 @@ assert(help_count == 3, "detached clients do not trigger help")
 api.nvim_get_mode = real_mode
 
 -- Exercise the actual lazy config callback and on_attach wiring without plugins.
-package.preload["blink.cmp"] = function() return { get_lsp_capabilities = function() return {} end } end
+local blink_loaded = false
+package.preload["blink.cmp"] = function()
+    blink_loaded = true
+    return { get_lsp_capabilities = function() return {} end }
+end
 package.preload["clangd_extensions"] = function() return { setup = function() end } end
 package.preload["cmake-tools"] = function() return { setup = function() end } end
-local attach
-vim.lsp.config = function(name, opts) if name == "*" then attach = opts.on_attach end end
+local attach, capabilities
+vim.lsp.config = function(name, opts)
+    if name == "*" then
+        attach = opts.on_attach
+        capabilities = opts.capabilities
+    end
+end
 vim.lsp.enable = function() end
 vim.lsp.inlay_hint.enable = function() end
 require("plugins.lsp.lspconfig")[1].config()
 assert(type(attach) == "function")
+assert(not blink_loaded, "LSP setup must not load blink.cmp")
+local completion = capabilities.textDocument.completion
+assert(completion.completionItem.snippetSupport, "snippet support is advertised before blink loads")
+assert(vim.tbl_contains(completion.completionItem.resolveSupport.properties, "detail"))
+assert(vim.tbl_contains(completion.completionItem.resolveSupport.properties, "data"))
+assert(vim.tbl_contains(completion.completionList.itemDefaults, "commitCharacters"))
+assert(completion.completionItem.insertTextModeSupport.valueSet[1] == 1)
+assert(capabilities.textDocument.foldingRange, "native capabilities remain available")
 attach(client, source)
 local found = false
 for _, map in ipairs(api.nvim_buf_get_keymap(source, "n")) do

@@ -2,7 +2,6 @@ return {
     {
         "echasnovski/mini.map",
         version = false,
-    event = "User FilePost",
 
         keys = {
             {

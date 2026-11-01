@@ -13,14 +13,6 @@
 | ` /` | Comment: toggle line | global | `gcc` |
 | ` :` | Command History | global | `lua/callback` |
 | ` S` | Select Scratch Buffer | global | `lua/callback` |
-| ` aC` | Claude: Continue | global | `<cmd>ClaudeCode --continue<cr>` |
-| ` aa` | Claude: Accept diff | global | `<cmd>ClaudeCodeDiffAccept<cr>` |
-| ` ab` | Claude: Add current buffer | global | `<cmd>ClaudeCodeAdd %<cr>` |
-| ` ac` | Claude: Toggle Claude | global | `<cmd>ClaudeCode<cr>` |
-| ` ad` | Claude: Deny diff | global | `<cmd>ClaudeCodeDiffDeny<cr>` |
-| ` af` | Claude: Focus Claude | global | `<cmd>ClaudeCodeFocus<cr>` |
-| ` am` | Claude: Select model | global | `<cmd>ClaudeCodeSelectModel<cr>` |
-| ` ar` | Claude: Resume | global | `<cmd>ClaudeCode --resume<cr>` |
 | ` bD` | Close other buffers | global | `lua/callback` |
 | ` bd` | Close buffer | global | `lua/callback` |
 | ` cR` | Rename File | global | `lua/callback` |
@@ -282,7 +274,6 @@
 | Key | Description | Scope | Action |
 | --- | --- | --- | --- |
 | ` /` | Comment: toggle selection | global | `gc` |
-| ` as` | Claude: Send to Claude | global | `<cmd>ClaudeCodeSend<cr>` |
 | ` ca` | Code Action | global | `lua/callback` |
 | ` mc` | Evaluate visual selection | global | `lua/callback` |
 | ` qv` | Quarto: Run selection | global | `lua/callback` |

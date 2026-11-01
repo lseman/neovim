@@ -2,7 +2,16 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
+-- The picker persists selections: never let a test overwrite the user's theme.
+local original_stdpath = vim.fn.stdpath
+local test_data = vim.fn.tempname()
+vim.fn.mkdir(test_data, "p")
+vim.fn.stdpath = function(kind)
+    if kind == "data" then return test_data end
+    return original_stdpath(kind)
+end
 local picker = require "config.themes"
+vim.fn.stdpath = original_stdpath
 local origin = api.nvim_get_current_win()
 local original_completion = vim.fn.getcompletion
 vim.fn.getcompletion = function(_, kind)
@@ -53,6 +62,7 @@ assert(api.nvim_win_get_cursor(preview)[1] == 2)
 assert(api.nvim_win_get_cursor(input)[1] == 1)
 key(input_buf, "i", "<CR>")
 assert(vim.g.colors_name == "evening", "selected theme applied")
+assert(vim.fn.readfile(test_data .. "/theme_picker_last.txt")[1] == "evening", "selection saved in isolated test data")
 assert(#api.nvim_list_wins() == 1 and not api.nvim_buf_is_valid(input_buf))
 picker.close()
 picker.toggle()
@@ -71,4 +81,5 @@ input, preview = windows()
 assert(api.nvim_buf_line_count(api.nvim_win_get_buf(preview)) > 1, "real colorscheme discovery works")
 picker.toggle()
 assert(#api.nvim_list_wins() == 1)
+vim.fn.delete(test_data, "rf")
 print("PASS: discovery, previews, active theme, literal filtering, navigation, selection, close/reopen, window cleanup")

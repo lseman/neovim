@@ -193,7 +193,7 @@ map(
 map("v", "<Tab>", ">gv", default_opts)
 map("v", "<S-Tab>", "<gv", default_opts)
 
--- ── 6. Search / Picker (Snacks) ────────────────────────────────────────────
+-- ── 5. Search / Picker (Snacks) ────────────────────────────────────────────
 
 map(
     "n",
@@ -304,7 +304,7 @@ map(
     })
 )
 
--- ── 8. Plugins & Utilities ─────────────────────────────────────────────
+-- ── 6. Plugins & Utilities ─────────────────────────────────────────────
 
 map(
     "n",
@@ -345,7 +345,7 @@ map(
     })
 )
 
--- ── 9. Quickfix / Location List Navigation ─────────────────────────────────
+-- ── 7. Quickfix / Location List Navigation ─────────────────────────────────
 
 -- Quickfix navigation
 map("n", "]q", function()
@@ -363,7 +363,7 @@ map("n", "[l", function()
     vim.fn.lprev()
 end, { desc = "Previous location" })
 
--- ── 10. Buffer Navigation ────────────────────────────────────────────────
+-- ── 8. Buffer Navigation ────────────────────────────────────────────────
 
 -- Buffer navigation with Tab/Shift-Tab (when barbar.nvim is disabled)
 map("n", "<Tab>", function()
@@ -410,7 +410,7 @@ map("n", "<leader>bD", function()
     end
 end, { desc = "Close other buffers" })
 
--- ── 11. Diagnostics ───────────────────────────────────────────────────────
+-- ── 9. Diagnostics ───────────────────────────────────────────────────────
 
 map("n", "<leader>cd", function()
     Snacks.picker.diagnostics()
@@ -423,6 +423,109 @@ end, { desc = "Next diagnostic" })
 map("n", "<leader>cp", function()
     vim.diagnostic.jump({ count = -1 })
 end, { desc = "Previous diagnostic" })
+
+-- ── 10. Tests (Neotest) ─────────────────────────────────────────────────────
+
+map(
+    "n",
+    "<leader>tt",
+    function()
+        require("neotest").run.run()
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Run test",
+    })
+)
+
+map(
+    "n",
+    "<leader>tT",
+    function()
+        require("neotest").run.run(vim.fn.expand "%")
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Run all tests in file",
+    })
+)
+
+map(
+    "n",
+    "<leader>tr",
+    function()
+        require("neotest").run.run {
+            strategy = {
+                id = "floating",
+                height = 12,
+                width = 80,
+            },
+        }
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Run last test",
+    })
+)
+
+map(
+    "n",
+    "<leader>tv",
+    function()
+        require("neotest").output.open {
+            enter = true,
+            height = 12,
+        }
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Toggle output panel",
+    })
+)
+
+map(
+    "n",
+    "<leader>tn",
+    function()
+        require("neotest").jump.next()
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Next test",
+    })
+)
+
+map(
+    "n",
+    "<leader>tp",
+    function()
+        require("neotest").jump.prev()
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Previous test",
+    })
+)
+
+map(
+    "n",
+    "<leader>tw",
+    function()
+        require("neotest").watch.toggle(vim.fn.expand "%")
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Toggle watch mode",
+    })
+)
+
+map(
+    "n",
+    "<leader>td",
+    function()
+        require("neotest").run.run {
+            strategy = {
+                id = "dap",
+            },
+        }
+    end,
+    vim.tbl_extend("force", default_opts, {
+        desc = "Debug test",
+    })
+)
 
 -- ── Cheatsheet ──────────────────────────────────────────────────────────────
 map(

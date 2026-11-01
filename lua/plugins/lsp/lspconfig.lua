@@ -19,8 +19,20 @@ return {
         config = function()
             local interactive_rename = require "plugins.lsp.interactive-rename"
             local signature = require "plugins.lsp.signature"
-            local ok, blink = pcall(require, "blink.cmp")
-            local capabilities = ok and blink.get_lsp_capabilities() or vim.lsp.protocol.make_client_capabilities()
+            -- Advertise completion support before servers initialize without
+            -- loading blink ahead of its InsertEnter/CmdlineEnter triggers.
+            -- Neovim 0.12 supplies the base; these fields match blink v2.
+            local capabilities = vim.lsp.protocol.make_client_capabilities()
+            local completion = capabilities.textDocument.completion
+            completion.completionItem.resolveSupport.properties = {
+                "documentation", "detail", "additionalTextEdits", "command", "data",
+            }
+            completion.completionItem.insertTextModeSupport = { valueSet = { 1 } }
+            completion.completionList.itemDefaults = {
+                "commitCharacters", "editRange", "insertTextFormat", "insertTextMode", "data",
+            }
+            completion.contextSupport = true
+            completion.insertTextMode = 1
 
             local function diagnostic_jump(count)
                 return function()

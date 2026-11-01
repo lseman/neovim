@@ -54,7 +54,7 @@ Keep plugin-specific bindings with the plugin spec and global editor bindings in
 | Editing | Treesitter, mini.map, Grug Far, TODO comments, render-markdown, Nabla, Kulala |
 | Completion | blink.cmp, LuaSnip, nvim-autopairs |
 | Language tooling | nvim-lspconfig, Mason, lazydev, Conform; local rename/signature helpers |
-| AI | Claude Code integration and Copilot through native LSP inline completion |
+| AI | Copilot through native LSP inline completion |
 | Git | Gitsigns and Snacks Git/Lazygit integrations |
 | Notebooks | Molten, Jupytext, Quarto, Otter |
 
@@ -63,3 +63,9 @@ The Python provider tries the dedicated `stdpath("data")/python-host/bin/python`
 ## Validation
 
 See [tests/README.md](tests/README.md) for the headless checks. They exercise configuration behavior without installing plugins or starting real language servers; dashboard and plugin-spec checks require the corresponding plugins to be installed already.
+
+## Syntax selection
+
+Use `vaf` to select a function, then press Ctrl+Space in Visual mode to expand to its parent syntax node. Repeated Ctrl+Space presses expand further.
+
+Use Neovim 0.12’s native Tree-sitter selection: `van` starts selecting a node; in Visual mode, `an` expands and `in` shrinks. `]n`/`[n` move between nodes, and `]N`/`[N` extend to sibling nodes. The former normal-mode `<C-Space>` and visual `<BS>` selection mappings are removed. Function/class text objects (`af`, `if`, `ac`, `ic`) remain available.
