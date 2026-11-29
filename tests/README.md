@@ -72,3 +72,5 @@ uv pip compile --python-version 3.12 --generate-hashes tests/integration/require
 ```
 
 `ui.lua` checks semantic highlights across theme changes, shared popup and completion borders, and diagnostic icons. `theme-palettes.lua` exercises real background sampling and cache reuse in a fresh Neovim process, source/lock/style/background invalidation, corrupt-cache recovery, superseded workers, picker close races, and sampler launch failure. Its temporary cache is isolated from the user's palette cache.
+
+`tab-buffers.lua` checks independent tab membership, navigation, new/cloned tabs, shared and modified buffers, split preservation, safe close-others, utility buffers, reloads, and picker actions. `tab-picker.lua` uses the installed Snacks picker to verify per-tab filtering and the All Buffers shortcut. `tabline.lua` uses the installed `lualine.nvim` to check rendering and positional jumps against the same membership list. CI installs the locked Lualine revision alongside the other test plugins.

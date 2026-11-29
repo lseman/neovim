@@ -69,6 +69,7 @@ return {
             enabled = true,
             ui_select = true,
             sources = {
+                buffers = require("editor.tab_buffers").picker_options(),
                 files = {
                     hidden = true,
                     ignored = false,
@@ -263,6 +264,21 @@ return {
                 Snacks.picker.buffers()
             end,
             desc = "Buffers",
+        },
+        {
+            "<leader>fB",
+            function()
+                Snacks.picker.buffers({
+                    title = "All buffers",
+                    filter = {
+                        filter = function()
+                            return true
+                        end,
+                    },
+                    actions = { bufdelete = require("snacks.picker.actions").bufdelete },
+                })
+            end,
+            desc = "All Buffers",
         },
         {
             "<leader>fc",

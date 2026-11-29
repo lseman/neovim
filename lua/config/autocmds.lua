@@ -178,6 +178,7 @@ function M.setup()
     })
 
     require("editor.folding").setup()
+    require("editor.tab_buffers").setup()
     -- ============================================================
     -- TSInstallAll: install all Treesitter parsers from ensure_installed list
     -- ============================================================

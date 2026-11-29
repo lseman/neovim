@@ -25,7 +25,7 @@ jobs:
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       - name: Install locked test plugins
         run: |
-          for repo in folke/lazy.nvim folke/snacks.nvim stevearc/conform.nvim benlubas/molten-nvim; do
+          for repo in folke/lazy.nvim folke/snacks.nvim stevearc/conform.nvim benlubas/molten-nvim nvim-lualine/lualine.nvim; do
             name=${repo##*/}
             revision=$(jq -er --arg name "$name" '.[$name].commit' lazy-lock.json)
             dir="$XDG_DATA_HOME/nvim/lazy/$name"

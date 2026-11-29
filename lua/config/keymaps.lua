@@ -5,6 +5,7 @@ function M.setup()
     -- Simplified – no custom nmap/imap/vmap helpers
     -- Track this module's mappings so reload can remove obsolete bindings.
     local map = require("editor.mappings").reset "config.keymaps"
+    local buffers = require "editor.tab_buffers"
     local default_opts = {
         noremap = true,
         silent = true,
@@ -151,20 +152,17 @@ function M.setup()
 
     -- ── 3. Buffers & Tabs ──────────────────────────────────────────────────
 
-    map("n", "<C-]>", "<cmd>bnext<CR>", default_opts)
-    map("n", "<A-[>", "<cmd>bprevious<CR>", default_opts)
+    map("n", "<C-]>", function()
+        buffers.cycle(1)
+    end, default_opts)
+    map("n", "<A-[>", function()
+        buffers.cycle(-1)
+    end, default_opts)
 
     -- Buffer 1–9
     for i = 1, 9 do
         map("n", "<C-" .. i .. ">", function()
-            local bufs = vim.fn.getbufinfo({
-                buflisted = 1,
-            })
-            if i <= #bufs then
-                vim.cmd("buffer " .. bufs[i].bufnr)
-            else
-                vim.notify("No buffer #" .. i, vim.log.levels.WARN)
-            end
+            buffers.go(i)
         end, {
             noremap = true,
             silent = true,
@@ -224,7 +222,7 @@ function M.setup()
         "n",
         ",",
         function()
-            Snacks.picker.buffers()
+            Snacks.picker.buffers(buffers.picker_options())
         end,
         vim.tbl_extend("force", default_opts, {
             desc = "Buffers",
@@ -368,50 +366,16 @@ function M.setup()
 
     -- ── 10. Buffer Navigation ────────────────────────────────────────────────
 
-    -- Buffer navigation with Tab/Shift-Tab (when barbar.nvim is disabled)
     map("n", "<Tab>", function()
-        local bufs = vim.fn.getbufinfo({ buflisted = 1 })
-        if #bufs <= 1 then
-            return
-        end
-        local cur = vim.api.nvim_win_get_buf(0)
-        for i, b in ipairs(bufs) do
-            if b.bufnr == cur and i < #bufs then
-                vim.cmd "bnext"
-                return
-            end
-        end
-        vim.cmd "bfirst"
+        buffers.cycle(1)
     end, { desc = "Next buffer" })
     map("n", "<S-Tab>", function()
-        local bufs = vim.fn.getbufinfo({ buflisted = 1 })
-        if #bufs <= 1 then
-            return
-        end
-        local cur = vim.api.nvim_win_get_buf(0)
-        for i, b in ipairs(bufs) do
-            if b.bufnr == cur and i > 1 then
-                vim.cmd "bprevious"
-                return
-            end
-        end
-        vim.cmd "blast"
+        buffers.cycle(-1)
     end, { desc = "Previous buffer" })
-
-    -- Close buffer with <leader>bd
     map("n", "<leader>bd", function()
-        vim.cmd "bdelete"
+        buffers.close()
     end, { desc = "Close buffer" })
-
-    -- Close all buffers except current
-    map("n", "<leader>bD", function()
-        local bufs = vim.api.nvim_list_bufs()
-        for _, bufnr in ipairs(bufs) do
-            if vim.api.nvim_buf_is_loaded(bufnr) and bufnr ~= vim.api.nvim_get_current_buf() then
-                vim.api.nvim_buf_delete(bufnr, { force = true })
-            end
-        end
-    end, { desc = "Close other buffers" })
+    map("n", "<leader>bD", buffers.close_others, { desc = "Close other buffers in tab" })
 
     -- ── 11. Diagnostics ───────────────────────────────────────────────────────
 

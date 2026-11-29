@@ -16,7 +16,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;:</code> | Command History | global |
 | <code>&lt;leader&gt;S</code> | Select Scratch Buffer | global |
 | <code>&lt;leader&gt;T</code> | Theme Picker | global |
-| <code>&lt;leader&gt;bD</code> | Close other buffers | global |
+| <code>&lt;leader&gt;bD</code> | Close other buffers in tab | global |
 | <code>&lt;leader&gt;bd</code> | Close buffer | global |
 | <code>&lt;leader&gt;cR</code> | Rename File | global |
 | <code>&lt;leader&gt;cd</code> | Diagnostics (buffer) | global |
@@ -27,6 +27,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;cs</code> | Symbols (Trouble) | global |
 | <code>&lt;leader&gt;cw</code> | Open oil in nvim's working directory | global |
 | <code>&lt;leader&gt;e</code> | File Explorer | global |
+| <code>&lt;leader&gt;fB</code> | All Buffers | global |
 | <code>&lt;leader&gt;fG</code> | Git Files | global |
 | <code>&lt;leader&gt;fS</code> | Workspace Symbols | global |
 | <code>&lt;leader&gt;fb</code> | Buffers | global |

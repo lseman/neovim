@@ -37,6 +37,8 @@ lua/config/
   runner.lua, molten_kernel.lua Compatibility imports for existing local configs
 lua/editor/
   terminal.lua                 Shell/window lifecycle shared by Python actions
+  tab_buffers.lua              Tab membership, navigation, safe closing, and picker scope
+  tabline.lua                  Lualine buffer list using the same tab membership
   folding.lua                  Per-window LSP / Tree-sitter folding policy
   lsp.lua                      Shared LSP attachment behavior and mappings
   mappings.lua                 Reload ownership for editor/workflow mappings
@@ -92,6 +94,9 @@ Shared visual preferences live in `lua/config/ui.lua`: `border`, `spacing`, and 
 The Python provider tries the dedicated `stdpath("data")/python-host/bin/python` first, then available system Python candidates, selecting the first that imports `pynvim`. This keeps remote plugins independent of project virtual environments.
 
 ## Maintenance and runtime behavior
+
+- Buffers belong to tabs where they have been opened or visited, in visit order. New tabs start with their visible buffers; `:tab split` shares its source buffer. Tab/Shift-Tab, Ctrl-]/Alt-[, Ctrl-1–9, the Lualine buffer list, `,`, and `<leader>fb` follow that tab's membership. Utility buffers are excluded from navigation. `<leader>fB` opens the global **All Buffers** picker to bring a buffer into the current tab.
+- `<leader>bd`, `<leader>bD`, and deletion inside the tab's buffer picker preserve buffers owned by another tab. Closing a tab-private modified buffer is refused until it is saved; closing other buffers never forces away changes. Direct `:bdelete` / `:bwipeout` and deletion from **All Buffers** retain Neovim's global behavior. Membership survives `:reload`; closing a tab leaves its hidden buffers available through **All Buffers**.
 
 - `:ConfigHealth` (or `:checkhealth config`) checks configuration dependencies without loading optional plugins. `:HealthCheck` remains an alias.
 - Type `:reload` (expands to `:Reload`) to reload shared UI preferences, editor options, mappings, autocommands, diagnostics, highlights, and workflow commands. `:Rconf` remains an alias; scripts can call `vim.cmd.Reload()`. It preserves terminals and Python history, removes obsolete owned mappings, and leaves mappings replaced by other owners alone. Restart Neovim after changing plugin specs, providers, or helper implementations.
