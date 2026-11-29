@@ -22,9 +22,7 @@ This does not install or initialize plugins. Every category import in `config/la
 Run all checks from the configuration root:
 
 ```sh
-for test in tests/*.lua; do
-    nvim --headless -u NONE -i NONE -l "$test" || exit
-done
+tests/run
 ```
 
 The dashboard check requires an installed `snacks.nvim`. The editor regression check requires an installed `conform.nvim`; it covers Markdown/Quarto hard breaks, formatter project discovery and fallback selection, parser installation, and reparse timer cleanup, cancellation, and size limits without running external formatters or installing parsers. The other checks cover the shortcut cheatsheet and theme picker using real Neovim buffers and windows.
@@ -32,3 +30,19 @@ The dashboard check requires an installed `snacks.nvim`. The editor regression c
 `runner-workflows.lua` requires Python 3 and `/bin/sh`. It checks literal snippet/file quoting, multiline selections, terminal reuse and restart, switching between existing project buffers, and large-file formatting guards using temporary files and local shell jobs.
 
 `modernization.lua` covers restoration of inherited environments, subscription and terminal state across reloads, idempotent autocommands, independent global/buffer format toggles, one-shot FilePost, per-window folding on attachment/detachment, and notebook-aware buffer-size guards.
+
+`keymap-ownership.lua` verifies Which-key contains only groups, HTTP actions have one owner, and Quarto's close-preview key is scoped to its buffers.
+
+`notebook-features.lua` exercises executable fences, navigation/picker consistency, real Neovim commands and events with simulated kernels, source/cursor preservation, queued requests, restarts, stale edits, and progress cleanup. It does not launch Jupyter.
+
+`oil-git.lua` requires Git and creates a temporary repository to check literal filenames, renames, and directory signs. It also checks late responses and deleted buffers using controlled subprocess callbacks. No remote is used.
+
+Run the real Molten smoke test with:
+
+```sh
+MOLTEN_PYTHON=/path/to/python MOLTEN_KERNEL=python3 tests/run --molten
+```
+
+The smoke test needs Molten in Lazy's data directory, a Python host with Molten's dependencies, and a registered Python Jupyter kernel. The defaults are `python3` on PATH and the `python3` kernel. The test uses a temporary remote plugin manifest and verifies cell execution before and after a kernel restart. Set `NVIM` to use a different Neovim binary.
+
+GitHub Actions runs both commands on pushes and pull requests with the plugin revisions in `lazy-lock.json`.

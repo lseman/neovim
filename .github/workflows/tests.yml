@@ -1,0 +1,40 @@
+name: Neovim tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      XDG_DATA_HOME: ${{ runner.temp }}/nvim-data
+      NVIM_VERSION: v0.12.6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Neovim
+        run: |
+          curl -fsSL --retry 3 "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/nvim-linux-x86_64.tar.gz" |
+            tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Install locked test plugins
+        run: |
+          for repo in folke/lazy.nvim folke/snacks.nvim stevearc/conform.nvim benlubas/molten-nvim; do
+            name=${repo##*/}
+            revision=$(jq -er --arg name "$name" '.[$name].commit' lazy-lock.json)
+            dir="$XDG_DATA_HOME/nvim/lazy/$name"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth=1 "https://github.com/$repo.git" "$revision"
+            git -C "$dir" checkout -q --detach FETCH_HEAD
+          done
+      - run: tests/run
+      - name: Install Python host and kernel
+        run: |
+          python3 -m venv "$RUNNER_TEMP/molten-python"
+          "$RUNNER_TEMP/molten-python/bin/python" -m pip install pynvim ipykernel jupyter-client pillow nbformat requests websocket-client
+          "$RUNNER_TEMP/molten-python/bin/python" -m ipykernel install --prefix "$RUNNER_TEMP/molten-python" --name nvim-smoke
+      - name: Run Molten smoke test
+        env:
+          MOLTEN_PYTHON: ${{ runner.temp }}/molten-python/bin/python
+          MOLTEN_KERNEL: nvim-smoke
+          JUPYTER_PATH: ${{ runner.temp }}/molten-python/share/jupyter
+        run: tests/run --molten

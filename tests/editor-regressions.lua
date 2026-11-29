@@ -2,7 +2,7 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
-require "config.autocmds"
+require("config.autocmds").setup()
 
 for _, ft in ipairs({ "markdown", "quarto", "lua" }) do
     vim.bo.filetype = ft

@@ -19,7 +19,10 @@ if not require("config.bootstrap").setup() then
 end
 
 local function safe_require(name)
-  local ok, err = pcall(require, name)
+  local ok, err = pcall(function()
+    local module = require(name)
+    if type(module) == "table" and type(module.setup) == "function" then module.setup() end
+  end)
   if not ok then
     vim.notify("Failed to load " .. name .. ":\n" .. tostring(err), vim.log.levels.ERROR)
   end

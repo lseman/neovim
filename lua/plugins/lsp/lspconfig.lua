@@ -57,6 +57,7 @@ return {
                 map("n", "gI", lsp_picker "lsp_implementations", "Implementation")
                 map("n", "K", vim.lsp.buf.hover, "Hover")
                 map("n", "<leader>rn", interactive_rename, "Interactive Rename")
+                map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action")
                 map("n", "<leader>sh", vim.lsp.buf.signature_help, "Signature Help")
                 map("n", "<leader>ds", lsp_picker "lsp_symbols", "Doc Symbols")
                 map("n", "<leader>ws", lsp_picker "lsp_workspace_symbols", "WS Symbols")

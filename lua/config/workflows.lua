@@ -8,7 +8,7 @@ local function detect_and_activate_venv()
 end
 
 local function setup_runner_maps()
-    local runner = require "config.runner"
+    local runner = require "features.python"
     runner.setup({
         python_cmd = "python3",
         auto_save = true,
@@ -91,7 +91,5 @@ function M.setup()
     setup_runner_maps()
     setup_user_commands()
 end
-
-M.setup()
 
 return M

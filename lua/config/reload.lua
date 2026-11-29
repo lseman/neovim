@@ -8,7 +8,8 @@ function M.reload()
         "config.highlight", "config.keymaps", "config.cheatsheet",
     }) do
         package.loaded[name] = nil
-        require(name)
+        local module = require(name)
+        if type(module) == "table" and module.setup then module.setup() end
     end
     require("config.workflows").setup()
     vim.notify("Editor configuration reloaded. Restart Neovim to apply plugin changes.", vim.log.levels.INFO)

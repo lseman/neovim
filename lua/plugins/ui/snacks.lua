@@ -515,27 +515,7 @@ return {
             end,
             desc = "Reveal File",
         },
-        {
-            "<leader>kr",
-            function()
-                require("kulala").run()
-            end,
-            desc = "HTTP request",
-        },
-        {
-            "<leader>ka",
-            function()
-                require("kulala").run_all()
-            end,
-            desc = "HTTP run all",
-        },
-        {
-            "<leader>kR",
-            function()
-                require("kulala").scratchpad()
-            end,
-            desc = "HTTP scratchpad",
-        },
+
     },
     init = function()
         vim.api.nvim_create_autocmd("User", {

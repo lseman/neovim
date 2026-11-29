@@ -4,6 +4,8 @@
 - Buffer: [No Name]
 - Filetype: snacks_dashboard
 
+Note: this snapshot predates the runtime refactor. Quarto buffers override `<leader>qq` to close their preview; other buffers keep Quit. Which-key only supplies group labels. The Lua definitions and live cheatsheet are authoritative.
+
 ## Normal
 
 | Key | Description | Scope | Action |
@@ -13,18 +15,10 @@
 | ` /` | Comment: toggle line | global | `gcc` |
 | ` :` | Command History | global | `lua/callback` |
 | ` S` | Select Scratch Buffer | global | `lua/callback` |
-| ` aC` | Claude: Continue | global | `<cmd>ClaudeCode --continue<cr>` |
-| ` aa` | Claude: Accept diff | global | `<cmd>ClaudeCodeDiffAccept<cr>` |
-| ` ab` | Claude: Add current buffer | global | `<cmd>ClaudeCodeAdd %<cr>` |
-| ` ac` | Claude: Toggle Claude | global | `<cmd>ClaudeCode<cr>` |
-| ` ad` | Claude: Deny diff | global | `<cmd>ClaudeCodeDiffDeny<cr>` |
-| ` af` | Claude: Focus Claude | global | `<cmd>ClaudeCodeFocus<cr>` |
-| ` am` | Claude: Select model | global | `<cmd>ClaudeCodeSelectModel<cr>` |
-| ` ar` | Claude: Resume | global | `<cmd>ClaudeCode --resume<cr>` |
 | ` bD` | Close other buffers | global | `lua/callback` |
 | ` bd` | Close buffer | global | `lua/callback` |
 | ` cR` | Rename File | global | `lua/callback` |
-| ` ca` | Code Action | global | `lua/callback` |
+| ` ca` | Code Action | LSP buffer | `lua/callback` |
 | ` ch` | Config health | global | `<Cmd>ConfigHealth<CR>` |
 | ` e` | File Explorer | global | `lua/callback` |
 | ` fG` | Git Files | global | `lua/callback` |
@@ -99,7 +93,7 @@
 | ` qq` | Quit | global | `<Cmd>confirm q<CR>` |
 | ` qr` | Quarto: Run cell | global | `lua/callback` |
 | ` rF` | Search and replace scratch | global | `lua/callback` |
-| ` rn` | Rename Symbol | global | `lua/callback` |
+| ` rn` | Interactive Rename | LSP buffer | `lua/callback` |
 | ` rw` | Replace word | global | `lua/callback` |
 | ` s"` | Registers | global | `lua/callback` |
 | ` s/` | Search History | global | `lua/callback` |
@@ -282,8 +276,7 @@
 | Key | Description | Scope | Action |
 | --- | --- | --- | --- |
 | ` /` | Comment: toggle selection | global | `gc` |
-| ` as` | Claude: Send to Claude | global | `<cmd>ClaudeCodeSend<cr>` |
-| ` ca` | Code Action | global | `lua/callback` |
+| ` ca` | Code Action | LSP buffer | `lua/callback` |
 | ` mc` | Evaluate visual selection | global | `lua/callback` |
 | ` qv` | Quarto: Run selection | global | `lua/callback` |
 | ` sr` | Search and replace selection | global | `lua/callback` |
@@ -324,7 +317,7 @@
 | Key | Description | Scope | Action |
 | --- | --- | --- | --- |
 | ` /` | Comment: toggle selection | global | `gc` |
-| ` ca` | Code Action | global | `lua/callback` |
+| ` ca` | Code Action | LSP buffer | `lua/callback` |
 | ` mc` | Evaluate visual selection | global | `lua/callback` |
 | ` qv` | Quarto: Run selection | global | `lua/callback` |
 | ` sr` | Search and replace selection | global | `lua/callback` |

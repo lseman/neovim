@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+nvim_bin=${NVIM:-nvim}
+case ${1:-} in
+    '')
+        for test in tests/*.lua; do
+            "$nvim_bin" --headless -u NONE -i NONE -l "$test"
+        done
+        ;;
+    --molten)
+        scratch=$(mktemp -d)
+        trap 'rm -rf "$scratch"' EXIT
+        export MOLTEN_SMOKE_DIR="$scratch"
+        export NVIM_RPLUGIN_MANIFEST="$scratch/rplugin.vim"
+        export JUPYTER_RUNTIME_DIR="$scratch/runtime"
+        "$nvim_bin" --headless -i NONE -u tests/integration/molten-init.lua '+UpdateRemotePlugins' +qa
+        "$nvim_bin" --headless -i NONE -u tests/integration/molten-init.lua -l tests/integration/molten.lua
+        ;;
+    *) echo "Usage: tests/run [--molten]" >&2; exit 2 ;;
+esac

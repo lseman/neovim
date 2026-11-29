@@ -3,6 +3,12 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 vim.g.mapleader = " "
 local api = vim.api
+local registration_count = #api.nvim_get_autocmds({})
+for _, name in ipairs({ "autocmds", "keymaps", "diagnostics", "highlight", "cheatsheet", "workflows" }) do
+    assert(type(require("config." .. name).setup) == "function")
+end
+assert(#api.nvim_get_autocmds({}) == registration_count, "requiring configuration must not register editor callbacks")
+assert(vim.fn.exists(":Cheatsheet") == 0 and vim.fn.exists(":Rconf") == 0)
 local environment = require "config.environment"
 local inherited_env, inherited_path = vim.env.VIRTUAL_ENV, vim.env.PATH
 local temp = vim.fn.tempname()
@@ -22,7 +28,7 @@ assert(vim.env.PATH == temp .. "/new-tools:" .. inherited_path, "retain tools ad
 vim.env.PATH = inherited_path
 
 -- Live state and subscriptions survive repeated reloads; autocommands do not multiply.
-require "config.workflows"
+require("config.workflows").setup()
 local runner = require "config.runner"
 runner.state.last_command = "preserved"
 local calls = 0

@@ -9,14 +9,14 @@ print(value)]])
 local result = vim.system({ "/bin/sh", "-c", runner.state.last_command }, { text = true }):wait()
 assert(result.code == 0, result.stderr)
 assert(result.stdout == "$HOME $(printf wrong) `printf wrong` 'quoted'\n", result.stdout)
-local buf, job = runner.state.terminal_buf, runner.state.terminal_job
+local buf, job = runner.terminal.status().terminal_buf, runner.terminal.status().terminal_job
 runner.toggle_terminal()
 runner.toggle_terminal()
-assert(runner.state.terminal_buf == buf and runner.state.terminal_job == job, "hidden terminal must reuse shell")
+assert(runner.terminal.status().terminal_buf == buf and runner.terminal.status().terminal_job == job, "hidden terminal must reuse shell")
 vim.fn.jobstop(job)
-assert(vim.wait(1000, function() return runner.state.terminal_job == nil end))
+assert(vim.wait(1000, function() return runner.terminal.status().terminal_job == nil end))
 runner.run_code("print('restarted')")
-assert(runner.state.terminal_job ~= job and api.nvim_buf_is_valid(runner.state.terminal_buf))
+assert(runner.terminal.status().terminal_job ~= job and api.nvim_buf_is_valid(runner.terminal.status().terminal_buf))
 runner.close_terminal()
 runner.close_terminal()
 api.nvim_buf_set_lines(0, 0, -1, false, { "value = 42", "print(value)" })
@@ -25,6 +25,25 @@ api.nvim_buf_set_mark(0, ">", 2, #"print(value)" - 1, {})
 runner.run_selection()
 result = vim.system({ "/bin/sh", "-c", runner.state.last_command }, { text = true }):wait()
 assert(result.code == 0 and result.stdout == "42\n", result.stderr)
+runner.close_terminal()
+
+runner.setup({ terminal = { position = "float" } })
+runner.run_code("print('float')")
+local float = runner.terminal.status()
+assert(api.nvim_win_get_config(float.terminal_win).relative == "editor")
+runner.toggle_terminal()
+runner.toggle_terminal()
+assert(runner.terminal.status().terminal_buf == float.terminal_buf)
+assert(runner.terminal.status().terminal_job == float.terminal_job)
+runner.close_terminal()
+runner.setup({ terminal = { position = "vertical" } })
+runner.run_code("print('last window')")
+local terminal_win = runner.terminal.status().terminal_win
+for _, win in ipairs(api.nvim_list_wins()) do
+    if win ~= terminal_win then api.nvim_win_close(win, true) end
+end
+runner.toggle_terminal()
+assert(api.nvim_get_current_buf() ~= runner.terminal.status().terminal_buf)
 runner.close_terminal()
 
 local temp = vim.fn.tempname() .. " project ' $literal"
@@ -38,7 +57,7 @@ runner.close_terminal()
 
 -- Returning to existing buffers must restore their project's environment.
 package.loaded["config.env"] = { notify_loaded = function() end }
-require "config.workflows"
+require("config.workflows").setup()
 local buffers = {}
 for _, name in ipairs({ "a", "b" }) do
     local project = temp .. "/" .. name
