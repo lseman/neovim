@@ -28,8 +28,10 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;cw</code> | Open oil in nvim's working directory | global |
 | <code>&lt;leader&gt;e</code> | File Explorer | global |
 | <code>&lt;leader&gt;fB</code> | All Buffers | global |
+| <code>&lt;leader&gt;fF</code> | Find Files (cwd) | global |
 | <code>&lt;leader&gt;fG</code> | Git Files | global |
 | <code>&lt;leader&gt;fS</code> | Workspace Symbols | global |
+| <code>&lt;leader&gt;fT</code> | Terminal (cwd) | global |
 | <code>&lt;leader&gt;fb</code> | Buffers | global |
 | <code>&lt;leader&gt;fc</code> | Open keymap cheatsheet | global |
 | <code>&lt;leader&gt;fd</code> | Diagnostics | global |
@@ -42,6 +44,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;fp</code> | Projects | global |
 | <code>&lt;leader&gt;fr</code> | Recent Files | global |
 | <code>&lt;leader&gt;fs</code> | Document Symbols | global |
+| <code>&lt;leader&gt;ft</code> | Terminal (project) | global |
 | <code>&lt;leader&gt;gL</code> | Git Log Line | global |
 | <code>&lt;leader&gt;gb</code> | Git Browse (line/repo) | global |
 | <code>&lt;leader&gt;gd</code> | Git Diff (Hunks) | global |
@@ -105,9 +108,11 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;sC</code> | Commands | global |
 | <code>&lt;leader&gt;sD</code> | Buffer Diagnostics | global |
 | <code>&lt;leader&gt;sF</code> | Frecency (global) | global |
+| <code>&lt;leader&gt;sG</code> | Grep (cwd) | global |
 | <code>&lt;leader&gt;sR</code> | Resume Picker | global |
 | <code>&lt;leader&gt;sT</code> | Todo/Fix/Fixme Quickfix | global |
 | <code>&lt;leader&gt;sf</code> | Frecency (cwd) | global |
+| <code>&lt;leader&gt;sg</code> | Grep (project) | global |
 | <code>&lt;leader&gt;sj</code> | Jumps | global |
 | <code>&lt;leader&gt;sl</code> | Location List | global |
 | <code>&lt;leader&gt;sm</code> | Marks | global |
@@ -156,6 +161,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;C-T&gt;</code> | Toggle terminal | global |
 | <code>&lt;C-W&gt;&lt;C-D&gt;</code> | Show diagnostics under the cursor | global |
 | <code>&lt;C-W&gt;d</code> | Show diagnostics under the cursor | global |
+| <code>&lt;Down&gt;</code> | Down | global |
 | <code>&lt;F5&gt;</code> | Run current cell (F5) | global |
 | <code>&lt;F6&gt;</code> | Run all cells (F6) | global |
 | <code>&lt;F7&gt;</code> | Next cell (F7) | global |
@@ -163,6 +169,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;F9&gt;</code> | Show code actions | global |
 | <code>&lt;S-Tab&gt;</code> | Previous buffer | global |
 | <code>&lt;Tab&gt;</code> | Next buffer | global |
+| <code>&lt;Up&gt;</code> | Up | global |
 | <code>S</code> | Flash Treesitter | global |
 | <code>Y</code> | :help Y-default | global |
 | <code>[ </code> | Add empty line above cursor | global |
@@ -178,6 +185,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>[a</code> | :previous | global |
 | <code>[b</code> | :bprevious | global |
 | <code>[d</code> | Jump to the previous diagnostic in the current buffer | global |
+| <code>[e</code> | Previous error | global |
 | <code>[l</code> | Previous location | global |
 | <code>[q</code> | Previous quickfix | global |
 | <code>[t</code> | Previous todo comment | global |
@@ -195,6 +203,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>]a</code> | :next | global |
 | <code>]b</code> | :bnext | global |
 | <code>]d</code> | Jump to the next diagnostic in the current buffer | global |
+| <code>]e</code> | Next error | global |
 | <code>]l</code> | Next location | global |
 | <code>]q</code> | Next quickfix | global |
 | <code>]t</code> | Next todo comment | global |
@@ -208,6 +217,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>grt</code> | vim.lsp.buf.type_definition() | global |
 | <code>grx</code> | vim.lsp.codelens.run() | global |
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
+| <code>j</code> | Down | global |
+| <code>k</code> | Up | global |
 | <code>s</code> | Flash Jump | global |
 
 ## Mode `i`
@@ -243,6 +254,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
 | <code>&lt;C-S&gt;</code> | Save file | global |
 | <code>&lt;C-Space&gt;</code> | Expand Tree-sitter selection | global |
+| <code>&lt;Down&gt;</code> | Down | global |
+| <code>&lt;Up&gt;</code> | Up | global |
 | <code>@</code> | :help v_@-default | global |
 | <code>R</code> | Treesitter Search | global |
 | <code>S</code> | Flash Treesitter | global |
@@ -259,6 +272,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
 | <code>in</code> | Select child (inner) node | global |
+| <code>j</code> | Down | global |
+| <code>k</code> | Up | global |
 | <code>s</code> | Flash Jump | global |
 
 ## Mode `s`

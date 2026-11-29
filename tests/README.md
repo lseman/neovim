@@ -83,3 +83,11 @@ With the full plugin set installed, exercise both first-use completion triggers:
 nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
 COMPLETION_EVENT=CmdlineEnter nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
 ```
+
+`project-root.lua` covers nested packages and workspaces, sibling-prefix rejection, Copilot exclusion, buffer/tab overrides, spaces, symlinks and new files, root/cwd search and terminal shortcuts, Harpoon options, and Python root agreement. `format-policy.lua` exercises shared skip rules, explicit overrides, and actual Conform execution with an isolated test formatter. `editing.lua` verifies saving into new directories, safe utility closing, counted wrapped motions, and error-only diagnostic navigation.
+
+With Harpoon and Plenary installed, check actual mark persistence/navigation without touching user data:
+
+```sh
+nvim --headless -u NONE -i NONE -l tests/integration/harpoon-root.lua
+```

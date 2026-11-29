@@ -232,10 +232,12 @@ return {
                     set.wrap = true
                     set.linebreak = true
                     require("render-markdown").buf_enable()
-                    vim.keymap.set("n", "j", "gj", {
+                    vim.keymap.set("n", "j", "v:count == 0 ? 'gj' : 'j'", {
+                        expr = true,
                         buffer = ev.buf,
                     })
-                    vim.keymap.set("n", "k", "gk", {
+                    vim.keymap.set("n", "k", "v:count == 0 ? 'gk' : 'k'", {
+                        expr = true,
                         buffer = ev.buf,
                     })
                 end,

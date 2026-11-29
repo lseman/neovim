@@ -194,7 +194,7 @@ return {
         {
             "<leader><space>",
             function()
-                Snacks.picker.smart()
+                Snacks.picker.smart({ cwd = require("editor.root").get() })
             end,
             desc = "Smart Find Files",
         },
@@ -219,7 +219,7 @@ return {
         {
             "<leader>e",
             function()
-                Snacks.explorer()
+                Snacks.explorer({ cwd = require("editor.root").get() })
             end,
             desc = "File Explorer",
         },
@@ -247,16 +247,51 @@ return {
         {
             "<leader>ff",
             function()
-                Snacks.picker.files()
+                Snacks.picker.files({ cwd = require("editor.root").get() })
             end,
             desc = "Find Files",
         },
         {
             "<leader>fg",
             function()
-                Snacks.picker.grep()
+                Snacks.picker.grep({ cwd = require("editor.root").get() })
             end,
             desc = "Grep (project)",
+        },
+        {
+            "<leader>fF",
+            function()
+                Snacks.picker.files({ cwd = vim.fn.getcwd() })
+            end,
+            desc = "Find Files (cwd)",
+        },
+        {
+            "<leader>fT",
+            function()
+                Snacks.terminal.toggle(nil, { cwd = vim.fn.getcwd() })
+            end,
+            desc = "Terminal (cwd)",
+        },
+        {
+            "<leader>ft",
+            function()
+                Snacks.terminal.toggle(nil, { cwd = require("editor.root").get() })
+            end,
+            desc = "Terminal (project)",
+        },
+        {
+            "<leader>sg",
+            function()
+                Snacks.picker.grep({ cwd = require("editor.root").get() })
+            end,
+            desc = "Grep (project)",
+        },
+        {
+            "<leader>sG",
+            function()
+                Snacks.picker.grep({ cwd = vim.fn.getcwd() })
+            end,
+            desc = "Grep (cwd)",
         },
         {
             "<leader>fb",
@@ -292,7 +327,7 @@ return {
         {
             "<leader>fG",
             function()
-                Snacks.picker.git_files()
+                Snacks.picker.git_files({ cwd = require("editor.root").get() })
             end,
             desc = "Git Files",
         },
@@ -334,7 +369,7 @@ return {
         {
             "<leader>sw",
             function()
-                Snacks.picker.grep_word()
+                Snacks.picker.grep_word({ cwd = require("editor.root").get() })
             end,
             mode = { "n", "x" },
             desc = "Word / Selection",

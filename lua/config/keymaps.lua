@@ -21,7 +21,25 @@ function M.setup()
             end
             return
         end
-        Snacks.explorer()
+        Snacks.explorer({ cwd = require("editor.root").get() })
+    end
+
+    for _, key in ipairs({ "j", "k", "<Down>", "<Up>" }) do
+        local motion = (key == "j" or key == "<Down>") and "j" or "k"
+        map({ "n", "x" }, key, "v:count == 0 ? 'g" .. motion .. "' : '" .. motion .. "'", {
+            expr = true,
+            silent = true,
+            desc = motion == "j" and "Down" or "Up",
+        })
+    end
+    for _, key in ipairs({ "]e", "[e" }) do
+        map("n", key, function()
+            vim.diagnostic.jump({
+                count = (key == "]e" and 1 or -1) * vim.v.count1,
+                severity = vim.diagnostic.severity.ERROR,
+                float = true,
+            })
+        end, { desc = key == "]e" and "Next error" or "Previous error" })
     end
 
     -- ── 1. Core ─────────────────────────────────────────────────────────────
@@ -92,13 +110,14 @@ function M.setup()
         { "n", "i", "t" },
         "<C-t>",
         function()
+            local project_cwd = require("editor.root").get()
             if vim.api.nvim_get_mode().mode:find "i" then
                 vim.cmd "stopinsert"
             end
 
             vim.schedule(function()
                 Snacks.terminal.toggle(nil, {
-                    cwd = vim.fn.getcwd(),
+                    cwd = project_cwd,
                     win = {
                         position = "bottom",
                         height = 0.32,
@@ -200,7 +219,7 @@ function M.setup()
         "n",
         ";",
         function()
-            Snacks.picker.smart()
+            Snacks.picker.smart({ cwd = require("editor.root").get() })
         end,
         vim.tbl_extend("force", default_opts, {
             desc = "Smart find",
@@ -211,7 +230,7 @@ function M.setup()
         "n",
         ".",
         function()
-            Snacks.picker.grep()
+            Snacks.picker.grep({ cwd = require("editor.root").get() })
         end,
         vim.tbl_extend("force", default_opts, {
             desc = "Live grep",
@@ -233,6 +252,7 @@ function M.setup()
         { "n", "v", "i" },
         "<C-S-f>",
         function()
+            local project_cwd = require("editor.root").get()
             local mode = vim.api.nvim_get_mode().mode
             if mode:find "i" then
                 vim.cmd "stopinsert"
@@ -242,6 +262,7 @@ function M.setup()
 
             vim.schedule(function()
                 Snacks.picker.grep({
+                    cwd = project_cwd,
                     hidden = true,
                     ignored = false,
                     exclude = { ".git" },
@@ -280,6 +301,7 @@ function M.setup()
         "<leader>qg",
         function()
             Snacks.picker.grep({
+                cwd = require("editor.root").get(),
                 hidden = true,
                 ignored = false,
                 exclude = { ".git" },

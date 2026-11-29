@@ -39,6 +39,9 @@ lua/editor/
   terminal.lua                 Shell/window lifecycle shared by Python actions
   tab_buffers.lua              Tab membership, navigation, safe closing, and picker scope
   tabline.lua                  Lualine buffer list using the same tab membership
+  root.lua                     Shared root selection, overrides, and RootInfo
+  format.lua                   Save/manual/range formatting policy and FormatInfo
+  editing.lua                  Directory creation and utility-window behavior
   completion.lua               LSP capabilities without initializing completion
   statusline.lua               Event-driven environment and kernel display cache
   folding.lua                  Per-window LSP / Tree-sitter folding policy
@@ -100,6 +103,11 @@ Statusline environment and kernel labels are cached per buffer. Buffer/project c
 The Python provider tries the dedicated `stdpath("data")/python-host/bin/python` first, then available system Python candidates, selecting the first that imports `pynvim`. This keeps remote plugins independent of project virtual environments.
 
 ## Maintenance and runtime behavior
+
+- `:RootInfo` explains the selected project root and candidates. `:ProjectRoot /path/to/project` sets a tab override; `:ProjectRoot!` clears it. A `vim.b.project_root` override takes priority. Otherwise the most specific enclosing LSP workspace, project marker, or Python environment wins; Copilot is ignored. Symlinks are resolved, new files work, and no command changes cwd. Customize `vim.g.project_root_markers` and `vim.g.project_root_lsp_ignore` if needed.
+- File search, project grep, Harpoon lists, Python execution, and project terminals share that root. `<leader>ff` / `<leader>fF` search project/cwd; `<leader>sg` / `<leader>sG` grep project/cwd; `<leader>ft` / `<leader>fT` open project/cwd terminals. Harpoon stores absolute paths, and existing relative entries in the project's list are migrated when the list is used.
+- `:FormatInfo` reports the root, selected formatter executable, availability, and skip reasons. Save, manual (`:Format` / `<leader>fm`), and range (`:FormatRange`) share resource guards and formatter fallback policy. Autoformat toggles and SQL/Terraform exclusions apply only to saving. Bang on manual/range commands bypasses size/vendor guards, while utility and unmodifiable buffers stay protected. Python uses Ruff with no LSP formatting fallback in every mode.
+- Saving a normal file creates missing parent directories. Help, man, quickfix, health, and similar utility windows are unlisted and close with `q`. Uncounted `j`/`k` follow wrapped display lines; counted motions retain physical-line behavior. `]e` / `[e` navigate errors only and accept counts.
 
 - Buffers belong to tabs where they have been opened or visited, in visit order. New tabs start with their visible buffers; `:tab split` shares its source buffer. Tab/Shift-Tab, Ctrl-]/Alt-[, Ctrl-1–9, the Lualine buffer list, `,`, and `<leader>fb` follow that tab's membership. Utility buffers are excluded from navigation. `<leader>fB` opens the global **All Buffers** picker to bring a buffer into the current tab.
 - `<leader>bd`, `<leader>bD`, and deletion inside the tab's buffer picker preserve buffers owned by another tab. Closing a tab-private modified buffer is refused until it is saved; closing other buffers never forces away changes. Direct `:bdelete` / `:bwipeout` and deletion from **All Buffers** retain Neovim's global behavior. Membership survives `:reload`; closing a tab leaves its hidden buffers available through **All Buffers**.

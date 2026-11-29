@@ -11,13 +11,7 @@ function M.resolve(source, command)
     local path = type(source) == "string" and source or vim.api.nvim_buf_get_name(source or 0)
     local dir = path ~= "" and vim.fs.dirname(vim.fn.fnamemodify(path, ":p")) or vim.fn.getcwd()
     local venv = require("config.environment").find(dir)
-    local root = vim.fs.root(dir, { "pyproject.toml", "setup.py", "setup.cfg", "_quarto.yml", "_quarto.yaml", ".git" })
-        or (venv and vim.fs.dirname(venv))
-        or dir
-    -- A nested environment can identify a project inside a larger Git checkout.
-    if venv and vim.fs.dirname(venv):sub(1, #root + 1) == root .. "/" then
-        root = vim.fs.dirname(venv)
-    end
+    local root = require("editor.root").get(source)
     local env = vim.fn.environ()
     if venv then
         env.VIRTUAL_ENV = venv

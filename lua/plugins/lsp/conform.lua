@@ -9,17 +9,13 @@ end
 return {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
-    cmd = { "ConformInfo" },
+    cmd = { "ConformInfo", "Format", "FormatRange", "FormatInfo" },
 
     keys = {
         {
             "<leader>fm",
             function()
-                require("conform").format({
-                    async = true,
-                    lsp_format = "fallback",
-                    timeout_ms = 2500,
-                })
+                require("editor.format").format()
             end,
             desc = "Format buffer (Conform)",
         },
@@ -61,52 +57,8 @@ return {
     end,
 
     opts = {
-        -- Format on save (main logic here)
         format_on_save = function(bufnr)
-            -- Respect global/buffer toggle
-            if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat or vim.b[bufnr].large_file then
-                return
-            end
-
-            local ft = vim.bo[bufnr].filetype
-
-            -- Skip very large files, vendor dirs, etc.
-            local fname = vim.api.nvim_buf_get_name(bufnr)
-            if
-                fname:match "/node_modules/"
-                or fname:match "/%.git/"
-                or fname:match "/%.venv/"
-                or fname:match "/site%-packages/"
-                or vim.api.nvim_buf_line_count(bufnr) > 20000
-                or require("config.buffer").is_large(bufnr)
-            then
-                return
-            end
-
-            -- Filetypes to never autoformat
-            local no_auto = {
-                sql = true,
-                terraform = true,
-            }
-            if no_auto[ft] then
-                return
-            end
-
-            -- Python: synchronous + no LSP fallback (ruff handles everything)
-            if ft == "python" then
-                return {
-                    timeout_ms = 1500,
-                    lsp_format = "never",
-                    async = false,
-                }
-            end
-
-            -- Most other filetypes: fast + LSP fallback ok
-            return {
-                timeout_ms = 800,
-                lsp_format = "fallback",
-                async = false,
-            }
+            return require("editor.format").on_save(bufnr)
         end,
 
         -- Default fallback behavior
@@ -119,7 +71,7 @@ return {
             lua = { "stylua" },
 
             -- Python: fix imports first → then format
-            python = { "ruff_fix", "ruff_format" },
+            python = { "ruff_fix", "ruff_format", lsp_format = "never" },
 
             -- Web stack: prefer biome when config exists, then prettier*
             javascript = { "biome", "prettierd", "prettier", stop_after_first = true },
@@ -188,20 +140,6 @@ return {
     config = function(_, opts)
         require("conform").setup(opts)
 
-        -- Optional: visual mode range formatting
-        vim.api.nvim_create_user_command("FormatRange", function(args)
-            local last_line = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, false)[1] or ""
-            require("conform").format({
-                async = true,
-                lsp_format = "fallback",
-                range = {
-                    start = { args.line1, 0 },
-                    ["end"] = { args.line2, #last_line },
-                },
-            })
-        end, {
-            range = true,
-            desc = "Format selected range",
-        })
+        require("editor.format").setup()
     end,
 }

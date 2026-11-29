@@ -29,7 +29,7 @@ function M.open(opts)
         .. args
     vim.fn.jobstart(command, {
         term = true,
-        cwd = root or context.root,
+        cwd = context.root,
         env = context.env,
         on_exit = function(_, code)
             if code ~= 0 then
