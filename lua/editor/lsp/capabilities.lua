@@ -5,6 +5,7 @@ function M.capabilities()
     -- without requiring Blink (which would trigger Lazy and load its UI).
     -- tests/plugins/completion.lua checks this against Blink's own capability helper.
     return vim.tbl_deep_extend("force", vim.lsp.protocol.make_client_capabilities(), {
+        workspace = { fileOperations = { willRename = true, didRename = true } },
         textDocument = {
             completion = {
                 completionItem = {

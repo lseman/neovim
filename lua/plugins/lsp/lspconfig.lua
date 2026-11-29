@@ -1,4 +1,13 @@
-local servers = { "basedpyright", "ruff", "clangd", "lua_ls", "biome", "vhdl_ls", "copilot" }
+local catalog = require("config.tools").servers
+local servers, ensured = {}, {}
+for name, tool in pairs(catalog) do
+    servers[#servers + 1] = name
+    if tool.ensure then
+        ensured[#ensured + 1] = name
+    end
+end
+table.sort(servers)
+table.sort(ensured)
 
 return {
     {
@@ -12,7 +21,7 @@ return {
                     { "mason-org/mason.nvim", opts = { ui = { border = require("config.ui").border } } },
                 },
                 opts = {
-                    ensure_installed = { "basedpyright", "ruff", "lua_ls", "biome", "copilot" },
+                    ensure_installed = ensured,
                     automatic_enable = false,
                 },
             },

@@ -11,7 +11,7 @@ MOLTEN_PYTHON=/path/to/python MOLTEN_KERNEL=python3 tests/run --molten
 
 | Directory | Coverage |
 | --- | --- |
-| `editor/` | Editing, formatting, roots, mappings/reload, LSP actions/capabilities, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, and appearance |
+| `editor/` | Editing, formatting, roots, mappings/reload, LSP actions/capabilities/file operations, tools/install planning, content resource guards/recovery, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, and appearance |
 | `features/` | Dashboard, cheatsheet, snippets, Python execution, project/source context, notebooks/kernels/progress, preview lifecycle, and Oil Git status |
 | `plugins/` | Complete Lazy specification graph and the pinned Blink capability contract |
 | `theme-picker/` | Selection, persistence, preview/cancellation, background palette sampling, disk caches, invalidation, and process races |
@@ -28,6 +28,8 @@ nvim --headless -u NONE -i NONE -l tests/features/notebook-preview.lua
 The LSP tests use mock clients with real buffers, windows, commands, and events. They cover capability unions, dynamic registration/removal, rapid reattachment, user mapping preservation, UTF-16 rename positions, stale responses, and signature triggers. Notebook regression checks simulate kernels; they do not launch Jupyter.
 
 The session tests save and restore in fresh Neovim processes. They cover tabs, splits, hidden/shared buffers, root overrides, dirty-buffer protection, simultaneous writers, failed publication, staging cleanup, and legacy sidecar restoration. Python/project checks run real local shell jobs in temporary environments and verify environment isolation, literal quoting, history/repeat, source-aware saving, and Quarto/Jupytext adapters.
+
+File-operation checks use real Oil/Snacks hooks with mock LSP clients and native workspace edits. Tool installation checks mock Mason and never download tools. Buffer-policy checks cover content limits, option restoration, converted notebooks, and LSP recovery.
 
 The dashboard and tab-picker checks require Snacks; formatting checks require Conform; statusline/tabline checks require Lualine. The completion contract check requires Blink and blink.lib. None of the regression checks install plugins or parsers, launch language servers, or contact a Git remote. Oil checks create only temporary local repositories.
 

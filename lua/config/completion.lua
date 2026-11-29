@@ -27,6 +27,9 @@ return function()
 
     -- ── Main blink.cmp config ──────────────────────────────────────────────────
     return {
+        enabled = function()
+            return not require("editor.buffer").is_large(0)
+        end,
         keymap = {
             preset = "default",
             ["<Tab>"] = {

@@ -6,7 +6,7 @@ Personal Neovim setup for code, Markdown, and Quarto/Jupyter notebooks. Space is
 
 - Neovim 0.12+ (the completion setup uses native LSP inline completion).
 - Git for plugin installation; a Nerd Font for icons.
-- Language servers and formatters for the languages you use. See `lua/plugins/lsp/lspconfig.lua`, `after/lsp/`, and `conform.lua` for the configured tools.
+- Language servers and formatters for the languages you use. See `lua/config/tools.lua`, `after/lsp/`, and `lua/plugins/lsp/conform.lua` for the configured tools.
 - Notebook workflows additionally need Python with `pynvim`, Jupyter kernels, and Jupytext; rendering Quarto documents needs the Quarto CLI.
 
 Start `nvim` to bootstrap lazy.nvim and install missing plugins. The committed `lazy-lock.json` records plugin revisions. Use `:Lazy` to inspect plugins and `:checkhealth` to diagnose missing dependencies.
@@ -18,6 +18,7 @@ init.lua                       Version gate, leaders, providers, and bootstrap
 lua/config/                    Preferences and startup/reload wiring
   runtime.lua, reload.lua      Explicit setup order; preserve live state
   options.lua, ui.lua          Editor preferences and shared visual settings
+  tools.lua                   Language-server/formatter executable and Mason catalog
   autocmds.lua                 General editor events
   commands.lua                 Reload, health, and keymap-export commands
   keymaps/init.lua             One owner for global mapping groups
@@ -104,6 +105,9 @@ The Python provider tries the dedicated `stdpath("data")/python-host/bin/python`
 
 - `:RootInfo` explains the selected project root and candidates. `:ProjectRoot /path/to/project` sets a tab override; `:ProjectRoot!` clears it. A `vim.b.project_root` override takes priority. Otherwise the most specific enclosing LSP workspace, project marker, or Python environment wins; Copilot is ignored. Symlinks are resolved, new files work, and no command changes cwd. Customize `vim.g.project_root_markers` and `vim.g.project_root_lsp_ignore` if needed.
 - File search, project grep, Harpoon lists, Python execution, and project terminals share that root. `<leader>ff` / `<leader>fF` search project/cwd; `<leader>sg` / `<leader>sG` grep project/cwd; `<leader>ft` / `<leader>fT` open project/cwd terminals. Harpoon stores absolute paths, and existing relative entries in the project's list are migrated when the list is used.
+- `:ToolsInfo` lists configured language servers and formatters, executable paths, project environment providers, and missing tools. `:ToolsInstall` installs missing selected tools through Mason. Project Python environments and `node_modules/.bin` take priority; an available formatter fallback satisfies its chain. `gofmt` comes from the Go toolchain and must be installed separately. Installation is explicit; these commands do not start language servers.
+- Oil and Snacks file renames advertise LSP file-operation support, allowing capable servers to update imports before the rename and receive a notification afterward. Oil keeps resulting edits unsaved for review. Support depends on the server.
+- `:BufferInfo` explains shared content limits: 1 MiB, more than 20,000 lines, or average line length above 1,000 bytes restrict LSP attachment, completion, formatting, folding, and persistent undo. Tree-sitter has a lower 200 KiB threshold. The policy measures displayed content, including converted notebooks, without replacing filetypes. Guards recover when content shrinks; enabled language servers reattach or restart. Content changes are coalesced over 200 ms.
 - `:FormatInfo` reports the root, selected formatter executable, availability, and skip reasons. Save, manual (`:Format` / `<leader>fm`), and range (`:FormatRange`) share resource guards and formatter fallback policy. Autoformat toggles and SQL/Terraform exclusions apply only to saving. Bang on manual/range commands bypasses size/vendor guards, while utility and unmodifiable buffers stay protected. Python uses Ruff with no LSP formatting fallback in every mode.
 - Saving a normal file creates missing parent directories. Help, man, quickfix, health, and similar utility windows are unlisted and close with `q`. Uncounted `j`/`k` follow wrapped display lines; counted motions retain physical-line behavior. `]e` / `[e` navigate errors only and accept counts.
 

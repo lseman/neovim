@@ -9,6 +9,8 @@ for _, name in ipairs({ "blink.lib", "blink.cmp" }) do
 end
 local blink = require "blink.cmp"
 local expected = blink.get_lsp_capabilities({}, true)
+expected.workspace.fileOperations.willRename = true
+expected.workspace.fileOperations.didRename = true
 assert(
     vim.deep_equal(caps, expected),
     "completion capabilities must match the pinned Blink contract, including native defaults"

@@ -22,6 +22,13 @@ function M.setup()
         end,
         desc = "Select native LSP or Tree-sitter folds for each buffer window",
     })
+    vim.api.nvim_create_autocmd("User", {
+        group = "ConfigFolding",
+        pattern = "BufferPolicyChanged",
+        callback = function(args)
+            update_folds(args.data.buf)
+        end,
+    })
     local seen = {}
     for _, win in ipairs(vim.api.nvim_list_wins()) do
         local buf = vim.api.nvim_win_get_buf(win)

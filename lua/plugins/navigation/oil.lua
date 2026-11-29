@@ -74,6 +74,7 @@ return {
             },
         },
         opts = {
+            lsp_file_methods = { enabled = true, timeout_ms = 1000, autosave_changes = false },
             delete_to_trash = true,
             buf_options = {
                 buftype = "nofile",

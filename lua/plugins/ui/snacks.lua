@@ -9,8 +9,7 @@ return {
     opts = {
         dashboard = require "features.dashboard",
         bigfile = {
-            enabled = true,
-            size = require("editor.buffer").large_file_bytes,
+            enabled = false, -- editor.buffer owns content-aware guards without replacing filetypes.
         },
         explorer = {
             enabled = true,

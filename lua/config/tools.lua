@@ -1,0 +1,36 @@
+-- Executables and Mason packages for configured servers and formatter adapters.
+-- Project-local tools take precedence over PATH and Mason installations.
+return {
+    servers = {
+        basedpyright = {
+            command = "basedpyright-langserver",
+            package = "basedpyright",
+            project = "python",
+            ensure = true,
+        },
+        ruff = { command = "ruff", package = "ruff", project = "python", ensure = true },
+        lua_ls = { command = "lua-language-server", package = "lua-language-server", ensure = true },
+        biome = { command = "biome", package = "biome", project = "node", ensure = true },
+        copilot = {
+            command = "copilot-language-server",
+            package = "copilot-language-server",
+            project = "node",
+            ensure = true,
+        },
+        clangd = { command = "clangd", package = "clangd" },
+        vhdl_ls = { command = "vhdl_ls", package = "rust_hdl" },
+    },
+    formatters = {
+        stylua = { command = "stylua", package = "stylua" },
+        ruff_fix = { command = "ruff", package = "ruff", project = "python" },
+        ruff_format = { command = "ruff", package = "ruff", project = "python" },
+        biome = { command = "biome", package = "biome", project = "node" },
+        prettierd = { command = "prettierd", package = "prettierd", project = "node" },
+        prettier = { command = "prettier", package = "prettier", project = "node" },
+        ["clang-format"] = { command = "clang-format", package = "clang-format" },
+        ["google-java-format"] = { command = "google-java-format", package = "google-java-format" },
+        ["cmake-format"] = { command = "cmake-format", package = "cmakelang", project = "python" },
+        goimports = { command = "goimports", package = "goimports" },
+        gofmt = { command = "gofmt" }, -- Supplied by the Go toolchain, not Mason.
+    },
+}

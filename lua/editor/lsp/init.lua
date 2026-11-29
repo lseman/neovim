@@ -2,7 +2,7 @@ local M = {}
 local api = vim.api
 local interactive_rename = require "editor.lsp.rename"
 local signature = require "editor.lsp.signature"
-local known, pending = {}, {}
+local known, pending, suspended = {}, {}, {}
 local wrapped = setmetatable({}, { __mode = "k" })
 
 local function picker(name)
@@ -87,6 +87,9 @@ function M.refresh(buf, excluded)
         end
     end
     signature.clear(buf)
+    if require("editor.buffer").is_large(buf) then
+        return
+    end
     for _, client in pairs(attached) do
         if type(client.supports_method) == "function" and client:supports_method("textDocument/signatureHelp", buf) then
             signature.setup(client, buf)
@@ -136,8 +139,10 @@ end
 
 function M.attach(client, buf)
     if require("editor.buffer").is_large(buf) then
+        suspended[buf] = suspended[buf] or {}
+        suspended[buf][client.id] = client
         vim.schedule(function()
-            if api.nvim_buf_is_valid(buf) then
+            if api.nvim_buf_is_valid(buf) and require("editor.buffer").is_large(buf) then
                 vim.lsp.buf_detach_client(buf, client.id)
             end
         end)
@@ -177,7 +182,33 @@ function M.setup()
         group = group,
         callback = function(args)
             require("editor.mappings").reset("editor.lsp:" .. args.buf)
-            known[args.buf], pending[args.buf] = nil, nil
+            known[args.buf], pending[args.buf], suspended[args.buf] = nil, nil, nil
+        end,
+    })
+    api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = "BufferPolicyChanged",
+        callback = function(args)
+            local buf = args.data.buf
+            if args.data.restricted then
+                for _, client in pairs(clients(buf)) do
+                    M.attach(client, buf)
+                end
+            else
+                local previous = suspended[buf] or {}
+                suspended[buf] = nil
+                for id, client in pairs(previous) do
+                    local running = vim.lsp.get_client_by_id(id)
+                    if running and not running:is_stopped() then
+                        if not vim.lsp.buf_is_attached(buf, id) then
+                            vim.lsp.buf_attach_client(buf, id)
+                        end
+                    elseif client.config and client.name and vim.lsp.is_enabled(client.name) then
+                        vim.lsp.start(vim.deepcopy(client.config), { bufnr = buf })
+                    end
+                end
+            end
+            M.refresh(buf)
         end,
     })
     for _, client in ipairs(vim.lsp.get_clients()) do

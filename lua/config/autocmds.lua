@@ -159,23 +159,6 @@ function M.setup()
         command = "wincmd =",
         desc = "Auto-resize windows",
     })
-
-    -- Inspect displayed content, including notebooks converted through BufReadCmd.
-    autocmd({ "BufReadPost", "FileType" }, {
-        group = group "LargeFile",
-        callback = function(args)
-            if vim.bo[args.buf].buftype ~= "" or not require("editor.buffer").is_large(args.buf) then
-                return
-            end
-            vim.b[args.buf].large_file = true
-            vim.bo[args.buf].undofile = false
-            vim.treesitter.stop(args.buf)
-            for _, win in ipairs(vim.fn.win_findbuf(args.buf)) do
-                vim.wo[win].foldmethod = "manual"
-            end
-        end,
-        desc = "Disable expensive features for large buffers",
-    })
 end
 
 return M

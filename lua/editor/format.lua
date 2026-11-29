@@ -31,7 +31,7 @@ function M.decision(buf, mode, force)
         end
     end
     if not force then
-        if vim.b[buf].large_file or api.nvim_buf_line_count(buf) > 20000 or require("editor.buffer").is_large(buf) then
+        if require("editor.buffer").is_large(buf) then
             skip "buffer exceeds formatting size limits"
         end
         local path = api.nvim_buf_get_name(buf)
