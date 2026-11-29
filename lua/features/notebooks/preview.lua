@@ -27,12 +27,13 @@ function M.open(opts)
         .. vim.fn.shellescape(root or path)
         .. " "
         .. args
+    local closed = false
     vim.fn.jobstart(command, {
         term = true,
         cwd = context.root,
         env = context.env,
         on_exit = function(_, code)
-            if code ~= 0 then
+            if not closed and code ~= 0 then
                 vim.schedule(function()
                     vim.notify("Quarto preview exited with code " .. code, vim.log.levels.ERROR)
                 end)
@@ -41,16 +42,53 @@ function M.open(opts)
     })
     api.nvim_set_current_tabpage(tab)
     vim.b[source].quartoOutputBuf = output
-    local group = api.nvim_create_augroup("ProjectQuartoPreview", { clear = false })
-    api.nvim_clear_autocmds({ group = group, buffer = source })
+    local group = api.nvim_create_augroup("ProjectQuartoPreview_" .. output, { clear = true })
+    local function cleanup(deleting_output)
+        if closed then
+            return
+        end
+        closed = true
+        api.nvim_del_augroup_by_id(group)
+        if api.nvim_buf_is_valid(source) and vim.b[source].quartoOutputBuf == output then
+            vim.b[source].quartoOutputBuf = nil
+        end
+        if not deleting_output and api.nvim_buf_is_valid(output) then
+            api.nvim_buf_delete(output, { force = true })
+        end
+    end
+    api.nvim_create_autocmd("BufWipeout", {
+        group = group,
+        buffer = output,
+        once = true,
+        callback = function()
+            cleanup(true)
+        end,
+    })
     if QuartoConfig.closePreviewOnExit then
-        api.nvim_create_autocmd({ "QuitPre", "BufWipeout" }, {
+        api.nvim_create_autocmd("BufWipeout", {
             group = group,
             buffer = source,
             once = true,
             callback = function()
-                if api.nvim_buf_is_valid(output) then
-                    api.nvim_buf_delete(output, { force = true })
+                -- Let Neovim finish choosing replacement buffers before deleting
+                -- the output, which may currently be one of those replacements.
+                vim.schedule(function()
+                    cleanup(false)
+                end)
+            end,
+        })
+        -- WinClosed only fires for a successful close. QuitPre also fires when
+        -- unsaved changes or a cancelled confirmation keep the notebook open.
+        api.nvim_create_autocmd("WinClosed", {
+            group = group,
+            callback = function(args)
+                local win = tonumber(args.match)
+                if api.nvim_win_is_valid(win) and api.nvim_win_get_buf(win) == source then
+                    vim.schedule(function()
+                        if not closed and #vim.fn.win_findbuf(source) == 0 then
+                            cleanup(false)
+                        end
+                    end)
                 end
             end,
         })

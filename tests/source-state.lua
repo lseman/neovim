@@ -55,5 +55,37 @@ vim.fn.exepath = original_exepath
 assert(vim.fn.readfile(temp .. "/a/analysis.py")[1] == "a")
 assert(vim.bo[b].modified and vim.fn.filereadable(temp .. "/b/analysis.py") == 0)
 assert(sent:find("/project-a/python", 1, true) and sent:find("/a/analysis.py", 1, true))
+-- Explicit file runs save the target buffer, including hidden relative paths.
+api.nvim_set_current_buf(a)
+api.nvim_buf_set_lines(a, 0, -1, false, { "unsaved a" })
+runner.run_file(temp .. "/b/analysis.py")
+assert(vim.fn.readfile(temp .. "/b/analysis.py")[1] == "b")
+assert(vim.fn.readfile(temp .. "/a/analysis.py")[1] == "a" and vim.bo[a].modified)
+assert(api.nvim_get_current_buf() == a and sent:find("/b/analysis.py", 1, true))
+local cwd = vim.fn.getcwd()
+vim.cmd.cd(temp)
+api.nvim_buf_set_lines(b, 0, -1, false, { "updated b" })
+runner.run_file "b/analysis.py"
+assert(vim.fn.readfile(temp .. "/b/analysis.py")[1] == "updated b")
+vim.cmd.cd(cwd)
+vim.fn.writefile({ "unloaded target" }, temp .. "/unloaded.py")
+runner.run_file(temp .. "/unloaded.py")
+assert(vim.fn.readfile(temp .. "/a/analysis.py")[1] == "a" and vim.bo[a].modified)
+local previous = sent
+local group = api.nvim_create_augroup("RunFileWriteFailure", { clear = true })
+api.nvim_create_autocmd("BufWritePre", {
+    group = group,
+    buffer = b,
+    callback = function()
+        error "injected write failure"
+    end,
+})
+api.nvim_buf_set_lines(b, 0, -1, false, { "not saved" })
+runner.run_file(temp .. "/b/analysis.py")
+assert(sent == previous and vim.bo[b].modified, "a failed target write prevents execution")
+api.nvim_del_augroup_by_id(group)
+runner.run_file()
+assert(vim.fn.readfile(temp .. "/a/analysis.py")[1] == "unsaved a", "implicit runs still save the current file")
+vim.bo[b].modified = false
 vim.fn.delete(temp, "rf")
-print "PASS: isolated notebook saves, legacy loading, and source-bound Python arguments"
+print "PASS: isolated notebook saves, legacy loading, and source-bound Python arguments and target-aware file saves"

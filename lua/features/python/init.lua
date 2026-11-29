@@ -68,14 +68,32 @@ local function execute(cmd, message, execution_context)
     terminal.send(cmd, execution_context)
 end
 
+local function save_source(buf)
+    if not M.config.auto_save or not vim.bo[buf].modified then
+        return true
+    end
+    local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+        vim.cmd.write()
+    end)
+    if not ok then
+        notify(tostring(err), vim.log.levels.ERROR)
+        return false
+    end
+    return true
+end
+
 -- Execution
 function M.run_file(path)
     path = path or vim.api.nvim_buf_get_name(0)
     if path == "" then
         return notify("No file to run", vim.log.levels.WARN)
     end
-    if M.config.auto_save and vim.bo.modified then
-        vim.cmd "write"
+    path = vim.fn.fnamemodify(path, ":p")
+    local source = vim.fn.bufnr(path)
+    if source > 0 and vim.api.nvim_buf_is_loaded(source) and vim.api.nvim_buf_get_name(source) == path then
+        if not save_source(source) then
+            return
+        end
     end
     local execution_context = context.resolve(path, M.config.python_cmd)
     local cmd = string.format(
@@ -136,13 +154,8 @@ function M.run_with_args(args)
         if not api.nvim_buf_is_loaded(source) or api.nvim_buf_get_name(source) ~= path then
             return notify("The source buffer was closed or renamed. Run :PyRunArgs again.", vim.log.levels.WARN)
         end
-        if M.config.auto_save and vim.bo[source].modified then
-            local ok, err = pcall(api.nvim_buf_call, source, function()
-                vim.cmd.write()
-            end)
-            if not ok then
-                return notify(tostring(err), vim.log.levels.ERROR)
-            end
+        if not save_source(source) then
+            return
         end
         local cmd = string.format("%s %s %s", vim.fn.shellescape(python), vim.fn.shellescape(path), argline)
         execute(cmd, "Running with args: " .. argline, execution_context)

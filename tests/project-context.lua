@@ -101,7 +101,12 @@ assert(preview[1] == temp .. "/a/.venv" and preview[2] == temp .. "/a")
 assert(preview[3] == "preview" and vim.tbl_contains(preview, "--no-watch-inputs"))
 local output = vim.b[buffers.a].quartoOutputBuf
 api.nvim_buf_delete(buffers.a, { force = true })
-assert(not api.nvim_buf_is_valid(output), "deleting a notebook closes its preview")
+assert(
+    vim.wait(100, function()
+        return not api.nvim_buf_is_valid(output)
+    end),
+    "deleting a notebook closes its preview"
+)
 
 local config = { root_dir = temp .. "/a", settings = { basedpyright = { existing = true } } }
 local override = dofile(root .. "/after/lsp/basedpyright.lua")

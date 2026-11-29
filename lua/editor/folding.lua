@@ -22,6 +22,14 @@ function M.setup()
         end,
         desc = "Select native LSP or Tree-sitter folds for each buffer window",
     })
+    local seen = {}
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if not seen[buf] then
+            seen[buf] = true
+            update_folds(buf)
+        end
+    end
 end
 
 return M

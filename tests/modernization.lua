@@ -96,11 +96,21 @@ vim.cmd "vnew"
 local other_win = api.nvim_get_current_win()
 local get_clients = vim.lsp.get_clients
 vim.lsp.get_clients = function(opts)
-    return opts.bufnr == source and { { id = 123 } } or {}
+    return opts and opts.bufnr == source and { { id = 123 } } or {}
 end
 api.nvim_exec_autocmds("BufWinEnter", { buffer = source })
 vim.wait(20)
 assert(vim.wo[first_win].foldexpr == "v:lua.vim.lsp.foldexpr()")
+assert(vim.wo[other_win].foldexpr == "v:lua.vim.treesitter.foldexpr()")
+api.nvim_set_current_win(first_win)
+vim.cmd.vsplit()
+local shared_win = api.nvim_get_current_win()
+vim.cmd.Reload()
+assert(vim.wo[first_win].foldexpr == "v:lua.vim.lsp.foldexpr()")
+assert(
+    vim.wo[shared_win].foldexpr == "v:lua.vim.lsp.foldexpr()",
+    "reload restores LSP folds in every existing source window"
+)
 assert(vim.wo[other_win].foldexpr == "v:lua.vim.treesitter.foldexpr()")
 vim.lsp.get_clients = function()
     return {}
@@ -109,6 +119,7 @@ api.nvim_exec_autocmds("LspDetach", { buffer = source, data = { client_id = 123 
 vim.wait(20)
 assert(vim.wo[first_win].foldexpr == "v:lua.vim.treesitter.foldexpr()")
 vim.lsp.get_clients = get_clients
+api.nvim_win_close(shared_win, true)
 api.nvim_win_close(other_win, true)
 
 -- A large notebook on disk may display a tiny converted text buffer.

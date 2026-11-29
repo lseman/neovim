@@ -99,3 +99,5 @@ nvim --headless -u NONE -i NONE -l tests/integration/harpoon-root.lua
 `session-concurrency.lua` stages two native sessions simultaneously in separate Neovim instances, checks that layout and metadata belong to the same writer, injects a publication failure, and verifies legacy sidecar restoration.
 
 Run `tests/run --startup` with all locked plugins installed. It checks real first-file startup, repeated reload, preserved state, commands, and both completion-loading paths. The harness disables parser/tool installation and language-server processes, records startup error notifications, and returns a nonzero exit status on failed assertions. CI provisions the full graph with `tests/integration/install-plugins.lua` in an isolated `XDG_DATA_HOME`; the installer refuses to modify existing plugins at other revisions.
+
+`source-state.lua` checks explicit, relative, hidden, and unloaded Python file targets, including blocked execution after a failed target save. `modernization.lua` checks reload with LSP folding in existing split windows. `preview-lifecycle.lua` checks aborted quits, multiple source windows, explicit preview closure, and callback cleanup.
