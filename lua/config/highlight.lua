@@ -76,12 +76,18 @@ local function apply_highlights()
     end
 end
 
-apply_highlights()
+local M = {}
 
-vim.api.nvim_create_autocmd("ColorScheme", {
-    group = vim.api.nvim_create_augroup("ConfigHighlights", {
-        clear = true,
-    }),
-    callback = apply_highlights,
-    desc = "Re-apply custom highlight overrides on colorscheme changes",
-})
+function M.setup()
+    apply_highlights()
+
+    vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("ConfigHighlights", {
+            clear = true,
+        }),
+        callback = apply_highlights,
+        desc = "Re-apply custom highlight overrides on colorscheme changes",
+    })
+end
+
+return M

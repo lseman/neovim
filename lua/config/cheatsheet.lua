@@ -322,10 +322,12 @@ end
 
 -- ── User command ────────────────────────────────────────────────────────
 
-vim.api.nvim_create_user_command("Cheatsheet", function()
-  M.open()
-end, {
-  desc = "Open keymap cheatsheet",
-})
+function M.setup()
+    vim.api.nvim_create_user_command("Cheatsheet", function()
+        M.open()
+    end, {
+        desc = "Open keymap cheatsheet",
+    })
+end
 
 return M

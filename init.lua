@@ -1,3 +1,8 @@
+if vim.fn.has "nvim-0.12" == 0 then
+    vim.api.nvim_err_writeln("This configuration requires Neovim 0.12 or newer")
+    return
+end
+
 -- Disable Neovim's built-in directory buffer to avoid conflicts with oil.nvim
 vim.g.loaded_nvim_dir_plugin = 1
 
@@ -14,7 +19,10 @@ if not require("config.bootstrap").setup() then
 end
 
 local function safe_require(name)
-  local ok, err = pcall(require, name)
+  local ok, err = pcall(function()
+    local module = require(name)
+    if type(module) == "table" and type(module.setup) == "function" then module.setup() end
+  end)
   if not ok then
     vim.notify("Failed to load " .. name .. ":\n" .. tostring(err), vim.log.levels.ERROR)
   end
@@ -33,19 +41,5 @@ local modules = {
 
 for _, mod in ipairs(modules) do
   safe_require(mod)
-end
-
-do
-  local saved_name, saved_bg = require("config.themes").load_saved_theme()
-  if saved_bg then vim.o.background = saved_bg end
-  local applied = saved_name or "ayu-mirage"
-  if not pcall(vim.cmd.colorscheme, applied) then
-    applied = "ayu-mirage"
-    pcall(vim.cmd.colorscheme, applied)
-  end
-  -- Some colorschemes (e.g. every ayu-* variant) set vim.g.colors_name to a
-  -- shared/generic value, so colors_name alone can't identify which named
-  -- variant is active. Track the exact applied name ourselves.
-  vim.g.current_theme = applied
 end
 

@@ -2,13 +2,15 @@ vim.g.snacks_animate = false
 
 return {
     "folke/snacks.nvim",
-    event = "User FilePost",
+    lazy = false,
+    priority = 1000,
 
     ---@type snacks.Config
     opts = {
         dashboard = require "config.dashboard",
         bigfile = {
             enabled = true,
+            size = require("config.buffer").large_file_bytes,
         },
         explorer = {
             enabled = true,
@@ -329,13 +331,6 @@ return {
             desc = "Registers",
         },
         {
-            "<leader>T",
-            function()
-                require("config.themes").toggle()
-            end,
-            desc = "Theme Picker",
-        },
-        {
             "<leader>s/",
             function()
                 Snacks.picker.search_history()
@@ -404,13 +399,6 @@ return {
                 Snacks.picker.undo()
             end,
             desc = "Undo History",
-        },
-        {
-            "<leader>uC",
-            function()
-                Snacks.picker.colorschemes()
-            end,
-            desc = "Colorschemes",
         },
         {
             "<leader>fd",
@@ -527,27 +515,7 @@ return {
             end,
             desc = "Reveal File",
         },
-        {
-            "<leader>kr",
-            function()
-                require("kulala").run()
-            end,
-            desc = "HTTP request",
-        },
-        {
-            "<leader>ka",
-            function()
-                require("kulala").run_all()
-            end,
-            desc = "HTTP run all",
-        },
-        {
-            "<leader>kR",
-            function()
-                require("kulala").scratchpad()
-            end,
-            desc = "HTTP scratchpad",
-        },
+
     },
     init = function()
         vim.api.nvim_create_autocmd("User", {

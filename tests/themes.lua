@@ -1,8 +1,9 @@
 -- Run: nvim --headless -u NONE -i NONE -l tests/themes.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
+vim.opt.rtp:prepend(root .. "/local/theme-picker")
 local api = vim.api
--- The picker persists selections: never let a test overwrite the user's theme.
+-- Keep real persistence checks away from the user's saved theme.
 local original_stdpath = vim.fn.stdpath
 local test_data = vim.fn.tempname()
 vim.fn.mkdir(test_data, "p")
@@ -10,8 +11,21 @@ vim.fn.stdpath = function(kind)
     if kind == "data" then return test_data end
     return original_stdpath(kind)
 end
-local picker = require "config.themes"
+local picker = require "theme_picker"
+require "theme_picker.state"
 vim.fn.stdpath = original_stdpath
+local readfile = vim.fn.readfile
+vim.fn.readfile = function() return { "github-dark", "invalid-background" } end
+picker.setup()
+assert(vim.g.current_theme == "github-dark", "startup restores saved theme")
+vim.fn.readfile = function() return { "nonexistent-theme", "dark" } end
+picker.setup()
+assert(vim.g.current_theme == "habamax", "missing saved/default themes use native fallback")
+vim.fn.readfile = readfile
+vim.g.current_theme = nil
+assert(not package.loaded["theme_picker.picker"], "picker UI stays unloaded at startup")
+vim.cmd.colorscheme "github-dark"
+assert(vim.g.colors_name == "github-dark", "local colorscheme is discoverable")
 local origin = api.nvim_get_current_win()
 local original_completion = vim.fn.getcompletion
 vim.fn.getcompletion = function(_, kind)

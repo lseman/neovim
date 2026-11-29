@@ -28,4 +28,8 @@ assert(not spec.plugins["claudecode.nvim"], "Claude Code must not be registered"
 assert(#spec.plugins["nvim-treesitter"].opts.ensure_installed > 0, "TSInstallAll needs a parser list")
 assert(type(require "plugins.lsp.interactive-rename") == "function")
 assert(type(require("plugins.lsp.signature").setup) == "function")
+assert(spec.plugins["theme-picker"] and vim.fn.isdirectory(spec.plugins["theme-picker"].dir) == 1)
+assert(spec.plugins["theme-picker"].priority > spec.plugins["snacks.nvim"].priority)
+assert(spec.plugins["snacks.nvim"].lazy == false, "Snacks must register first-buffer hooks at startup")
+assert(not spec.plugins["luvit-meta"], "LuaLS supplies the luv addon")
 print("PASS: complete Lazy spec tree parses; both LSP helpers remain loadable")
