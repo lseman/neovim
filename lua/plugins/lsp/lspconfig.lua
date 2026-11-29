@@ -9,7 +9,7 @@ return {
             {
                 "mason-org/mason-lspconfig.nvim",
                 dependencies = {
-                    { "mason-org/mason.nvim", opts = { ui = { border = "rounded" } } },
+                    { "mason-org/mason.nvim", opts = { ui = { border = require("config.ui").border } } },
                 },
                 opts = {
                     ensure_installed = { "basedpyright", "ruff", "lua_ls", "biome", "copilot" },

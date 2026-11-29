@@ -4,37 +4,38 @@ local git_cache = {}
 local generations = {}
 
 local function setup_oil_git_highlights()
+    local ui = require "config.ui"
     vim.api.nvim_set_hl(0, "OilGitAdded", {
-        fg = "#98c379",
+        fg = ui.color "success",
         bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitModified", {
-        fg = "#e5c07b",
+        fg = ui.color "warning",
         bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitDeleted", {
-        fg = "#e06c75",
+        fg = ui.color "error",
         bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitUntracked", {
-        fg = "#56b6c2",
+        fg = ui.color "info",
         bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitIgnored", {
-        fg = "#5c6370",
+        fg = ui.color "muted",
     })
 
     vim.api.nvim_set_hl(0, "OilGitRenamed", {
-        fg = "#c678dd",
+        fg = ui.color "purple",
         bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitConflict", {
-        fg = "#ff6c6b",
+        fg = ui.color "error",
         bold = true,
     })
 end

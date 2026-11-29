@@ -48,7 +48,7 @@ return function()
             width = math.min(math.max(vim.fn.strdisplaywidth(symbol) + 8, 24), math.max(1, vim.o.columns - 4)),
             height = 1,
             style = "minimal",
-            border = "rounded",
+            border = require("config.ui").border,
             title = " Rename ",
             title_pos = "center",
         })

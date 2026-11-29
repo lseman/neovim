@@ -6,7 +6,7 @@ return {
         auto_resize_height = true,
         preview = {
             auto_preview = false,
-            border = "rounded",
+            border = require("config.ui").border,
             show_title = false,
             show_scroll_bar = false,
             delay_syntax = 80,

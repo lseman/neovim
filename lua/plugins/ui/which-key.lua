@@ -7,9 +7,9 @@ return {
             return ctx.mapping and 120 or 600
         end,
         win = {
-            border = "rounded",
+            border = require("config.ui").border,
             no_overlap = true,
-            padding = { 1, 2 },
+            padding = require("config.ui").spacing.popup,
             title = true,
             title_pos = "center",
             zindex = 1000,

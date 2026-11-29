@@ -15,15 +15,14 @@ return function()
 
     -- ── Border helpers ────────────────────────────────────────────────────────────
     local function get_border(hl_name)
-        local styles = {
-            default = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
-            rounded = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
-            sharp = { "┌", "─", "┐", "│", "┘", "─", "└", "│" },
-        }
-        local chars = styles[vim.g.cmp_border_style or "default"] or styles.default
-        return vim.tbl_map(function(c)
-            return { c, hl_name }
-        end, chars)
+        local style = vim.g.cmp_border_style
+        if style == "default" then
+            style = nil
+        end
+        if style == "sharp" then
+            style = "single"
+        end
+        return require("config.ui").border_chars(hl_name, style)
     end
 
     -- ── Main blink.cmp config ──────────────────────────────────────────────────

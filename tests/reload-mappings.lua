@@ -21,6 +21,22 @@ map("n", "<leader>obsolete", "<Nop>", { desc = "Removed from source" })
 require("config.reload").reload()
 assert(vim.fn.maparg(" obsolete", "n") == "", "real reload removes stale owned bindings")
 assert(vim.fn.maparg(" qq", "n") ~= "", "reload reinstalls current mappings")
+local ui = require "config.ui"
+ui.border = "double"
+vim.o.number = false
+vim.cmd.Reload()
+assert(
+    vim.o.number and require "config.ui" == ui and ui.border == "rounded",
+    "Reload refreshes preferences without invalidating callback references"
+)
+vim.o.number = false
+vim.api.nvim_feedkeys(vim.keycode ":reload<CR>", "xt", false)
+assert(vim.o.number, "typed lowercase :reload expands to Reload")
+vim.o.number = false
+vim.api.nvim_feedkeys(vim.keycode ':echo "reload"<CR>', "xt", false)
+assert(not vim.o.number, "reload inside a command argument stays literal")
+vim.cmd.Rconf()
+assert(vim.o.number, "legacy Rconf alias remains available")
 local output = vim.fn.tempname()
 vim.keymap.set("n", "<leader>|", "<Nop>", { desc = "Pipe | and newline\ntext" })
 local lines = require("editor.keymap_export").write(output)

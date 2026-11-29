@@ -23,6 +23,7 @@ lua/config/
   autocmds.lua                  Editor lifecycle and buffer behavior
   keymaps.lua                  Global keyboard shortcuts
   diagnostics.lua              Diagnostic presentation
+  ui.lua                       Shared borders, spacing, icons, and semantic theme colors
   highlight.lua                Shared highlight customizations
   dashboard.lua                Snacks dashboard layout and actions
   cheatsheet.lua               Interactive shortcut reference
@@ -58,20 +59,22 @@ lua/plugins/
   ui/themes.lua                Local theme plugin and Ayu dependency
 after/lsp/                     Native per-server LSP overrides
 local/theme-picker/
-  lua/theme_picker/            Saved-theme state and on-demand swatch picker
+  lua/theme_picker/            Saved-theme state, on-demand picker, and background palette cache
   colors/github-dark.lua       Local colorscheme exposed through :colorscheme
 tests/                        Headless regression checks
 ```
 
 Startup selects providers and bootstraps Lazy before loading editor options and plugins. Modules that register editor commands, mappings, or autocommands expose an explicit `setup()` entry point called by startup and reload; requiring those configuration modules alone does not install callbacks. Live runtime state stays in the feature/editor modules.
 
-The local `theme-picker` plugin restores the saved theme before other UI plugins load; its picker UI loads only when opened. Both `<leader>T` and `<leader>uC` open the same picker, with preview, cancellation, and persistent selection. Existing saved selections are retained. Snacks loads at startup so its dashboard and big-file hooks can observe the first buffer.
+The local `theme-picker` plugin restores the saved theme before other UI plugins load; its picker UI loads only when opened. Both `<leader>T` and `<leader>uC` open the same picker, with preview, cancellation, and persistent selection. Cold openings display immediately with provisional swatches; a background Neovim samples the real palettes without changing the live editor. Swatches are saved under `stdpath("cache")/theme-picker/` for later sessions. Theme script timestamps, plugin locks, UI/highlight/sampler source, Neovim version, and background preference invalidate cached data. Run `:ThemePaletteRefresh` after changing theme setup options or dependent theme modules that are not tracked by those inputs. Existing saved selections are retained. Snacks loads at startup so its dashboard and big-file hooks can observe the first buffer.
 
 Neovim 0.12 provides native LSP on-type formatting (`vim.lsp.on_type_formatting.enable()`), which is opt-in and requires server support. Conform remains responsible for format-on-save, external formatter selection, and multi-step formatting such as Ruff fixes followed by Ruff formatting. Native `vim.pack` is available, but this configuration uses Lazy for dependency ordering, loading triggers, build hooks, and its management UI.
 
 To add a plugin, put its spec in the appropriate category directory and add an import to that category's manifest. `config/lazy.lua` loads those manifests explicitly: files are not automatically enabled just because they sit in a category directory. Keep general UI configuration and shared editor helpers under `config/`; retain the existing LSP helper paths for compatibility.
 
 Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
+
+Shared visual preferences live in `lua/config/ui.lua`: `border`, `spacing`, and `icons`. Semantic colors resolve from the active theme, with separate light/dark fallbacks; Molten highlights, Oil Git signs, and statusline accents follow colorscheme changes. Use `:reload` to refresh editor defaults, diagnostic icons, and semantic highlights. Restart Neovim for border or spacing changes captured by already-loaded plugin options.
 
 ## Configured stack
 
@@ -91,7 +94,7 @@ The Python provider tries the dedicated `stdpath("data")/python-host/bin/python`
 ## Maintenance and runtime behavior
 
 - `:ConfigHealth` (or `:checkhealth config`) checks configuration dependencies without loading optional plugins. `:HealthCheck` remains an alias.
-- `:Rconf` reloads editor options, mappings, autocommands, diagnostics, highlights, and workflow commands. It preserves terminals and Python history, removes obsolete owned mappings, and leaves mappings replaced by other owners alone. Restart Neovim after changing plugin specs, providers, or helper implementations.
+- Type `:reload` (expands to `:Reload`) to reload shared UI preferences, editor options, mappings, autocommands, diagnostics, highlights, and workflow commands. `:Rconf` remains an alias; scripts can call `vim.cmd.Reload()`. It preserves terminals and Python history, removes obsolete owned mappings, and leaves mappings replaced by other owners alone. Restart Neovim after changing plugin specs, providers, or helper implementations.
 - Python runs, Ruff formatters, Jupytext conversion, Quarto render/preview, and Basedpyright interpreter selection resolve their project environment explicitly. Buffer switches do not change Neovim's `PATH` or `VIRTUAL_ENV`; the inherited environment remains the fallback. Python terminals are reused per project/environment, and history/repeat retain the original execution context. Restart an existing LSP client after changing its project environment; the remote Python plugin host stays separate.
 - Large-buffer guards use displayed content instead of notebook file size. Shared limits are 1 MiB for editor/LSP/formatting guards and 200 KiB for Tree-sitter work. Snacks uses the same 1 MiB threshold and also detects minified files.
 - Mason installs the configured tool list; `vim.lsp.enable` owns server activation. Folding switches between LSP and Tree-sitter as clients attach and detach, including multiple windows.

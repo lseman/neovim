@@ -11,7 +11,7 @@ local config = {
             height = 0.6,
             row = 0.1,
             col = 0.1,
-            border = "rounded",
+            border = require("config.ui").border,
         },
     },
 }

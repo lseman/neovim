@@ -20,12 +20,8 @@ return {
         end
 
         -- LSP diagnostic icons
-        local diagnostic_symbols = {
-            error = " ",
-            warn = " ",
-            info = " ",
-            hint = " ",
-        }
+        local ui = require "config.ui"
+        local diagnostic_symbols = ui.icons.diagnostics
 
         -- Define venv lualine component
         local function venv_statusline()
@@ -103,17 +99,15 @@ return {
                 lualine_x = {
                     {
                         venv_statusline,
-                        color = {
-                            fg = "#a6e3a1",
-                            gui = "bold",
-                        },
+                        color = function()
+                            return { fg = ui.color "success", gui = "bold" }
+                        end,
                     },
                     {
                         molten_statusline,
-                        color = {
-                            fg = "#f9e2af",
-                            gui = "bold",
-                        },
+                        color = function()
+                            return { fg = ui.color "warning", gui = "bold" }
+                        end,
                     },
                     "encoding",
                     "fileformat",
@@ -141,10 +135,9 @@ return {
                     {
                         venv_statusline,
                         icon = "",
-                        color = {
-                            fg = "#a6e3a1",
-                            gui = "bold",
-                        },
+                        color = function()
+                            return { fg = ui.color "success", gui = "bold" }
+                        end,
                     },
                 },
                 lualine_x = { "location" },

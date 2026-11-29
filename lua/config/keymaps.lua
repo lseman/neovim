@@ -320,7 +320,7 @@ function M.setup()
             end
 
             nabla.popup({
-                border = "single",
+                border = require("config.ui").border,
             })
         end,
         vim.tbl_extend("force", default_opts, {

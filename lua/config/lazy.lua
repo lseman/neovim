@@ -22,7 +22,7 @@ require("lazy").setup({
         colorscheme = { "ayu", "habamax" },
     },
     ui = {
-        border = "rounded",
+        border = require("config.ui").border,
     },
     checker = {
         enabled = true,

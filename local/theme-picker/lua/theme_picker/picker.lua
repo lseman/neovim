@@ -66,84 +66,9 @@ local function get_all_themes()
     return result
 end
 
-local function get_hl_color(which, group)
-    local ok, hl = pcall(api.nvim_get_hl, 0, { name = group, link = false })
-    if ok and hl then
-        local val = hl[which]
-        if val ~= nil then
-            return string.format("#%02x%02x%02x", bit.rshift(val, 16) % 256, bit.rshift(val, 8) % 256, val % 256)
-        end
-    end
-    return nil
-end
-
-local _palette_cache = {}
+local palettes = require "theme_picker.palette"
+local ui = require "config.ui"
 local SWATCH_KEYS = { "red", "orange", "yellow", "green", "cyan", "blue", "purple" }
-
-local function get_palette(name)
-    if _palette_cache[name] then
-        return _palette_cache[name]
-    end
-
-    local saved_cs = current_theme_name()
-    local saved_bg = vim.o.background
-
-    local palette = {
-        bg = "#1e1e2e",
-        fg = "#cdd6f4",
-        red = "#f38ba8",
-        orange = "#fab387",
-        green = "#a6e3a1",
-        blue = "#89b4fa",
-        yellow = "#f9e2af",
-        cyan = "#94e2d5",
-        purple = "#cba6f7",
-    }
-
-    local ok = pcall(vim.cmd.colorscheme, name)
-    if not ok then
-        vim.o.background = saved_bg
-        pcall(vim.cmd.colorscheme, saved_cs)
-        _palette_cache[name] = palette
-        return palette
-    end
-
-    palette.bg = get_hl_color("bg", "Normal")
-        or get_hl_color("bg", "NormalNC")
-        or get_hl_color("bg", "EndOfBuffer")
-        or palette.bg
-    palette.fg = get_hl_color("fg", "Normal") or get_hl_color("fg", "Statement") or palette.fg
-
-    local accent_map = {
-        -- DiagnosticError before Error: Error is frequently styled as
-        -- reverse-video (white fg on a red bg), which would pick white as
-        -- the "red" swatch instead of an actual red.
-        red = { "DiagnosticError", "Error", "Identifier" },
-        orange = { "DiagnosticWarn", "WarningMsg", "Number" },
-        green = { "Success", "DiagnosticOk", "String" },
-        blue = { "Constant", "Type", "Statement" },
-        yellow = { "Number", "Conditional", "Function" },
-        cyan = { "Special", "SpecialChar", "Label" },
-        purple = { "Type", "StorageClass", "Structure" },
-    }
-    for key, groups in pairs(accent_map) do
-        for _, g in ipairs(groups) do
-            local c = get_hl_color("fg", g)
-            if c then
-                palette[key] = c
-                break
-            end
-        end
-    end
-
-    if saved_cs ~= name then
-        vim.o.background = saved_bg
-        pcall(vim.cmd.colorscheme, saved_cs)
-    end
-
-    _palette_cache[name] = palette
-    return palette
-end
 
 -- ── Rendering ────────────────────────────────────────────────────────────
 -- Each theme row is real buffer text:
@@ -168,7 +93,7 @@ local function render_themes()
     local rows = {}
     for i = 1, #S.filtered do
         local name = S.filtered[i]
-        local palette = get_palette(name)
+        local palette = palettes.get(name)
         local is_active_row = (i == S.index)
         local safe = name:gsub("[^a-zA-Z0-9]", "_")
 
@@ -179,7 +104,7 @@ local function render_themes()
         api.nvim_set_hl(S.hl_ns, "TP_bg_" .. safe, { bg = palette.bg })
         api.nvim_set_hl(S.hl_ns, "TP_name_" .. safe, { fg = palette.fg, bg = palette.bg })
         api.nvim_set_hl(S.hl_ns, "TP_name_active_" .. safe, { fg = palette.fg, bg = palette.bg, bold = true })
-        api.nvim_set_hl(S.hl_ns, "TP_bar_" .. safe, { fg = "#89b4fa", bg = palette.bg, bold = true })
+        api.nvim_set_hl(S.hl_ns, "TP_bar_" .. safe, { fg = palette.blue, bg = palette.bg, bold = true })
         api.nvim_set_hl(S.hl_ns, "TP_bar_off_" .. safe, { bg = palette.bg })
         for _, key in ipairs(SWATCH_KEYS) do
             api.nvim_set_hl(
@@ -280,7 +205,12 @@ local function render_themes()
 
     if S.win and api.nvim_win_is_valid(S.win) then
         pcall(api.nvim_win_set_config, S.win, {
-            footer = string.format(" %d/%d ", math.min(S.index, #S.filtered), #S.filtered),
+            footer = string.format(
+                " %d/%d%s ",
+                math.min(S.index, #S.filtered),
+                #S.filtered,
+                palettes.is_pending() and " · loading swatches" or ""
+            ),
             footer_pos = "right",
         })
     end
@@ -360,7 +290,7 @@ M.open = function()
         width = layout.width,
         height = 1,
         style = "minimal",
-        border = "rounded",
+        border = ui.border,
         title = " 🎨 Theme Picker ",
         title_pos = "center",
     })
@@ -378,7 +308,7 @@ M.open = function()
         width = layout.width,
         height = layout.height - 2,
         style = "minimal",
-        border = "rounded",
+        border = ui.border,
         footer = "",
         footer_pos = "right",
     })
@@ -394,7 +324,13 @@ M.open = function()
     api.nvim_set_hl(S.hl_ns, "Normal", { link = "Normal" })
     api.nvim_win_set_hl_ns(S.win, S.hl_ns)
 
-    -- Render themes first (so highlights have content to attach to)
+    local extra_paths = package.loaded.lazy and require("lazy.core.util").get_unloaded_rtp "" or {}
+    palettes.prepare(S.themes, extra_paths, function()
+        if S.buf and api.nvim_buf_is_valid(S.buf) then
+            render_themes()
+        end
+    end)
+    -- Render immediately; uncached swatches arrive without changing editor colors.
     render_themes()
 
     -- ── Keymaps ──────────────────────────────────────────────────────
@@ -505,6 +441,7 @@ M.open = function()
 end
 
 M.close = function()
+    palettes.detach()
     local win, input_win, buf, input_buf = S.win, S.input_win, S.buf, S.input_buf
     local confirmed, orig_theme, orig_bg = S.confirmed, S.original_theme, S.original_background
     S.win, S.input_win, S.buf, S.input_buf = nil, nil, nil, nil

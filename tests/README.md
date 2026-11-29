@@ -33,7 +33,7 @@ The dashboard check requires an installed `snacks.nvim`. The editor regression c
 
 `project-context.lua` launches real Python jobs in two project environments, checks independent terminal sessions, history/repeat context, Jupytext argument quoting, Quarto preview environment/cleanup, and native LSP override discovery.
 
-`reload-mappings.lua` checks stale mapping removal, preservation of user replacements, deleted buffers, and live Markdown export.
+`reload-mappings.lua` checks stale mapping removal, preservation of user replacements, deleted buffers, live Markdown export, `:Reload` / typed `:reload` / legacy `:Rconf`, and shared UI preference refresh.
 
 `keymap-ownership.lua` verifies Which-key contains only groups, HTTP actions have one owner, and Quarto's close-preview key is scoped to its buffers.
 
@@ -70,3 +70,5 @@ CI fixes Python at 3.12 and installs the complete smoke-test dependency set from
 ```sh
 uv pip compile --python-version 3.12 --generate-hashes tests/integration/requirements.in -o tests/integration/requirements.txt
 ```
+
+`ui.lua` checks semantic highlights across theme changes, shared popup and completion borders, and diagnostic icons. `theme-palettes.lua` exercises real background sampling and cache reuse in a fresh Neovim process, source/lock/style/background invalidation, corrupt-cache recovery, superseded workers, picker close races, and sampler launch failure. Its temporary cache is isolated from the user's palette cache.

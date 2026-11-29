@@ -26,7 +26,12 @@ function M.setup(client, bufnr)
                     vim.list_extend(vim.deepcopy(provider.triggerCharacters or {}), provider.retriggerCharacters or {})
                 for _, char in ipairs(triggers) do
                     if #char > 0 and before_cursor:sub(-#char) == char then
-                        vim.lsp.buf.signature_help({ focus = false, silent = true, max_height = 7, border = "rounded" })
+                        vim.lsp.buf.signature_help({
+                            focus = false,
+                            silent = true,
+                            max_height = 7,
+                            border = require("config.ui").border,
+                        })
                         return
                     end
                 end

@@ -21,6 +21,14 @@ end
 
 function M.setup(reload)
     local errors = {}
+    if reload then
+        local ok, err = pcall(function()
+            require("config.ui").reload()
+        end)
+        if not ok then
+            errors[#errors + 1] = "config.ui: " .. tostring(err)
+        end
+    end
     for _, name in ipairs(editor_modules) do
         -- Options precede plugin initialization; runtime callbacks follow it.
         local ok, err = pcall(load, name, reload)

@@ -16,7 +16,7 @@ return { -- 1) Molten
             -- Output window appearance
             vim.g.molten_output_win_max_height = 20
             vim.g.molten_output_win_max_width = 100
-            vim.g.molten_output_win_border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" }
+            vim.g.molten_output_win_border = require("config.ui").border_chars()
             vim.g.molten_output_win_style = "minimal" -- cleaner float (no statusline, etc.)
             vim.g.molten_output_win_cover_gutter = false
             vim.g.molten_use_border_highlights = true -- use highlight groups for border colours

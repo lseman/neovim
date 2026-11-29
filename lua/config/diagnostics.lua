@@ -1,6 +1,7 @@
 local M = {}
 
 function M.setup()
+    local icons = require("config.ui").icons.signs
     -- Native diagnostics display virtual lines only for the current line.
     vim.diagnostic.config({
         virtual_text = false,
@@ -9,10 +10,10 @@ function M.setup()
         },
         signs = {
             text = {
-                [vim.diagnostic.severity.ERROR] = "󰅚",
-                [vim.diagnostic.severity.WARN] = "󰀪",
-                [vim.diagnostic.severity.INFO] = "󰋽",
-                [vim.diagnostic.severity.HINT] = "󰌶",
+                [vim.diagnostic.severity.ERROR] = icons.error,
+                [vim.diagnostic.severity.WARN] = icons.warn,
+                [vim.diagnostic.severity.INFO] = icons.info,
+                [vim.diagnostic.severity.HINT] = icons.hint,
             },
         },
         underline = {

@@ -44,11 +44,20 @@ local function setup_user_commands()
         desc = "Show configuration health status",
     })
 
-    vim.api.nvim_create_user_command("Rconf", function()
+    vim.api.nvim_create_user_command("Reload", function()
+        package.loaded["config.reload"] = nil
         require("config.reload").reload()
     end, {
         desc = "Reload editor configuration",
     })
+    vim.api.nvim_create_user_command("Rconf", function()
+        vim.cmd.Reload()
+    end, {
+        desc = "Alias for Reload",
+    })
+    -- Lowercase user commands are reserved by Neovim. Expand only the exact
+    -- command, so searches, substitutions, and command arguments stay literal.
+    vim.cmd [[cnoreabbrev <expr> reload getcmdtype() == ':' && getcmdline() ==# 'reload' && getcmdpos() == 7 ? 'Reload' : 'reload']]
 
     map("n", "<leader>ch", "<cmd>ConfigHealth<CR>", {
         desc = "Config health",

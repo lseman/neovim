@@ -71,7 +71,7 @@ return {
         update_debounce = 100,
         max_file_length = 40000,
         preview_config = {
-            border = "rounded",
+            border = require("config.ui").border,
             style = "minimal",
             relative = "cursor",
             row = 0,

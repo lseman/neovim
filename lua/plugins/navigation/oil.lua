@@ -92,8 +92,8 @@ return {
             },
             columns = { "icon" },
             float = {
-                padding = 2,
-                border = "rounded",
+                padding = require("config.ui").spacing.oil,
+                border = require("config.ui").border,
                 max_height = 0.9,
                 min_height = 6,
                 width = 0.6,

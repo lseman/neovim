@@ -94,7 +94,7 @@ return {
                 window = {
                     normal_hl = "NormalFloat",
                     winblend = 8,
-                    border = "rounded",
+                    border = require("config.ui").border,
                     zindex = 45,
                     x_padding = 1,
                     y_padding = 1,

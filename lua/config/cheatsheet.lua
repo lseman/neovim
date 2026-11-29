@@ -154,7 +154,7 @@ M.open = function()
         row = 2,
         col = 2,
         style = "minimal",
-        border = "rounded",
+        border = require("config.ui").border,
     })
 
     vim.wo[win].wrap = false
@@ -245,7 +245,7 @@ M.render = function(buf, win, source_buf)
     end
 
     -- Determine columns: each card gets max_card_w + padding
-    local padding = 4
+    local padding = require("config.ui").spacing.cheatsheet
     local usable_w = win_w - 8 -- border padding
     local cols_qty = math.floor(usable_w / (max_card_w + padding))
     if cols_qty < 1 then
