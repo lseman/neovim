@@ -177,6 +177,7 @@ function M.setup()
         desc = "Disable expensive features for large buffers",
     })
 
+    require("editor.lsp").setup()
     require("editor.editing").setup()
     require("editor.folding").setup()
     require("editor.tab_buffers").setup()

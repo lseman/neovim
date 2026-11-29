@@ -45,7 +45,8 @@ lua/editor/
   completion.lua               LSP capabilities without initializing completion
   statusline.lua               Event-driven environment and kernel display cache
   folding.lua                  Per-window LSP / Tree-sitter folding policy
-  lsp.lua                      Shared LSP attachment behavior and mappings
+  lsp.lua                      Capability-aware LSP mappings and lifecycle
+  sessions.lua                 Native workspace sessions with tab metadata
   mappings.lua                 Reload ownership for editor/workflow mappings
   keymap_export.lua            Export live mappings to Markdown
 lua/features/
@@ -126,3 +127,9 @@ The Python provider tries the dedicated `stdpath("data")/python-host/bin/python`
 Run `stylua --check .` (StyLua 2.3.1 with LuaJIT syntax) and `tests/run`. CI uses the existing shared `stylua.toml`; the repository has been formatted to establish the baseline. See [tests/README.md](tests/README.md) for the headless checks. They exercise configuration behavior without installing plugins or starting real language servers; dashboard and plugin-spec checks require the corresponding plugins to be installed already.
 
 Molten state is saved separately for each notebook path. To recover a save from the older filename-based layout, open the original notebook and run `:MoltenStateLoad!`, then run `:MoltenStateSave` to save it under the new name.
+
+Workspace sessions save automatically on normal editor exit, keyed by project root and Git branch. Restore explicitly with `:SessionLoad` / `<leader>ss`, choose with `:SessionSelect` / `<leader>sS`, or restore the latest with `:SessionLast` / `<leader>sL`. The dashboard also offers restore. `:SessionSave` saves immediately; `:SessionStop` / `<leader>sX` disables autosave until an explicit save or restore. Headless runs skip autosave unless `vim.g.workspace_session_autosave = true`; set it to `false` to disable automatic saving globally.
+
+Sessions preserve tabs, splits, folds, named buffers (including hidden tab membership), and project-root overrides under `stdpath("state")/workspace-sessions/`. They do not save unsaved text, terminal processes, or notebook kernels. Restoration refuses while normal buffers contain unsaved changes. The workspace anchors to the first opened project; `:ProjectRoot` updates that anchor.
+
+LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.

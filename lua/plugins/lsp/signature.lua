@@ -1,6 +1,11 @@
 local M = {}
 local api = vim.api
 
+function M.clear(bufnr)
+    local group = api.nvim_create_augroup("LspSignature", { clear = false })
+    api.nvim_clear_autocmds({ group = group, buffer = bufnr })
+end
+
 function M.setup(client, bufnr)
     if not api.nvim_buf_is_valid(bufnr) or not client:supports_method("textDocument/signatureHelp", bufnr) then
         return

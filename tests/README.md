@@ -91,3 +91,5 @@ With Harpoon and Plenary installed, check actual mark persistence/navigation wit
 ```sh
 nvim --headless -u NONE -i NONE -l tests/integration/harpoon-root.lua
 ```
+
+`sessions.lua` saves and restores native sessions in separate Neovim processes with isolated state. It checks split/tab layouts, hidden and shared buffers, root overrides, dirty-buffer protection, malformed metadata, and autosave controls. `lsp-capabilities.lua` checks capability unions, native hover adoption, dynamic registration/removal, detach cleanup, user mapping preservation, and idempotent handler wrapping.

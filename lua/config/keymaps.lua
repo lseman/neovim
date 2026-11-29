@@ -399,6 +399,14 @@ function M.setup()
     end, { desc = "Close buffer" })
     map("n", "<leader>bD", buffers.close_others, { desc = "Close other buffers in tab" })
 
+    map("n", "]d", function()
+        vim.diagnostic.jump({ count = vim.v.count1, float = true })
+    end, { desc = "Next diagnostic" })
+    map("n", "[d", function()
+        vim.diagnostic.jump({ count = -vim.v.count1, float = true })
+    end, { desc = "Previous diagnostic" })
+    map("n", "<leader>dl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+
     -- ── 11. Diagnostics ───────────────────────────────────────────────────────
 
     map("n", "<leader>cd", function()

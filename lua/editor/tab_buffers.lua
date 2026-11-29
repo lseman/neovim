@@ -153,6 +153,42 @@ function M.picker_options()
     }
 end
 
+function M.snapshot()
+    local result = {}
+    for _, tab in ipairs(api.nvim_list_tabpages()) do
+        local item = { buffers = {}, buffer_roots = {}, project_root = vim.t[tab].project_root }
+        for _, buf in ipairs(M.list(tab)) do
+            local name = api.nvim_buf_get_name(buf)
+            if name ~= "" and not name:match "^%w[%w+.-]*://" then
+                item.buffers[#item.buffers + 1] = name
+                if type(vim.b[buf].project_root) == "string" then
+                    item.buffer_roots[name] = vim.b[buf].project_root
+                end
+            end
+        end
+        result[#result + 1] = item
+    end
+    return result
+end
+
+function M.restore(snapshot)
+    tabs, closing, initializing = {}, {}, {}
+    for index, tab in ipairs(api.nvim_list_tabpages()) do
+        local item = snapshot[index] or {}
+        tabs[tab] = {}
+        vim.t[tab].project_root = type(item.project_root) == "string" and item.project_root or nil
+        for _, name in ipairs(item.buffers or {}) do
+            if type(name) == "string" and name:sub(1, 1) == "/" then
+                local buf = vim.fn.bufadd(name)
+                vim.bo[buf].buflisted = true
+                vim.b[buf].project_root = (item.buffer_roots or {})[name]
+                add(tab, buf)
+            end
+        end
+        visible(tab)
+    end
+end
+
 function M.setup()
     local group = api.nvim_create_augroup("TabBuffers", { clear = true })
     -- TabEnter initially exposes the previous buffer during :tabnew.

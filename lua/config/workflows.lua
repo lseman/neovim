@@ -65,9 +65,22 @@ local function setup_user_commands()
 end
 
 function M.setup()
+    require("editor.sessions").setup()
     require("editor.root").setup()
     require("editor.statusline").setup()
     map = require("editor.mappings").reset "config.workflows"
+    map("n", "<leader>ss", function()
+        require("editor.sessions").load()
+    end, { desc = "Restore workspace" })
+    map("n", "<leader>sS", function()
+        require("editor.sessions").select()
+    end, { desc = "Select saved workspace" })
+    map("n", "<leader>sL", function()
+        require("editor.sessions").load({ last = true })
+    end, { desc = "Restore last workspace" })
+    map("n", "<leader>sX", function()
+        require("editor.sessions").stop()
+    end, { desc = "Disable session autosave" })
     setup_runner_maps()
     setup_user_commands()
 end

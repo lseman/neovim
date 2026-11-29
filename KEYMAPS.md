@@ -26,6 +26,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;cp</code> | Previous diagnostic | global |
 | <code>&lt;leader&gt;cs</code> | Symbols (Trouble) | global |
 | <code>&lt;leader&gt;cw</code> | Open oil in nvim's working directory | global |
+| <code>&lt;leader&gt;dl</code> | Line diagnostics | global |
 | <code>&lt;leader&gt;e</code> | File Explorer | global |
 | <code>&lt;leader&gt;fB</code> | All Buffers | global |
 | <code>&lt;leader&gt;fF</code> | Find Files (cwd) | global |
@@ -109,8 +110,11 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;sD</code> | Buffer Diagnostics | global |
 | <code>&lt;leader&gt;sF</code> | Frecency (global) | global |
 | <code>&lt;leader&gt;sG</code> | Grep (cwd) | global |
+| <code>&lt;leader&gt;sL</code> | Restore last workspace | global |
 | <code>&lt;leader&gt;sR</code> | Resume Picker | global |
+| <code>&lt;leader&gt;sS</code> | Select saved workspace | global |
 | <code>&lt;leader&gt;sT</code> | Todo/Fix/Fixme Quickfix | global |
+| <code>&lt;leader&gt;sX</code> | Disable session autosave | global |
 | <code>&lt;leader&gt;sf</code> | Frecency (cwd) | global |
 | <code>&lt;leader&gt;sg</code> | Grep (project) | global |
 | <code>&lt;leader&gt;sj</code> | Jumps | global |
@@ -119,6 +123,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;sp</code> | Plugin Spec Search | global |
 | <code>&lt;leader&gt;sq</code> | Quickfix List | global |
 | <code>&lt;leader&gt;sr</code> | Search and replace | global |
+| <code>&lt;leader&gt;ss</code> | Restore workspace | global |
 | <code>&lt;leader&gt;st</code> | Todo Quickfix | global |
 | <code>&lt;leader&gt;su</code> | Undo History | global |
 | <code>&lt;leader&gt;sw</code> | Word / Selection | global |
@@ -184,7 +189,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>[T</code> | :trewind | global |
 | <code>[a</code> | :previous | global |
 | <code>[b</code> | :bprevious | global |
-| <code>[d</code> | Jump to the previous diagnostic in the current buffer | global |
+| <code>[d</code> | Previous diagnostic | global |
 | <code>[e</code> | Previous error | global |
 | <code>[l</code> | Previous location | global |
 | <code>[q</code> | Previous quickfix | global |
@@ -202,7 +207,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>]T</code> | :tlast | global |
 | <code>]a</code> | :next | global |
 | <code>]b</code> | :bnext | global |
-| <code>]d</code> | Jump to the next diagnostic in the current buffer | global |
+| <code>]d</code> | Next diagnostic | global |
 | <code>]e</code> | Next error | global |
 | <code>]l</code> | Next location | global |
 | <code>]q</code> | Next quickfix | global |

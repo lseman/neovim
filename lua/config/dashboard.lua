@@ -71,6 +71,14 @@ local actions = {
             require("config.cheatsheet").open()
         end,
     },
+    {
+        "s",
+        "󰁯",
+        "Restore workspace",
+        function()
+            require("editor.sessions").load()
+        end,
+    },
     { "l", "󰒲", "Manage plugins", ":Lazy" },
     { "h", "󰓙", "Health check", ":checkhealth" },
     {
