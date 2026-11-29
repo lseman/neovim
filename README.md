@@ -39,6 +39,8 @@ lua/editor/
   terminal.lua                 Shell/window lifecycle shared by Python actions
   tab_buffers.lua              Tab membership, navigation, safe closing, and picker scope
   tabline.lua                  Lualine buffer list using the same tab membership
+  completion.lua               LSP capabilities without initializing completion
+  statusline.lua               Event-driven environment and kernel display cache
   folding.lua                  Per-window LSP / Tree-sitter folding policy
   lsp.lua                      Shared LSP attachment behavior and mappings
   mappings.lua                 Reload ownership for editor/workflow mappings
@@ -77,6 +79,10 @@ To add a plugin, put its spec in the appropriate category directory and add an i
 Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
 
 Shared visual preferences live in `lua/config/ui.lua`: `border`, `spacing`, and `icons`. Semantic colors resolve from the active theme, with separate light/dark fallbacks; Molten highlights, Oil Git signs, and statusline accents follow colorscheme changes. Use `:reload` to refresh editor defaults, diagnostic icons, and semantic highlights. Restart Neovim for border or spacing changes captured by already-loaded plugin options.
+
+Blink and LuaSnip remain unloaded until `InsertEnter` or `CmdlineEnter`; `editor/completion.lua` advertises the completion capabilities before servers initialize. A regression check compares that contract with the pinned Blink implementation when dependencies change.
+
+Statusline environment and kernel labels are cached per buffer. Buffer/project changes, focus changes, terminal exits, and Molten lifecycle events schedule updates; redraws only read strings. The Python host is queried after Molten initialization, never to populate an idle statusline. Lualine keeps its normal event refreshes, with a one-second idle refresh.
 
 ## Configured stack
 

@@ -172,6 +172,8 @@ end
 function M.init(choice)
     if choice.shared then
         vim.api.nvim_cmd({ cmd = "MoltenInit", args = { "shared", choice.name } }, {})
+        -- The pinned Molten plugin emits no init event when sharing a kernel.
+        vim.api.nvim_exec_autocmds("User", { pattern = "MoltenBufferAttached", data = { kernel_id = choice.name } })
     else
         vim.api.nvim_cmd({ cmd = "MoltenInit", args = { choice.name } }, {})
     end

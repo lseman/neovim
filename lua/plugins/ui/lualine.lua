@@ -23,29 +23,8 @@ return {
         local ui = require "config.ui"
         local diagnostic_symbols = ui.icons.diagnostics
 
-        -- Define venv lualine component
-        local function venv_statusline()
-            local ok, venv = pcall(require, "config.env")
-            if not ok or not venv.status then
-                return ""
-            end
-            local status = venv.status()
-            return (status and status ~= "") and status or ""
-        end
-
-        local function molten_statusline()
-            local ok, status = pcall(require, "molten.status")
-            if not ok then
-                return ""
-            end
-
-            local kernels = status.kernels()
-            if kernels and kernels ~= "" then
-                return "󱓞 " .. kernels
-            end
-
-            return status.initialized() == "Molten" and "󱓞 Molten" or ""
-        end
+        local status = require "editor.statusline"
+        status.setup()
 
         require("lualine").setup({
             options = {
@@ -66,9 +45,9 @@ return {
                 always_divide_middle = true,
                 globalstatus = true,
                 refresh = {
-                    statusline = 100,
-                    tabline = 100,
-                    winbar = 300,
+                    statusline = 1000,
+                    tabline = 1000,
+                    winbar = 1000,
                 },
             },
 
@@ -98,13 +77,17 @@ return {
                 },
                 lualine_x = {
                     {
-                        venv_statusline,
+                        function()
+                            return status.environment()
+                        end,
                         color = function()
                             return { fg = ui.color "success", gui = "bold" }
                         end,
                     },
                     {
-                        molten_statusline,
+                        function()
+                            return status.kernel()
+                        end,
                         color = function()
                             return { fg = ui.color "warning", gui = "bold" }
                         end,
@@ -133,7 +116,9 @@ return {
                         path = 1,
                     },
                     {
-                        venv_statusline,
+                        function()
+                            return status.environment()
+                        end,
                         icon = "",
                         color = function()
                             return { fg = ui.color "success", gui = "bold" }

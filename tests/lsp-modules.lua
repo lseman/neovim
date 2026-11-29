@@ -140,12 +140,10 @@ assert(help_count == 3, "detached clients do not trigger help")
 api.nvim_get_mode = real_mode
 
 -- Exercise the actual lazy config callback and on_attach wiring without plugins.
+local completion_loads = 0
 package.preload["blink.cmp"] = function()
-    return {
-        get_lsp_capabilities = function()
-            return {}
-        end,
-    }
+    completion_loads = completion_loads + 1
+    error "LSP configuration must not load completion"
 end
 package.preload["clangd_extensions"] = function()
     return { setup = function() end }
@@ -173,6 +171,8 @@ vim.lsp.enable = function() end
 vim.lsp.inlay_hint.enable = function() end
 require("plugins.lsp.lspconfig")[1].config()
 assert(type(attach) == "function")
+assert(completion_loads == 0 and not package.loaded["blink.cmp"])
+assert(vim.lsp.config["*"].capabilities.textDocument.completion.completionItem.snippetSupport)
 assert(vim.tbl_contains(vim.lsp.config.copilot.filetypes, "python"))
 assert(not vim.tbl_contains(vim.lsp.config.copilot.filetypes, "markdown"))
 attach(client, source)

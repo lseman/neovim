@@ -74,3 +74,12 @@ uv pip compile --python-version 3.12 --generate-hashes tests/integration/require
 `ui.lua` checks semantic highlights across theme changes, shared popup and completion borders, and diagnostic icons. `theme-palettes.lua` exercises real background sampling and cache reuse in a fresh Neovim process, source/lock/style/background invalidation, corrupt-cache recovery, superseded workers, picker close races, and sampler launch failure. Its temporary cache is isolated from the user's palette cache.
 
 `tab-buffers.lua` checks independent tab membership, navigation, new/cloned tabs, shared and modified buffers, split preservation, safe close-others, utility buffers, reloads, and picker actions. `tab-picker.lua` uses the installed Snacks picker to verify per-tab filtering and the All Buffers shortcut. `tabline.lua` uses the installed `lualine.nvim` to check rendering and positional jumps against the same membership list. CI installs the locked Lualine revision alongside the other test plugins.
+
+`completion.lua` requires the locked `blink.cmp` and `blink.lib` plugins and checks the independent LSP capability contract against Blink's implementation. `statusline.lua` counts discovery, environment copies, and mocked Python RPC calls to verify redraws use cached values; it checks inactive windows, refresh coalescing, environment changes, Molten lifecycle changes, and real Lualine callbacks. The real Molten smoke test also checks cached kernel labels on startup and deinitialization.
+
+With the full plugin set installed, exercise both first-use completion triggers:
+
+```sh
+nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
+COMPLETION_EVENT=CmdlineEnter nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
+```

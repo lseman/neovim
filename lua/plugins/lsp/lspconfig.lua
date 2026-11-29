@@ -20,8 +20,7 @@ return {
         },
 
         config = function()
-            local ok, blink = pcall(require, "blink.cmp")
-            local capabilities = ok and blink.get_lsp_capabilities() or vim.lsp.protocol.make_client_capabilities()
+            local capabilities = require("editor.completion").capabilities()
 
             local ok_clangd, clangd_extensions = pcall(require, "clangd_extensions")
             if ok_clangd then

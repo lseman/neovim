@@ -65,6 +65,7 @@ local function setup_user_commands()
 end
 
 function M.setup()
+    require("editor.statusline").setup()
     map = require("editor.mappings").reset "config.workflows"
     setup_runner_maps()
     setup_user_commands()

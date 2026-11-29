@@ -25,6 +25,9 @@ wait_for(function()
     return ready ~= nil
 end, "Molten kernel did not become ready")
 local kernel = ready
+wait_for(function()
+    return require("editor.statusline").kernel():find(kernel, 1, true) ~= nil
+end, "Statusline did not cache the real kernel")
 local output = "from pathlib import Path; Path(" .. vim.json.encode(marker) .. ").write_text("
 evaluate(kernel, "smoke_value = 42; " .. output .. "str(smoke_value))", "42")
 
@@ -38,4 +41,7 @@ wait_for(function()
 end, "Kernel restart did not become ready")
 evaluate(kernel, output .. "str('smoke_value' in globals()))", "False")
 vim.cmd.MoltenDeinit()
+wait_for(function()
+    return not require("editor.statusline").kernel():find(kernel, 1, true)
+end, "Statusline retained a deinitialized kernel")
 print "PASS: real Molten kernel startup, cell execution, restart, and cleared kernel state"
