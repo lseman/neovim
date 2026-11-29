@@ -54,6 +54,13 @@ return {
                 end
             end
 
+            for _, server in ipairs(servers) do
+                local command = vim.lsp.config[server].cmd
+                -- Preserve explicit custom commands and function-based transports.
+                if type(command) == "table" and command[1] == catalog[server].command then
+                    vim.lsp.config(server, { cmd = require("editor.tools").lsp_command(server, command) })
+                end
+            end
             vim.lsp.enable(servers)
 
             -- Native LSP inline completion (0.12): copilot-language-server (via

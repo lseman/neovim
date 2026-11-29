@@ -32,6 +32,50 @@ assert(found.ruff.path == dir .. "/project/.venv/bin/ruff" and #found.ruff.roles
 assert(found.biome.path == dir .. "/project/node_modules/.bin/biome")
 assert(found.prettier.status == "available" and found.prettierd.status == "fallback")
 assert(found.gofmt.status == "manual")
+-- Exercise the same Conform setup and native RPC transport used in normal startup.
+vim.opt.rtp:prepend(stdpath "data" .. "/lazy/conform.nvim")
+local conform_spec = require "plugins.lsp.conform"
+conform_spec.config(nil, vim.deepcopy(conform_spec.opts))
+local conform = require "conform"
+assert(conform.get_formatter_info("ruff_format", 0).command == found.ruff.path)
+assert(conform.get_formatter_info("biome", 0).command == found.biome.path)
+assert(not conform.get_formatter_info("biome", 0).available, "Biome requires project configuration")
+local chains = conform_spec.opts.formatters_by_ft
+conform_spec.opts.formatters_by_ft = { typescript = chains.typescript }
+local function selected(command)
+    for _, item in ipairs(tools.plan()) do
+        if item.command == command then
+            return item.selected
+        end
+    end
+end
+assert(selected "prettier", "an installed Biome without configuration must not hide the formatter fallback")
+vim.fn.writefile({ "{}" }, dir .. "/project/biome.json")
+assert(conform.get_formatter_info("biome", 0).available)
+assert(not selected "prettier", "configured Biome satisfies the web formatter chain")
+vim.fn.delete(dir .. "/project/biome.json")
+conform_spec.opts.formatters_by_ft = chains
+local rpc_start = vim.lsp.rpc.start
+local launches = {}
+vim.lsp.rpc.start = function(command, dispatchers, opts)
+    launches[#launches + 1] = { command = command, dispatchers = dispatchers, opts = opts }
+    return {}
+end
+local dispatchers = {}
+local launch = tools.lsp_command("ruff", { "ruff", "server" })
+launch(dispatchers, { root_dir = dir .. "/project", cmd_env = { TEST = "value" }, detached = false })
+assert(vim.deep_equal(launches[1].command, { found.ruff.path, "server" }))
+assert(launches[1].dispatchers == dispatchers and launches[1].opts.env.TEST == "value")
+assert(launches[1].opts.cwd == dir .. "/project" and launches[1].opts.detached == false)
+-- Selection happens per launch rather than capturing whichever buffer was current at setup.
+executable(dir .. "/other/.venv/bin/python")
+executable(dir .. "/other/.venv/bin/ruff")
+launch(dispatchers, { root_dir = dir .. "/other" })
+assert(launches[2].command[1] == dir .. "/other/.venv/bin/ruff")
+local biome = dofile(root .. "/after/lsp/biome.lua")
+biome.cmd(dispatchers, { root_dir = dir .. "/project" })
+assert(vim.deep_equal(launches[3].command, { found.biome.path, "lsp-proxy" }))
+vim.lsp.rpc.start = rpc_start
 local registry_calls, callbacks, installed, messages = 0, {}, {}, {}
 local refresh
 vim.notify = function(message)

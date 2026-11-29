@@ -3,6 +3,21 @@ local M = { large_file_bytes = 1024 * 1024, treesitter_bytes = 200 * 1024, max_l
 local api = vim.api
 local states, pending = {}, {}
 
+local function release_window(state, win, buf, keep)
+    local method = state.windows[win]
+    if
+        method
+        and api.nvim_win_is_valid(win)
+        and api.nvim_win_get_buf(win) == buf
+        and vim.wo[win].foldmethod == "manual"
+    then
+        vim.wo[win].foldmethod = method
+    end
+    if not keep then
+        state.windows[win] = nil
+    end
+end
+
 function M.inspect(buf, limit)
     buf = buf and buf ~= 0 and buf or api.nvim_get_current_buf()
     local result =
@@ -52,7 +67,19 @@ function M.refresh(buf)
         end
         vim.bo[buf].undofile = false
         for _, win in ipairs(vim.fn.win_findbuf(buf)) do
-            state.windows[win] = state.windows[win] or vim.wo[win].foldmethod
+            if not state.windows[win] then
+                local method = vim.wo[win].foldmethod
+                -- A split can inherit the policy's manual setting from its source window.
+                if method == "manual" then
+                    for other, saved in pairs(state.windows) do
+                        if api.nvim_win_is_valid(other) and api.nvim_win_get_buf(other) == buf then
+                            method = saved
+                            break
+                        end
+                    end
+                end
+                state.windows[win] = method
+            end
             vim.wo[win].foldmethod = "manual"
         end
     else
@@ -60,16 +87,11 @@ function M.refresh(buf)
             vim.bo[buf].undofile = state.undo
         end
         state.undo = nil
-        for win, method in pairs(state.windows) do
-            if
-                api.nvim_win_is_valid(win)
-                and api.nvim_win_get_buf(win) == buf
-                and vim.wo[win].foldmethod == "manual"
-            then
-                vim.wo[win].foldmethod = method
+        for win in pairs(state.windows) do
+            if not api.nvim_win_is_valid(win) or api.nvim_win_get_buf(win) == buf then
+                release_window(state, win, buf)
             end
         end
-        state.windows = {}
     end
     if not decision.treesitter then
         if not state.stopped then
@@ -156,9 +178,32 @@ function M.setup()
             end, 200)
         end,
     })
+    api.nvim_create_autocmd("BufWinLeave", {
+        group = group,
+        callback = function(args)
+            local state = states[args.buf]
+            if state then
+                release_window(state, api.nvim_get_current_win(), args.buf, true)
+            end
+        end,
+    })
+    api.nvim_create_autocmd("WinClosed", {
+        group = group,
+        callback = function(args)
+            for _, state in pairs(states) do
+                state.windows[tonumber(args.match)] = nil
+            end
+        end,
+    })
     api.nvim_create_autocmd("BufWipeout", {
         group = group,
         callback = function(args)
+            local state = states[args.buf]
+            if state then
+                for win in pairs(state.windows) do
+                    release_window(state, win, args.buf)
+                end
+            end
             states[args.buf], pending[args.buf] = nil, nil
         end,
     })

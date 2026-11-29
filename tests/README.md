@@ -29,7 +29,7 @@ The LSP tests use mock clients with real buffers, windows, commands, and events.
 
 The session tests save and restore in fresh Neovim processes. They cover tabs, splits, hidden/shared buffers, root overrides, dirty-buffer protection, simultaneous writers, failed publication, staging cleanup, and legacy sidecar restoration. Python/project checks run real local shell jobs in temporary environments and verify environment isolation, literal quoting, history/repeat, source-aware saving, and Quarto/Jupytext adapters.
 
-File-operation checks use real Oil/Snacks hooks with mock LSP clients and native workspace edits. Tool installation checks mock Mason and never download tools. Buffer-policy checks cover content limits, option restoration, converted notebooks, and LSP recovery.
+File-operation checks use real Oil/Snacks hooks with mock LSP clients and native workspace edits. Tool installation checks mock Mason and never download tools. Buffer-policy checks cover content limits, option restoration across buffer switches/splits, hidden-buffer recovery, converted notebooks, and LSP recovery. Folding checks exercise the Tree-sitter threshold and LSP fallback; health checks run the native command and verify project-local/Mason availability against the tool inventory.
 
 The dashboard and tab-picker checks require Snacks; formatting checks require Conform; statusline/tabline checks require Lualine. The completion contract check requires Blink and blink.lib. None of the regression checks install plugins or parsers, launch language servers, or contact a Git remote. Oil checks create only temporary local repositories.
 

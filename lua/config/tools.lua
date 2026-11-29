@@ -24,7 +24,12 @@ return {
         stylua = { command = "stylua", package = "stylua" },
         ruff_fix = { command = "ruff", package = "ruff", project = "python" },
         ruff_format = { command = "ruff", package = "ruff", project = "python" },
-        biome = { command = "biome", package = "biome", project = "node" },
+        biome = {
+            command = "biome",
+            package = "biome",
+            project = "node",
+            root_markers = { "biome.json", "biome.jsonc" },
+        },
         prettierd = { command = "prettierd", package = "prettierd", project = "node" },
         prettier = { command = "prettier", package = "prettier", project = "node" },
         ["clang-format"] = { command = "clang-format", package = "clang-format" },

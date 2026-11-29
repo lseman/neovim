@@ -1,7 +1,3 @@
-local function python_formatter_command(_, ctx)
-    return require("features.python.context").resolve(ctx.filename, "ruff").executable
-end
-
 local function python_formatter_env(_, ctx)
     return require("features.python.context").resolve(ctx.filename).env
 end
@@ -98,27 +94,22 @@ return {
         -- Formatter customizations
         formatters = {
             ruff_fix = {
-                command = python_formatter_command,
                 env = python_formatter_env,
                 prepend_args = {}, -- only organize imports
             },
 
             ruff_format = {
-                command = python_formatter_command,
                 env = python_formatter_env,
                 -- inherits Black defaults; respects pyproject.toml
             },
 
             biome = {
                 condition = function(_, ctx)
-                    return vim.fs.find({ "biome.json", "biome.jsonc" }, {
-                        upward = true,
-                        path = vim.fs.dirname(ctx.filename),
-                    })[1] ~= nil
+                    return require("editor.tools").formatter_enabled("biome", ctx.filename)
                 end,
             },
 
-            -- Use Conform's built-in executable discovery, including node_modules/.bin.
+            -- Executables share the project-aware resolver used by LSPs and :ToolsInfo.
 
             ["cmake-format"] = {
                 prepend_args = {},
@@ -138,6 +129,13 @@ return {
     },
 
     config = function(_, opts)
+        for name, tool in pairs(require("config.tools").formatters) do
+            opts.formatters[name] = vim.tbl_extend("keep", opts.formatters[name] or {}, {
+                command = function(_, ctx)
+                    return require("editor.tools").executable(tool, ctx.filename) or tool.command
+                end,
+            })
+        end
         require("conform").setup(opts)
 
         require("editor.format").setup()

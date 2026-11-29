@@ -1,7 +1,7 @@
 local M = {}
 local busy = false
 
-local function executable(tool, source)
+function M.executable(tool, source)
     local path = type(source) == "string" and source or vim.api.nvim_buf_get_name(source or 0)
     local dir = path ~= "" and vim.fs.dirname(vim.fn.fnamemodify(path, ":p")) or vim.fn.getcwd()
     if tool.project == "python" then
@@ -30,6 +30,32 @@ local function executable(tool, source)
     end
 end
 
+-- Keep project-sensitive command selection at process launch, after root discovery.
+function M.lsp_command(name, command)
+    local tool = assert(require("config.tools").servers[name])
+    local original = vim.deepcopy(command)
+    return function(dispatchers, config)
+        local cmd = vim.deepcopy(original)
+        local source = vim.fs.joinpath(config.root_dir or config.cmd_cwd or vim.fn.getcwd(), "__lsp__")
+        cmd[1] = M.executable(tool, source) or original[1]
+        return vim.lsp.rpc.start(cmd, dispatchers, {
+            cwd = config.cmd_cwd or config.root_dir,
+            env = config.cmd_env,
+            detached = config.detached,
+        })
+    end
+end
+
+function M.formatter_enabled(name, source)
+    local spec = require("config.tools").formatters[name]
+    if not spec or not spec.root_markers then
+        return true
+    end
+    local path = type(source) == "string" and source or vim.api.nvim_buf_get_name(source or 0)
+    local dir = path ~= "" and vim.fs.dirname(vim.fn.fnamemodify(path, ":p")) or vim.fn.getcwd()
+    return vim.fs.find(spec.root_markers, { upward = true, path = dir })[1] ~= nil
+end
+
 function M.plan(source)
     source = source or 0
     local catalog = require "config.tools"
@@ -39,7 +65,7 @@ function M.plan(source)
         if not item then
             item = vim.deepcopy(spec)
             item.roles = {}
-            item.path, item.provider = executable(item, source)
+            item.path, item.provider = M.executable(item, source)
             by_command[item.command] = item
             tools[#tools + 1] = item
         end
@@ -54,7 +80,10 @@ function M.plan(source)
         for _, name in ipairs(chain) do
             local spec = catalog.formatters[name]
             if spec then
-                candidates[#candidates + 1] = add(spec, ft .. ": " .. name)
+                local item = add(spec, ft .. ": " .. name)
+                if M.formatter_enabled(name, source) then
+                    candidates[#candidates + 1] = item
+                end
             end
         end
         if chain.stop_after_first then
