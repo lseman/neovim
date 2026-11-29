@@ -4,27 +4,23 @@ return {
 
     dependencies = {
         "nvim-neotest/neotest-python",
-        "folke/snacks.nvim", -- snacks adapter
+        "nvim-lua/plenary.nvim",
+        "nvim-treesitter/nvim-treesitter",
         "nvim-neotest/nvim-nio",
     },
 
-    opts = {
-        -- Use snacks.nvim adapter for picker/terminal integration
-        adapter = "snacks",
-
-        -- Python: pytest
-        -- Respects .venv / venv / pyproject.toml / setup.cfg discovery
-        adapters = {
-            ["neotest-python"] = {},
-        },
-
-        -- Highlight failed tests with diagnostic signs
-        -- Already works via vim.diagnostic — no extra config needed
-        status = {
-            virtual_text = true,
-            virtual_lines = false,
-        },
-    },
+    opts = function()
+        return {
+            adapters = {
+                require "neotest-python"({
+                    python = function(root)
+                        return require("features.python.context").resolve(vim.fs.joinpath(root, "__neotest__.py")).executable
+                    end,
+                }),
+            },
+            status = { virtual_text = true },
+        }
+    end,
 
     keys = {
         {
@@ -44,25 +40,19 @@ return {
         {
             "<leader>tr",
             function()
-                require("neotest").run.run {
-                    strategy = {
-                        id = "floating",
-                        height = 12,
-                        width = 80,
-                    },
-                }
+                require("neotest").run.run_last()
             end,
             desc = "Neotest: Run last test",
         },
         {
             "<leader>tv",
             function()
-                require("neotest").output.open {
+                require("neotest").output.open({
                     enter = true,
                     height = 12,
-                }
+                })
             end,
-            desc = "Neotest: Toggle output panel",
+            desc = "Neotest: Open test output",
         },
         {
             "<leader>tn",
@@ -88,11 +78,7 @@ return {
         {
             "<leader>td",
             function()
-                require("neotest").run.run {
-                    strategy = {
-                        id = "dap",
-                    },
-                }
+                require("neotest").run.run({ strategy = "dap" })
             end,
             desc = "Neotest: Debug test",
         },

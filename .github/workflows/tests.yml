@@ -11,6 +11,13 @@ jobs:
       NVIM_VERSION: v0.12.6
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: JohnnyMorganz/stylua-action@v4
+        with:
+          version: v2.3.1
+          args: --check .
       - name: Install Neovim
         run: |
           curl -fsSL --retry 3 "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/nvim-linux-x86_64.tar.gz" |
@@ -18,7 +25,7 @@ jobs:
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       - name: Install locked test plugins
         run: |
-          for repo in folke/lazy.nvim folke/snacks.nvim stevearc/conform.nvim benlubas/molten-nvim; do
+          for repo in folke/lazy.nvim folke/snacks.nvim stevearc/conform.nvim benlubas/molten-nvim nvim-lualine/lualine.nvim saghen/blink.cmp saghen/blink.lib; do
             name=${repo##*/}
             revision=$(jq -er --arg name "$name" '.[$name].commit' lazy-lock.json)
             dir="$XDG_DATA_HOME/nvim/lazy/$name"
@@ -30,7 +37,7 @@ jobs:
       - name: Install Python host and kernel
         run: |
           python3 -m venv "$RUNNER_TEMP/molten-python"
-          "$RUNNER_TEMP/molten-python/bin/python" -m pip install pynvim ipykernel jupyter-client pillow nbformat requests websocket-client
+          "$RUNNER_TEMP/molten-python/bin/python" -m pip install --require-hashes -r tests/integration/requirements.txt
           "$RUNNER_TEMP/molten-python/bin/python" -m ipykernel install --prefix "$RUNNER_TEMP/molten-python" --name nvim-smoke
       - name: Run Molten smoke test
         env:

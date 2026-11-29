@@ -32,29 +32,6 @@ local highlight_styles = {
     ["@parameter"] = {
         italic = false,
     },
-
-    -- ── Molten output window ──────────────────────────────────────────────
-    -- Used when vim.g.molten_use_border_highlights = true
-    MoltenOutputBorder = {
-        fg = "#5e81ac",
-        bold = false,
-    }, -- idle border (blue)
-    MoltenOutputBorderSuccess = {
-        fg = "#a3be8c",
-    }, -- success (green)
-    MoltenOutputBorderFail = {
-        fg = "#bf616a",
-    }, -- error   (red)
-    MoltenOutputWin = {
-        bg = "NONE",
-    }, -- transparent background
-    MoltenOutputFooter = {
-        fg = "#616e88",
-        italic = true,
-    }, -- "N more lines" footer
-    MoltenCell = {
-        bg = "#2a2f3a",
-    }, -- subtle cell highlight
 }
 
 local function merge_style(group, style)
@@ -71,6 +48,18 @@ local function merge_style(group, style)
 end
 
 local function apply_highlights()
+    local ui = require "config.ui"
+    local semantic = {
+        MoltenOutputBorder = { fg = ui.color "accent", bold = false },
+        MoltenOutputBorderSuccess = { fg = ui.color "success" },
+        MoltenOutputBorderFail = { fg = ui.color "error" },
+        MoltenOutputWin = { bg = "NONE" },
+        MoltenOutputFooter = { fg = ui.color "muted", italic = true },
+        MoltenCell = { bg = ui.color "surface" },
+    }
+    for group, style in pairs(semantic) do
+        vim.api.nvim_set_hl(0, group, style)
+    end
     for group, style in pairs(highlight_styles) do
         merge_style(group, style)
     end

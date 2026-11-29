@@ -32,4 +32,14 @@ function M.visual()
     end)
 end
 
+function M.prepare()
+    vim.opt_local.spell = false
+    vim.opt_local.conceallevel = 0
+    pcall(vim.cmd, "RenderMarkdown buf_disable")
+    pcall(function()
+        require("quarto").activate()
+    end)
+    vim.notify("Notebook mode ready. Use :MoltenInit to pick a kernel.", vim.log.levels.INFO)
+end
+
 return M

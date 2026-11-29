@@ -40,8 +40,20 @@ local excluded_filetypes = {
 return {
     "nvim-treesitter/nvim-treesitter",
     lazy = false,
-    build = ":TSUpdate",
     opts = { ensure_installed = ensure_installed },
+    init = function()
+        vim.api.nvim_create_user_command("TSInstallAll", function()
+            local spec = require("lazy.core.config").plugins["nvim-treesitter"]
+            local opts = type(spec.opts) == "table" and spec.opts or {}
+            local langs = opts.ensure_installed or {}
+            if #langs == 0 then
+                vim.notify("No Treesitter parsers in ensure_installed", vim.log.levels.WARN)
+                return
+            end
+            require("nvim-treesitter").install(langs)
+        end, { desc = "Install all Treesitter parsers" })
+    end,
+    build = ":TSUpdate",
     dependencies = {
         {
             "JoosepAlviste/nvim-ts-context-commentstring",
@@ -75,7 +87,7 @@ return {
             "nvim-treesitter/nvim-treesitter-textobjects",
             branch = "main",
             config = function()
-                require("nvim-treesitter-textobjects").setup {
+                require("nvim-treesitter-textobjects").setup({
                     select = {
                         lookahead = true,
                         selection_modes = {
@@ -83,7 +95,7 @@ return {
                             ["@class.outer"] = "V",
                         },
                     },
-                }
+                })
 
                 local select = require "nvim-treesitter-textobjects.select"
                 local function textobj(query)
@@ -180,7 +192,9 @@ return {
                                 if not vim.api.nvim_buf_is_loaded(bufnr) then
                                     return
                                 end
-                                if require("config.buffer").is_large(bufnr, require("config.buffer").treesitter_bytes) then
+                                if
+                                    require("config.buffer").is_large(bufnr, require("config.buffer").treesitter_bytes)
+                                then
                                     return
                                 end
                                 local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
@@ -210,7 +224,7 @@ return {
             desc = "Force full reparse+redraw so new markdown/quarto code-fence injections highlight immediately",
         })
 
-        -- Incremental selection uses Neovim 0.12 defaults: an/in, ]n/[n, ]N/[N.
+        -- Native Neovim 0.12 selection owns node traversal and shrinking.
         vim.keymap.set("x", "<C-Space>", function()
             vim.treesitter.select("parent", vim.v.count1)
         end, { desc = "Expand syntax selection", nowait = true })

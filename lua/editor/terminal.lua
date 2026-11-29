@@ -1,11 +1,41 @@
 local M = {}
 local config = {
-    shell = vim.o.shell, clear_terminal = true, focus_terminal = true,
-    terminal = { position = "vertical", size = nil, float_opts = {
-        width = 0.8, height = 0.6, row = 0.1, col = 0.1, border = "rounded",
-    } },
+    shell = vim.o.shell,
+    clear_terminal = true,
+    focus_terminal = true,
+    terminal = {
+        position = "vertical",
+        size = nil,
+        float_opts = {
+            width = 0.8,
+            height = 0.6,
+            row = 0.1,
+            col = 0.1,
+            border = require("config.ui").border,
+        },
+    },
 }
 local state = {}
+local sessions = {}
+
+local hide
+local function select_session(context)
+    if not context then
+        return
+    end
+    local identity = { context.root, config.shell, context.executable }
+    for _, name in ipairs(vim.fn.sort(vim.tbl_keys(context.env))) do
+        identity[#identity + 1] = name .. "=" .. context.env[name]
+    end
+    local key = table.concat(identity, "\0")
+    local selected = sessions[key]
+    if selected ~= state then
+        hide()
+        selected = selected or { context = vim.deepcopy(context) }
+        sessions[key] = selected
+        state = selected
+    end
+end
 
 function M.setup(opts)
     config = vim.tbl_deep_extend("force", config, opts or {})
@@ -19,7 +49,8 @@ end
 local function create_terminal_window()
     local function get_size()
         local s = config.terminal.size
-        return type(s) == "function" and s() or s
+        return type(s) == "function" and s()
+            or s
             or math.floor((config.terminal.position == "vertical" and vim.o.columns or vim.o.lines) * 0.5)
     end
 
@@ -71,17 +102,26 @@ local function get_terminal()
     local old_buf = state.terminal_buf
     vim.api.nvim_win_set_buf(win, buf)
     state.terminal_buf, state.terminal_win = buf, win
+    vim.b[buf].python_project_context = state.context
     if not running then
+        local session = state
+        local context = session.context
         job = vim.api.nvim_buf_call(buf, function()
             return vim.fn.jobstart({ config.shell }, {
                 term = true,
+                cwd = context and context.root,
+                env = context and context.env,
                 on_exit = function(exited_job)
-                    if state.terminal_job == exited_job then
-                        state.terminal_job = nil
+                    if session.terminal_job == exited_job then
+                        session.terminal_job = nil
                     end
                 end,
             })
         end)
+        if job <= 0 then
+            state.terminal_job = nil
+            error("Could not start Python terminal: " .. config.shell)
+        end
         state.terminal_job = job
         if old_buf and old_buf ~= buf and vim.api.nvim_buf_is_valid(old_buf) then
             vim.api.nvim_buf_delete(old_buf, { force = true })
@@ -90,10 +130,11 @@ local function get_terminal()
     return buf, win, job
 end
 
-function M.send(cmd)
+function M.send(cmd, context)
+    select_session(context)
     local _, win, job = get_terminal()
     if not job then
-        error("Terminal not available")
+        error "Terminal not available"
     end
     if config.clear_terminal then
         vim.api.nvim_chan_send(job, "clear\n")
@@ -105,7 +146,7 @@ function M.send(cmd)
     end
 end
 
-local function hide()
+hide = function()
     local win = state.terminal_win
     if win and vim.api.nvim_win_is_valid(win) then
         local normal = vim.tbl_filter(function(w)
@@ -121,7 +162,8 @@ local function hide()
     state.terminal_win = nil
 end
 
-function M.toggle()
+function M.toggle(context)
+    select_session(context)
     if state.terminal_win and vim.api.nvim_win_is_valid(state.terminal_win) then
         hide()
     else

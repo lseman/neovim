@@ -71,14 +71,13 @@ return {
         update_debounce = 100,
         max_file_length = 40000,
         preview_config = {
-            border = "rounded",
+            border = require("config.ui").border,
             style = "minimal",
             relative = "cursor",
             row = 0,
             col = 1,
             width = 80, -- or 0.8 for relative width
         },
-
 
         on_attach = function(bufnr)
             local gs = require "gitsigns"
@@ -160,7 +159,6 @@ return {
 
             -- Text object (very useful)
             map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "GitSigns Hunk")
-
         end,
     },
 

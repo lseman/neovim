@@ -16,7 +16,7 @@ return { -- 1) Molten
             -- Output window appearance
             vim.g.molten_output_win_max_height = 20
             vim.g.molten_output_win_max_width = 100
-            vim.g.molten_output_win_border = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" }
+            vim.g.molten_output_win_border = require("config.ui").border_chars()
             vim.g.molten_output_win_style = "minimal" -- cleaner float (no statusline, etc.)
             vim.g.molten_output_win_cover_gutter = false
             vim.g.molten_use_border_highlights = true -- use highlight groups for border colours
@@ -48,49 +48,10 @@ return { -- 1) Molten
             vim.g._prompt_init = prompt.prompt_init
             vim.g._prompt_init_and_run = prompt.prompt_init_and_run
 
-            local function state_path(legacy)
-                local file = vim.api.nvim_buf_get_name(0)
-                if file == "" and not legacy then
-                    vim.notify("Name the buffer before saving or loading Molten state.", vim.log.levels.WARN)
-                    return
-                end
-                if not legacy then
-                    local path = vim.fs.normalize(vim.fn.fnamemodify(file, ":p"))
-                    return vim.fs.joinpath(vim.g.molten_save_path, vim.fn.sha256(path) .. ".json")
-                end
-                local name = file ~= "" and vim.fn.fnamemodify(file, ":t:r") or "scratch"
-                local safe = name:gsub("[^%w_.-]", "_")
-                return vim.g.molten_save_path .. "/" .. safe .. ".json"
-            end
-
+            require("features.notebooks.state").setup()
             vim.api.nvim_create_user_command("NotebookMode", function()
-                vim.opt_local.spell = false
-                vim.opt_local.conceallevel = 0
-                pcall(vim.cmd, "RenderMarkdown buf_disable")
-                pcall(function()
-                    require("quarto").activate()
-                end)
-                vim.notify("Notebook mode ready. Use :MoltenInit to pick a kernel.", vim.log.levels.INFO)
-            end, {
-                desc = "Prepare current buffer for notebook work",
-            })
-
-            vim.api.nvim_create_user_command("MoltenStateSave", function()
-                local path = state_path()
-                if not path then return end
-                vim.fn.mkdir(vim.g.molten_save_path, "p")
-                vim.cmd("MoltenSave " .. vim.fn.fnameescape(path))
-            end, {
-                desc = "Save Molten state for this buffer",
-            })
-
-            vim.api.nvim_create_user_command("MoltenStateLoad", function(args)
-                local path = state_path(args.bang)
-                if path then vim.cmd("MoltenLoad " .. vim.fn.fnameescape(path)) end
-            end, {
-                desc = "Load Molten state (use ! for a legacy save)",
-                bang = true,
-            })
+                require("features.notebooks.execution").prepare()
+            end, { desc = "Prepare current buffer for notebook work" })
         end,
         keys = {
             {
@@ -100,7 +61,9 @@ return { -- 1) Molten
             },
             {
                 "<leader>ml",
-                function() require("features.notebooks.execution").line() end,
+                function()
+                    require("features.notebooks.execution").line()
+                end,
                 desc = "Evaluate current line",
             },
             {
@@ -125,7 +88,9 @@ return { -- 1) Molten
             },
             {
                 "<leader>mc",
-                function() require("features.notebooks.execution").visual() end,
+                function()
+                    require("features.notebooks.execution").visual()
+                end,
                 mode = "v",
                 desc = "Evaluate visual selection",
             },
@@ -151,7 +116,9 @@ return { -- 1) Molten
             },
             {
                 "<leader>mA",
-                function() require("features.notebooks.execution").restart_all() end,
+                function()
+                    require("features.notebooks.execution").restart_all()
+                end,
                 desc = "Restart kernel & run all cells",
             },
             {
@@ -161,17 +128,23 @@ return { -- 1) Molten
             },
             {
                 "<leader>mm",
-                function() require("features.notebooks.execution").cell() end,
+                function()
+                    require("features.notebooks.execution").cell()
+                end,
                 desc = "Run current %% cell",
             },
             {
                 "<F5>",
-                function() require("features.notebooks.execution").cell() end,
+                function()
+                    require("features.notebooks.execution").cell()
+                end,
                 desc = "Run current cell (F5)",
             },
             {
                 "<F6>",
-                function() require("features.notebooks.execution").all() end,
+                function()
+                    require("features.notebooks.execution").all()
+                end,
                 desc = "Run all cells (F6)",
             },
         },

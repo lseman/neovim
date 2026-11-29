@@ -1,17 +1,21 @@
+local function python_formatter_command(_, ctx)
+    return require("features.python.context").resolve(ctx.filename, "ruff").executable
+end
+
+local function python_formatter_env(_, ctx)
+    return require("features.python.context").resolve(ctx.filename).env
+end
+
 return {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
-    cmd = { "ConformInfo" },
+    cmd = { "ConformInfo", "Format", "FormatRange", "FormatInfo" },
 
     keys = {
         {
             "<leader>fm",
             function()
-                require("conform").format({
-                    async = true,
-                    lsp_format = "fallback",
-                    timeout_ms = 2500,
-                })
+                require("editor.format").format()
             end,
             desc = "Format buffer (Conform)",
         },
@@ -19,7 +23,9 @@ return {
 
     init = function()
         -- Global toggle for format-on-save
-        if vim.g.disable_autoformat == nil then vim.g.disable_autoformat = false end
+        if vim.g.disable_autoformat == nil then
+            vim.g.disable_autoformat = false
+        end
 
         vim.api.nvim_create_user_command("FormatDisable", function(args)
             if args.bang then
@@ -40,7 +46,10 @@ return {
             else
                 vim.g.disable_autoformat = false
             end
-            vim.notify("Format-on-save enabled (" .. (args.bang and "buffer-local" or "global") .. ")", vim.log.levels.INFO)
+            vim.notify(
+                "Format-on-save enabled (" .. (args.bang and "buffer-local" or "global") .. ")",
+                vim.log.levels.INFO
+            )
         end, {
             desc = "Enable autoformat-on-save",
             bang = true,
@@ -48,52 +57,8 @@ return {
     end,
 
     opts = {
-        -- Format on save (main logic here)
         format_on_save = function(bufnr)
-            -- Respect global/buffer toggle
-            if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat or vim.b[bufnr].large_file then
-                return
-            end
-
-            local ft = vim.bo[bufnr].filetype
-
-            -- Skip very large files, vendor dirs, etc.
-            local fname = vim.api.nvim_buf_get_name(bufnr)
-            if
-                fname:match "/node_modules/"
-                or fname:match "/%.git/"
-                or fname:match "/%.venv/"
-                or fname:match "/site%-packages/"
-                or vim.api.nvim_buf_line_count(bufnr) > 20000
-                or require("config.buffer").is_large(bufnr)
-            then
-                return
-            end
-
-            -- Filetypes to never autoformat
-            local no_auto = {
-                sql = true,
-                terraform = true,
-            }
-            if no_auto[ft] then
-                return
-            end
-
-            -- Python: synchronous + no LSP fallback (ruff handles everything)
-            if ft == "python" then
-                return {
-                    timeout_ms = 1500,
-                    lsp_format = "never",
-                    async = false,
-                }
-            end
-
-            -- Most other filetypes: fast + LSP fallback ok
-            return {
-                timeout_ms = 800,
-                lsp_format = "fallback",
-                async = false,
-            }
+            return require("editor.format").on_save(bufnr)
         end,
 
         -- Default fallback behavior
@@ -106,7 +71,7 @@ return {
             lua = { "stylua" },
 
             -- Python: fix imports first → then format
-            python = { "ruff_fix", "ruff_format" },
+            python = { "ruff_fix", "ruff_format", lsp_format = "never" },
 
             -- Web stack: prefer biome when config exists, then prettier*
             javascript = { "biome", "prettierd", "prettier", stop_after_first = true },
@@ -133,10 +98,14 @@ return {
         -- Formatter customizations
         formatters = {
             ruff_fix = {
+                command = python_formatter_command,
+                env = python_formatter_env,
                 prepend_args = {}, -- only organize imports
             },
 
             ruff_format = {
+                command = python_formatter_command,
+                env = python_formatter_env,
                 -- inherits Black defaults; respects pyproject.toml
             },
 
@@ -155,7 +124,6 @@ return {
                 prepend_args = {},
             },
 
-
             ["google-java-format"] = {
                 -- no special args needed
             },
@@ -172,20 +140,6 @@ return {
     config = function(_, opts)
         require("conform").setup(opts)
 
-        -- Optional: visual mode range formatting
-        vim.api.nvim_create_user_command("FormatRange", function(args)
-            local last_line = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, false)[1] or ""
-            require("conform").format({
-                async = true,
-                lsp_format = "fallback",
-                range = {
-                    start = { args.line1, 0 },
-                    ["end"] = { args.line2, #last_line },
-                },
-            })
-        end, {
-            range = true,
-            desc = "Format selected range",
-        })
+        require("editor.format").setup()
     end,
 }

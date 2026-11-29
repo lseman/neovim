@@ -12,19 +12,50 @@ return {
         local map = vim.keymap.set
         local opts = { noremap = true, silent = true }
 
-        -- Keep a single Harpoon list per working directory.
+        local active_root
+        local function absolute(path)
+            if path:sub(1, 1) == "/" then
+                return path
+            end
+            return vim.fs.joinpath(active_root or require("editor.root").get(), path)
+        end
+        -- Absolute items remain valid when cwd changes within the same project.
+        -- Keep a single Harpoon list per resolved project.
         harpoon:setup({
+            default = {
+                create_list_item = function(_, name)
+                    return {
+                        value = absolute(name or vim.api.nvim_buf_get_name(0)),
+                        context = {
+                            row = vim.api.nvim_win_get_cursor(0)[1],
+                            col = vim.api.nvim_win_get_cursor(0)[2],
+                        },
+                    }
+                end,
+                BufLeave = function(args, list)
+                    local item = list:get_by_value(vim.api.nvim_buf_get_name(args.buf))
+                    if item then
+                        local cursor = vim.api.nvim_win_get_cursor(0)
+                        item.context = { row = cursor[1], col = cursor[2] }
+                    end
+                end,
+            },
             settings = {
                 save_on_toggle = true,
                 sync_on_ui_close = true,
                 key = function()
-                    return vim.uv.cwd()
+                    return require("editor.root").get()
                 end,
             },
         })
 
         local function current_list()
-            return harpoon:list()
+            active_root = require("editor.root").get()
+            local list = harpoon:list()
+            for _, item in pairs(list.items) do
+                item.value = absolute(item.value)
+            end
+            return list
         end
 
         -- ── Your preferred shortcuts ────────────────────────────────────────────
@@ -56,6 +87,9 @@ return {
             local list = current_list()
             compact_list(list)
             harpoon.ui:toggle_quick_menu(list)
+            if harpoon.ui.bufnr and vim.api.nvim_buf_is_valid(harpoon.ui.bufnr) then
+                vim.b[harpoon.ui.bufnr].project_root = active_root
+            end
         end
 
         map("n", "<F2>", add_current_file, vim.tbl_extend("force", opts, { desc = "Harpoon: Add file" }))

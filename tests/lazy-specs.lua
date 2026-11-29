@@ -1,7 +1,7 @@
 -- Run: nvim --headless -u NONE -i NONE -l tests/lazy-specs.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
-local lazy_path = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+local lazy_path = vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 assert(vim.fn.isdirectory(lazy_path) == 1, "Install lazy.nvim before running this test")
 vim.opt.rtp:prepend(lazy_path)
 local config = require "lazy.core.config"
@@ -10,7 +10,9 @@ local specs
 -- Capture the real config's setup options, then pass its entire spec tree to
 -- Lazy's real parser. No downloads, plugin initialization, or lockfile writes.
 package.loaded.lazy = {
-    setup = function(opts) specs = opts.spec end,
+    setup = function(opts)
+        specs = opts.spec
+    end,
 }
 dofile(root .. "/lua/config/lazy.lua")
 local spec = require("lazy.core.plugin").Spec.new(specs, { pkg = false })
@@ -21,15 +23,24 @@ for _, notification in ipairs(spec.notifs) do
     end
 end
 assert(#errors == 0, table.concat(errors, "\n"))
-for _, name in ipairs({ "nvim-lspconfig", "nvim-treesitter", "flash.nvim", "snacks.nvim", "oil.nvim", "gitsigns.nvim", "quarto-nvim" }) do
+for _, name in ipairs({
+    "nvim-lspconfig",
+    "nvim-treesitter",
+    "neotest",
+    "flash.nvim",
+    "snacks.nvim",
+    "oil.nvim",
+    "gitsigns.nvim",
+    "quarto-nvim",
+}) do
     assert(spec.plugins[name], name .. " was not registered by its category manifest")
 end
 assert(not spec.plugins["claudecode.nvim"], "Claude Code must not be registered")
-assert(#spec.plugins["nvim-treesitter"].opts.ensure_installed > 0, "TSInstallAll needs a parser list")
-assert(type(require "plugins.lsp.interactive-rename") == "function")
-assert(type(require("plugins.lsp.signature").setup) == "function")
+assert(vim.tbl_contains(spec.plugins["nvim-treesitter"].opts.ensure_installed, "rust"))
+assert(type(require "editor.lsp.rename") == "function")
+assert(type(require("editor.lsp.signature").setup) == "function")
 assert(spec.plugins["theme-picker"] and vim.fn.isdirectory(spec.plugins["theme-picker"].dir) == 1)
 assert(spec.plugins["theme-picker"].priority > spec.plugins["snacks.nvim"].priority)
 assert(spec.plugins["snacks.nvim"].lazy == false, "Snacks must register first-buffer hooks at startup")
 assert(not spec.plugins["luvit-meta"], "LuaLS supplies the luv addon")
-print("PASS: complete Lazy spec tree parses; both LSP helpers remain loadable")
+print "PASS: complete Lazy spec tree parses; both LSP helpers remain loadable"

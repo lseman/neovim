@@ -38,7 +38,7 @@ local ui_options = {
     jumpoptions = "view", -- restore view on <C-o>/<C-i> (0.10+)
     exrc = true, -- allow project-local .nvim.lua config (0.10+)
     laststatus = 3,
-    winborder = "rounded",
+    winborder = require("config.ui").border,
     fillchars = { eob = " " }, -- no ~ tildes at end of buffer
 }
 

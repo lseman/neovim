@@ -1,4 +1,5 @@
 -- Python execution, command history, and public workflow actions.
+local context = require "features.python.context"
 local terminal = require "editor.terminal"
 local M = {}
 
@@ -29,36 +30,42 @@ local function notify(msg, level)
 end
 
 local function get_python()
-    local python = M.config.python_cmd
-    local path = vim.fn.exepath(python)
-    return path ~= "" and path or python
+    return context.resolve(0, M.config.python_cmd).executable
 end
 
-local function add_to_history(cmd)
+local function add_to_history(cmd, execution_context)
     if not M.config.keep_history then
         return
     end
     for i, c in ipairs(M.state.history) do
-        if c == cmd then
+        if
+            c.command == cmd
+            and c.context.root == execution_context.root
+            and c.context.env.VIRTUAL_ENV == execution_context.env.VIRTUAL_ENV
+        then
             table.remove(M.state.history, i)
             break
         end
     end
-    table.insert(M.state.history, 1, cmd)
+    table.insert(M.state.history, 1, { command = cmd, context = execution_context })
     if #M.state.history > M.config.max_history then
         table.remove(M.state.history)
     end
 end
 
 M.terminal = terminal
-M.toggle_terminal = terminal.toggle
+function M.toggle_terminal()
+    terminal.toggle(vim.bo.buftype ~= "terminal" and context.resolve(0, M.config.python_cmd) or nil)
+end
 M.close_terminal = terminal.close
 
-local function execute(cmd, message)
-    add_to_history(cmd)
+local function execute(cmd, message, execution_context)
+    execution_context = execution_context or context.resolve(0, M.config.python_cmd)
+    add_to_history(cmd, execution_context)
     M.state.last_command = cmd
+    M.state.last_context = execution_context
     notify(message)
-    terminal.send(cmd)
+    terminal.send(cmd, execution_context)
 end
 
 -- Execution
@@ -70,8 +77,13 @@ function M.run_file(path)
     if M.config.auto_save and vim.bo.modified then
         vim.cmd "write"
     end
-    local cmd = string.format("%s %s", vim.fn.shellescape(get_python()), vim.fn.shellescape(path))
-    execute(cmd, "Running: " .. vim.fn.fnamemodify(path, ":t"))
+    local execution_context = context.resolve(path, M.config.python_cmd)
+    local cmd = string.format(
+        "%s %s",
+        vim.fn.shellescape(execution_context.executable),
+        vim.fn.shellescape(vim.fn.fnamemodify(path, ":p"))
+    )
+    execute(cmd, "Running: " .. vim.fn.fnamemodify(path, ":t"), execution_context)
 end
 
 function M.run_code(code)
@@ -118,17 +130,22 @@ function M.run_with_args(args)
     if path == "" then
         return notify("No file", vim.log.levels.WARN)
     end
-    local python = get_python()
+    local execution_context = context.resolve(source, M.config.python_cmd)
+    local python = execution_context.executable
     local function run(argline)
         if not api.nvim_buf_is_loaded(source) or api.nvim_buf_get_name(source) ~= path then
             return notify("The source buffer was closed or renamed. Run :PyRunArgs again.", vim.log.levels.WARN)
         end
         if M.config.auto_save and vim.bo[source].modified then
-            local ok, err = pcall(api.nvim_buf_call, source, function() vim.cmd.write() end)
-            if not ok then return notify(tostring(err), vim.log.levels.ERROR) end
+            local ok, err = pcall(api.nvim_buf_call, source, function()
+                vim.cmd.write()
+            end)
+            if not ok then
+                return notify(tostring(err), vim.log.levels.ERROR)
+            end
         end
         local cmd = string.format("%s %s %s", vim.fn.shellescape(python), vim.fn.shellescape(path), argline)
-        execute(cmd, "Running with args: " .. argline)
+        execute(cmd, "Running with args: " .. argline, execution_context)
     end
     if args then
         run(args)
@@ -148,7 +165,7 @@ function M.repeat_last()
         return notify("No previous command", vim.log.levels.WARN)
     end
     notify "Repeating last command"
-    terminal.send(M.state.last_command)
+    terminal.send(M.state.last_command, M.state.last_context)
 end
 
 function M.run_from_history()
@@ -158,12 +175,16 @@ function M.run_from_history()
     vim.ui.select(M.state.history, {
         prompt = "Select command:",
         format_item = function(item)
-            return vim.fn.strcharpart(item, 0, 60) .. (#item > 60 and "..." or "")
+            return vim.fs.basename(item.context.root)
+                .. ": "
+                .. vim.fn.strcharpart(item.command, 0, 60)
+                .. (#item.command > 60 and "..." or "")
         end,
     }, function(choice)
         if choice then
-            M.state.last_command = choice
-            terminal.send(choice)
+            M.state.last_command = choice.command
+            M.state.last_context = choice.context
+            terminal.send(choice.command, choice.context)
         end
     end)
 end
@@ -176,8 +197,12 @@ end
 -- Setup
 function M.setup(opts)
     M.config = vim.tbl_deep_extend("force", M.config, opts or {})
-    terminal.setup({ shell = M.config.shell, terminal = M.config.terminal,
-        clear_terminal = M.config.clear_terminal, focus_terminal = M.config.focus_terminal })
+    terminal.setup({
+        shell = M.config.shell,
+        terminal = M.config.terminal,
+        clear_terminal = M.config.clear_terminal,
+        focus_terminal = M.config.focus_terminal,
+    })
     vim.api.nvim_create_user_command("PyRun", function(args)
         M.run_file(args.args ~= "" and args.args or nil)
     end, {

@@ -1,7 +1,7 @@
 -- Run: nvim --headless -u NONE -i NONE -l tests/dashboard.lua
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
-vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/snacks.nvim")
+vim.opt.rtp:prepend(vim.fn.stdpath "data" .. "/lazy/snacks.nvim")
 require "snacks"
 local config = require "config.dashboard"
 vim.o.laststatus = 0
@@ -43,7 +43,7 @@ assert(populated:find("example.lua", 1, true), "recent file appears")
 local autokeys = {}
 for _, item in ipairs(d.items) do
     if item.autokey then
-        assert(item.key:match("%d"), "recent items use digits")
+        assert(item.key:match "%d", "recent items use digits")
         assert(not autokeys[item.key], "automatic shortcuts are unique")
         autokeys[item.key] = true
     end
@@ -59,4 +59,4 @@ for _, line in ipairs(vim.api.nvim_buf_get_lines(d.buf, 0, -1, false)) do
     assert(vim.fn.strdisplaywidth(line) <= 42, "narrow layout fits")
 end
 assert(#d.lines <= 23, "compact actions fit in short window")
-print("PASS: real Snacks render, two-column/compact layouts, empty states, unique shortcuts")
+print "PASS: real Snacks render, two-column/compact layouts, empty states, unique shortcuts"
