@@ -1,7 +1,9 @@
 -- Local dashboard layout. Keep this outside plugins/, which Lazy scans for specs.
 local function fit(text, width)
     text = text:gsub("[\r\n\t]", " ")
-    if vim.fn.strdisplaywidth(text) <= width then return text end
+    if vim.fn.strdisplaywidth(text) <= width then
+        return text
+    end
     while vim.fn.strdisplaywidth(text) > width - 1 do
         text = vim.fn.strcharpart(text, 1)
     end
@@ -20,16 +22,65 @@ local function heading(title, width, pane)
 end
 
 local actions = {
-    { "f", "", "Find a file", function() Snacks.picker.smart() end },
+    {
+        "f",
+        "",
+        "Find a file",
+        function()
+            Snacks.picker.smart()
+        end,
+    },
     { "n", "", "New buffer", ":ene | startinsert" },
-    { "g", "", "Search text", function() Snacks.picker.grep() end },
-    { "r", "", "Recent files", function() Snacks.picker.recent() end },
-    { "p", "", "Find a project", function() Snacks.picker.projects() end },
-    { "c", "", "Neovim config", function() Snacks.picker.files({ cwd = vim.fn.stdpath "config" }) end },
-    { "k", "󰌌", "Shortcut cheatsheet", function() require("config.cheatsheet").open() end },
+    {
+        "g",
+        "",
+        "Search text",
+        function()
+            Snacks.picker.grep()
+        end,
+    },
+    {
+        "r",
+        "",
+        "Recent files",
+        function()
+            Snacks.picker.recent()
+        end,
+    },
+    {
+        "p",
+        "",
+        "Find a project",
+        function()
+            Snacks.picker.projects()
+        end,
+    },
+    {
+        "c",
+        "",
+        "Neovim config",
+        function()
+            Snacks.picker.files({ cwd = vim.fn.stdpath "config" })
+        end,
+    },
+    {
+        "k",
+        "󰌌",
+        "Shortcut cheatsheet",
+        function()
+            require("config.cheatsheet").open()
+        end,
+    },
     { "l", "󰒲", "Manage plugins", ":Lazy" },
     { "h", "󰓙", "Health check", ":checkhealth" },
-    { "t", "", "Choose theme", function() require("theme_picker").toggle() end },
+    {
+        "t",
+        "",
+        "Choose theme",
+        function()
+            require("theme_picker").toggle()
+        end,
+    },
     { "q", "", "Quit", ":qa" },
 }
 
@@ -50,7 +101,7 @@ return {
         local cwd = fit(vim.fn.fnamemodify(vim.fn.getcwd(), ":~"), width - 3)
         local items = {
             { text = { { "N E O V I M", hl = "Special" } }, padding = 1 },
-            { text = { { fit(os.date("%A, %d %B"), width), hl = "Comment" } } },
+            { text = { { fit(os.date "%A, %d %B", width), hl = "Comment" } } },
             { text = { { "  ", hl = "Directory" }, { cwd, hl = "Comment" } }, padding = 1 },
             heading("START HERE", width, 1),
         }
@@ -71,7 +122,15 @@ return {
         }
         local version = vim.version()
         items[#items + 1] = {
-            text = { { fit(("v%d.%d.%d  ·  choose a shortcut"):format(version.major, version.minor, version.patch), width), hl = "Comment" } },
+            text = {
+                {
+                    fit(
+                        ("v%d.%d.%d  ·  choose a shortcut"):format(version.major, version.minor, version.patch),
+                        width
+                    ),
+                    hl = "Comment",
+                },
+            },
         }
 
         -- On short, narrow windows the action list is enough; r/p still open

@@ -7,7 +7,7 @@ function M.setup()
 
     local function group(name)
         return create_group(name, {
-            clear = true
+            clear = true,
         })
     end
 
@@ -20,18 +20,16 @@ function M.setup()
         autocmd({ "UIEnter", "BufReadPost", "BufNewFile" }, {
             group = file_post_group,
             callback = function(args)
-                if args.event == "UIEnter" then vim.g.ui_entered = true end
+                if args.event == "UIEnter" then
+                    vim.g.ui_entered = true
+                end
                 local file = vim.api.nvim_buf_get_name(args.buf)
-                if file == "" or vim.bo[args.buf].buftype ~= "" or not vim.g.ui_entered then return end
+                if file == "" or vim.bo[args.buf].buftype ~= "" or not vim.g.ui_entered then
+                    return
+                end
                 vim.g.config_file_post = true
                 vim.api.nvim_exec_autocmds("User", { pattern = "FilePost", modeline = false })
                 vim.api.nvim_del_augroup_by_name "NvFilePost"
-                vim.schedule(function()
-                    if not vim.api.nvim_buf_is_valid(args.buf) then return end
-                    vim.api.nvim_buf_call(args.buf, function()
-                        vim.api.nvim_exec_autocmds("FileType", { buffer = args.buf, modeline = false })
-                    end)
-                end)
             end,
         })
     end
@@ -40,19 +38,24 @@ function M.setup()
     autocmd("ExitPre", {
         group = group "Exit",
         command = "set guicursor=a:ver90",
-        desc = "Set cursor back to beam when leaving Neovim"
+        desc = "Set cursor back to beam when leaving Neovim",
     })
 
     -- Kitty terminal configuration
     local kitty = {
         set_spacing = function(padding, margin)
             if vim.fn.executable "kitty" == 1 and vim.env.KITTY_PID then
-                vim.system({"kitty", "@", "set-spacing", string.format("padding=%d", padding),
-                            string.format("margin=%d", margin)}, {
-                    text = true
+                vim.system({
+                    "kitty",
+                    "@",
+                    "set-spacing",
+                    string.format("padding=%d", padding),
+                    string.format("margin=%d", margin),
+                }, {
+                    text = true,
                 })
             end
-        end
+        end,
     }
 
     local kitty_group = group "KittyConfig"
@@ -61,7 +64,7 @@ function M.setup()
         callback = function()
             kitty.set_spacing(0, 0)
         end,
-        desc = "Remove Kitty padding/margin on enter"
+        desc = "Remove Kitty padding/margin on enter",
     })
 
     autocmd("VimLeavePre", {
@@ -69,7 +72,7 @@ function M.setup()
         callback = function()
             kitty.set_spacing(20, 10)
         end,
-        desc = "Restore Kitty padding/margin on leave"
+        desc = "Restore Kitty padding/margin on leave",
     })
 
     -- Additional commands
@@ -87,10 +90,10 @@ function M.setup()
         callback = function()
             (vim.hl.hl_op or vim.hl.on_yank)({
                 higroup = "IncSearch",
-                timeout = 200
+                timeout = 200,
             })
         end,
-        desc = "Highlight yanked text"
+        desc = "Highlight yanked text",
     })
 
     autocmd("BufWritePre", {
@@ -115,16 +118,16 @@ function M.setup()
             vim.fn.setreg("/", search, search_type)
             vim.fn.winrestview(view)
         end,
-        desc = "Trim trailing whitespace on save"
+        desc = "Trim trailing whitespace on save",
     })
 
     autocmd("FileType", {
         group = group "FormatOptions",
         pattern = "*",
         callback = function()
-            vim.opt_local.formatoptions:remove({"c", "r", "o"})
+            vim.opt_local.formatoptions:remove({ "c", "r", "o" })
         end,
-        desc = "Do not continue comments on new lines"
+        desc = "Do not continue comments on new lines",
     })
 
     -- Prose filetypes: enable wrap, linebreak, and spell
@@ -136,32 +139,34 @@ function M.setup()
             vim.opt_local.linebreak = true
             vim.opt_local.spell = true
         end,
-        desc = "Enable wrapping, linebreaks, and spell check for prose filetypes"
+        desc = "Enable wrapping, linebreaks, and spell check for prose filetypes",
     })
 
     autocmd("BufReadPost", {
         group = group "RestoreCursor",
         callback = restore_cursor,
-        desc = "Restore cursor position"
+        desc = "Restore cursor position",
     })
 
-    autocmd({"FocusGained", "TermClose", "TermLeave"}, {
+    autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
         group = group "CheckTime",
         command = "checktime",
-        desc = "Check if file changed externally"
+        desc = "Check if file changed externally",
     })
 
     autocmd("VimResized", {
         group = group "AutoResize",
         command = "wincmd =",
-        desc = "Auto-resize windows"
+        desc = "Auto-resize windows",
     })
 
     -- Inspect displayed content, including notebooks converted through BufReadCmd.
     autocmd({ "BufReadPost", "FileType" }, {
         group = group "LargeFile",
         callback = function(args)
-            if vim.bo[args.buf].buftype ~= "" or not require("config.buffer").is_large(args.buf) then return end
+            if vim.bo[args.buf].buftype ~= "" or not require("config.buffer").is_large(args.buf) then
+                return
+            end
             vim.b[args.buf].large_file = true
             vim.bo[args.buf].undofile = false
             vim.treesitter.stop(args.buf)

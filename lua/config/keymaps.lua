@@ -3,8 +3,8 @@ local M = {}
 function M.setup()
     -- lua/config/keymaps.lua
     -- Simplified – no custom nmap/imap/vmap helpers
-    -- All mappings use vim.keymap.set directly
-    local map = vim.keymap.set
+    -- Track this module's mappings so reload can remove obsolete bindings.
+    local map = require("editor.mappings").reset "config.keymaps"
     local default_opts = {
         noremap = true,
         silent = true,
@@ -58,7 +58,7 @@ function M.setup()
                 vim.cmd "stopinsert"
             end
             if mode:find "[vV]" then
-                vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+                vim.cmd.normal({ args = { vim.keycode "<Esc>" }, bang = true })
             end
             vim.schedule(smart_quit)
         end,
@@ -239,7 +239,7 @@ function M.setup()
             if mode:find "i" then
                 vim.cmd "stopinsert"
             elseif mode:find "[vV]" then
-                vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
+                vim.cmd.normal({ args = { vim.keycode "<Esc>" }, bang = true })
             end
 
             vim.schedule(function()

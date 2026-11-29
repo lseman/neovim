@@ -6,7 +6,7 @@ Personal Neovim setup for code, Markdown, and Quarto/Jupyter notebooks. Space is
 
 - Neovim 0.12+ (the completion setup uses native LSP inline completion).
 - Git for plugin installation; a Nerd Font for icons.
-- Language servers and formatters for the languages you use. See `lua/plugins/lsp/lspconfig.lua` and `conform.lua` for the configured tools.
+- Language servers and formatters for the languages you use. See `lua/plugins/lsp/lspconfig.lua`, `after/lsp/`, and `conform.lua` for the configured tools.
 - Notebook workflows additionally need Python with `pynvim`, Jupyter kernels, and Jupytext; rendering Quarto documents needs the Quarto CLI.
 
 Start `nvim` to bootstrap lazy.nvim and install missing plugins. The committed `lazy-lock.json` records plugin revisions. Use `:Lazy` to inspect plugins and `:checkhealth` to diagnose missing dependencies.
@@ -29,20 +29,26 @@ lua/config/
   workflows.lua                Workflow commands and mappings
   cmp.lua, luasnip.lua          Completion options and snippets
   env.lua                      Environment status helpers
-  environment.lua              Project environment discovery and activation
+  environment.lua              Pure project environment discovery
   buffer.lua                   Shared buffer-size limits
   health.lua                   Native :checkhealth config checks
-  reload.lua                   Reapply editor settings while preserving live state
+  runtime.lua, reload.lua      Shared startup/reload order; preserve live state
   runner.lua, molten_kernel.lua Compatibility imports for existing local configs
 lua/editor/
   terminal.lua                 Shell/window lifecycle shared by Python actions
   folding.lua                  Per-window LSP / Tree-sitter folding policy
+  lsp.lua                      Shared LSP attachment behavior and mappings
+  mappings.lua                 Reload ownership for editor/workflow mappings
+  keymap_export.lua            Export live mappings to Markdown
 lua/features/
   python/init.lua              Python execution, history, commands, and local maps
+  python/context.lua           Resolve project root, interpreter, and job environment
   notebooks/cells.lua          Shared executable-cell parser, navigation, picker
   notebooks/kernel.lua         Kernel picker, readiness, restart, source context
   notebooks/execution.lua      Notebook execution actions
   notebooks/progress.lua       Molten progress tracking and timer cleanup
+  notebooks/jupytext.lua       Project-aware conversion adapter for the pinned plugin
+  notebooks/preview.lua        Project-aware Quarto preview process
   oil/git.lua                  Git-status fetching, caching, and signs
 lua/plugins/
   ui.lua, editor.lua, ...      Explicit category manifests
@@ -50,6 +56,7 @@ lua/plugins/
   lsp/interactive-rename.lua   Local LSP rename helper
   lsp/signature.lua            Local LSP signature helper
   ui/themes.lua                Local theme plugin and Ayu dependency
+after/lsp/                     Native per-server LSP overrides
 local/theme-picker/
   lua/theme_picker/            Saved-theme state and on-demand swatch picker
   colors/github-dark.lua       Local colorscheme exposed through :colorscheme
@@ -64,7 +71,7 @@ Neovim 0.12 provides native LSP on-type formatting (`vim.lsp.on_type_formatting.
 
 To add a plugin, put its spec in the appropriate category directory and add an import to that category's manifest. `config/lazy.lua` loads those manifests explicitly: files are not automatically enabled just because they sit in a category directory. Keep general UI configuration and shared editor helpers under `config/`; retain the existing LSP helper paths for compatibility.
 
-Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative.
+Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
 
 ## Configured stack
 
@@ -84,8 +91,8 @@ The Python provider tries the dedicated `stdpath("data")/python-host/bin/python`
 ## Maintenance and runtime behavior
 
 - `:ConfigHealth` (or `:checkhealth config`) checks configuration dependencies without loading optional plugins. `:HealthCheck` remains an alias.
-- `:Rconf` reloads editor options, mappings, autocommands, diagnostics, highlights, and workflow commands. It preserves terminals and environment subscriptions. Restart Neovim after changing plugin specs, providers, or helper implementations.
-- Python and notebook buffers discover project virtual environments on creation and entry. Leaving for a project without an environment restores the inherited environment. Version checks run asynchronously, once per discovered environment; the remote Python plugin host stays separate.
+- `:Rconf` reloads editor options, mappings, autocommands, diagnostics, highlights, and workflow commands. It preserves terminals and Python history, removes obsolete owned mappings, and leaves mappings replaced by other owners alone. Restart Neovim after changing plugin specs, providers, or helper implementations.
+- Python runs, Ruff formatters, Jupytext conversion, Quarto render/preview, and Basedpyright interpreter selection resolve their project environment explicitly. Buffer switches do not change Neovim's `PATH` or `VIRTUAL_ENV`; the inherited environment remains the fallback. Python terminals are reused per project/environment, and history/repeat retain the original execution context. Restart an existing LSP client after changing its project environment; the remote Python plugin host stays separate.
 - Large-buffer guards use displayed content instead of notebook file size. Shared limits are 1 MiB for editor/LSP/formatting guards and 200 KiB for Tree-sitter work. Snacks uses the same 1 MiB threshold and also detects minified files.
 - Mason installs the configured tool list; `vim.lsp.enable` owns server activation. Folding switches between LSP and Tree-sitter as clients attach and detach, including multiple windows.
 - `:FormatDisable` / `:FormatEnable` control global format-on-save. Their bang forms change only the current buffer; formatting runs only when both scopes permit it.
@@ -94,6 +101,6 @@ The Python provider tries the dedicated `stdpath("data")/python-host/bin/python`
 
 ## Validation
 
-See [tests/README.md](tests/README.md) for the headless checks. They exercise configuration behavior without installing plugins or starting real language servers; dashboard and plugin-spec checks require the corresponding plugins to be installed already.
+Run `stylua --check .` (StyLua 2.3.1 with LuaJIT syntax) and `tests/run`. CI uses the existing shared `stylua.toml`; the repository has been formatted to establish the baseline. See [tests/README.md](tests/README.md) for the headless checks. They exercise configuration behavior without installing plugins or starting real language servers; dashboard and plugin-spec checks require the corresponding plugins to be installed already.
 
 Molten state is saved separately for each notebook path. To recover a save from the older filename-based layout, open the original notebook and run `:MoltenStateLoad!`, then run `:MoltenStateSave` to save it under the new name.

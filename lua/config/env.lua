@@ -9,7 +9,7 @@ local function basename(path)
 end
 
 function M.status()
-    local venv = basename(vim.env.VIRTUAL_ENV)
+    local venv = basename(require("features.python.context").resolve().venv or vim.env.VIRTUAL_ENV)
     if venv then
         return " " .. venv
     end
@@ -20,25 +20,6 @@ function M.status()
     end
 
     return ""
-end
-
-function M.notify_loaded(path, version)
-    local name = basename(path) or path or "environment"
-    local details = version and version ~= "" and (" (" .. version:gsub("\n", "") .. ")") or ""
-    local message = "Loaded env: " .. name .. details
-
-    local function notify()
-        vim.notify(message, vim.log.levels.INFO)
-    end
-
-    if vim.v.did_enter == 1 then
-        vim.schedule(notify)
-    else
-        vim.api.nvim_create_autocmd("UIEnter", {
-            once = true,
-            callback = notify,
-        })
-    end
 end
 
 return M

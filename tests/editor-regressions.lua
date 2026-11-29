@@ -27,7 +27,7 @@ vim.cmd.cd(cwd)
 vim.fn.delete(temp, "rf")
 
 -- Exercise formatter selection through the installed Conform implementation.
-vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/conform.nvim")
+vim.opt.rtp:prepend(vim.fn.stdpath "data" .. "/lazy/conform.nvim")
 local conform = require "conform"
 local available = { biome = true, prettierd = true, prettier = true }
 conform.setup(opts)
@@ -47,7 +47,9 @@ assert(#conform.resolve_formatters(opts.formatters_by_ft.python, 0, false, false
 require("plugins.lsp.conform").config(nil, opts)
 local real_format = conform.format
 local formatted
-conform.format = function(options) formatted = options end
+conform.format = function(options)
+    formatted = options
+end
 api.nvim_buf_set_lines(0, 0, -1, false, { "first", "second", "last 😀", "outside" })
 api.nvim_buf_set_mark(0, "<", 1, 0, {})
 api.nvim_buf_set_mark(0, ">", 1, 0, {})
@@ -60,11 +62,17 @@ conform.format = real_format
 local installed, parsed = {}, 0
 package.loaded["nvim-treesitter"] = {
     setup = function() end,
-    install = function(langs) installed[#installed + 1] = langs end,
+    install = function(langs)
+        installed[#installed + 1] = langs
+    end,
 }
 vim.treesitter.start = function() end
 vim.treesitter.get_parser = function()
-    return { parse = function() parsed = parsed + 1 end }
+    return {
+        parse = function()
+            parsed = parsed + 1
+        end,
+    }
 end
 local spec = require "plugins.editor.treesitter"
 package.loaded["lazy.core.config"] = { plugins = { ["nvim-treesitter"] = spec } }
@@ -76,10 +84,17 @@ local timers = {}
 local new_timer = vim.uv.new_timer
 vim.uv.new_timer = function()
     local timer = { closed = false }
-    function timer:start(_, _, callback) self.callback = callback end
+    function timer:start(_, _, callback)
+        self.callback = callback
+    end
     function timer:stop() end
-    function timer:is_closing() return self.closed end
-    function timer:close() assert(not self.closed); self.closed = true end
+    function timer:is_closing()
+        return self.closed
+    end
+    function timer:close()
+        assert(not self.closed)
+        self.closed = true
+    end
     timers[#timers + 1] = timer
     return timer
 end
@@ -87,7 +102,9 @@ local buf = api.nvim_create_buf(true, false)
 api.nvim_set_current_buf(buf)
 vim.bo.filetype = "markdown"
 api.nvim_exec_autocmds("FileType", { buffer = buf })
-local function edit() api.nvim_exec_autocmds("TextChanged", { buffer = buf }) end
+local function edit()
+    api.nvim_exec_autocmds("TextChanged", { buffer = buf })
+end
 edit()
 timers[1].callback() -- callback is queued but not yet executed
 edit()
@@ -107,4 +124,4 @@ api.nvim_buf_delete(buf, { force = true })
 vim.wait(10)
 assert(timers[4].closed and parsed == 1, "deleted buffers must cancel queued parsing")
 vim.uv.new_timer = new_timer
-print("PASS: prose whitespace, formatter roots/fallbacks, parser install command, timer cleanup/races/size guard")
+print "PASS: prose whitespace, formatter roots/fallbacks, parser install command, timer cleanup/races/size guard"

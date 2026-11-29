@@ -12,7 +12,11 @@ function M.setup()
             lazypath,
         }):wait()
         if result.code ~= 0 then
-            vim.api.nvim_echo({ { "Failed to clone lazy.nvim:\n", "ErrorMsg" }, { result.stderr, "WarningMsg" } }, true, {})
+            vim.api.nvim_echo(
+                { { "Failed to clone lazy.nvim:\n", "ErrorMsg" }, { result.stderr, "WarningMsg" } },
+                true,
+                {}
+            )
             return false
         end
     end

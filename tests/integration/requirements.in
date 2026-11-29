@@ -1,0 +1,7 @@
+pynvim
+ipykernel
+jupyter-client
+pillow
+nbformat
+requests
+websocket-client

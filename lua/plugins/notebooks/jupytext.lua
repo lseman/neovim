@@ -35,36 +35,11 @@ return {
 
         -- Enable handling of jupytext://... URL schemes (optional)
         handle_url_schemes = true,
-
     },
 
     config = function(_, opts)
         require("jupytext").setup(opts)
 
-        -- Check after venv is activated (PATH updated) so jupytext inside .venv is found
-        local checked = false
-        local function check_jupytext()
-            if checked then
-                return
-            end
-            checked = true
-            if vim.fn.executable(opts.jupytext or "jupytext") ~= 1 then
-                vim.notify(
-                    "jupytext.nvim: 'jupytext' CLI not found. Install with:\n  pip install jupytext",
-                    vim.log.levels.WARN
-                )
-            end
-        end
-
-        local ok, workflows = pcall(require, "config.workflows")
-        if ok then
-            -- Fires after venv PATH is set — correct order
-            workflows.on_venv_activated(check_jupytext)
-        end
-        -- Fallback: no venv found, still check at VimEnter
-        vim.api.nvim_create_autocmd("VimEnter", {
-            once = true,
-            callback = check_jupytext,
-        })
+        require("features.notebooks.jupytext").setup()
     end,
 }

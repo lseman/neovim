@@ -15,26 +15,26 @@ require("lazy").setup({
     spec = specs,
     defaults = {
         lazy = true,
-        version = false
+        version = false,
     },
     install = {
         missing = true,
-        colorscheme = {"ayu", "habamax"}
+        colorscheme = { "ayu", "habamax" },
     },
     ui = {
-        border = "rounded"
+        border = "rounded",
     },
     checker = {
         enabled = true,
-        notify = false
+        notify = false,
     },
     change_detection = {
         enabled = true,
-        notify = false
+        notify = false,
     },
     performance = {
         rtp = {
-            disabled_plugins = {"gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin"}
-        }
-    }
+            disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+        },
+    },
 })

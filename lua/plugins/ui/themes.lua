@@ -7,8 +7,20 @@ return {
     priority = 1100,
     dependencies = { { import = "plugins.ui.ayu" } },
     keys = {
-        { "<leader>T", function() require("theme_picker").toggle() end, desc = "Theme Picker" },
-        { "<leader>uC", function() require("theme_picker").toggle() end, desc = "Colorschemes" },
+        {
+            "<leader>T",
+            function()
+                require("theme_picker").toggle()
+            end,
+            desc = "Theme Picker",
+        },
+        {
+            "<leader>uC",
+            function()
+                require("theme_picker").toggle()
+            end,
+            desc = "Colorschemes",
+        },
     },
     config = function()
         require("theme_picker").setup()

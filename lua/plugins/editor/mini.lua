@@ -2,7 +2,7 @@ return {
     {
         "nvim-mini/mini.map",
         version = false,
-    event = "User FilePost",
+        event = "User FilePost",
 
         keys = {
             {

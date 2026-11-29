@@ -79,7 +79,6 @@ return {
             width = 80, -- or 0.8 for relative width
         },
 
-
         on_attach = function(bufnr)
             local gs = require "gitsigns"
 
@@ -160,7 +159,6 @@ return {
 
             -- Text object (very useful)
             map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "GitSigns Hunk")
-
         end,
     },
 

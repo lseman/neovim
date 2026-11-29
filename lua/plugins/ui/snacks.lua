@@ -515,7 +515,6 @@ return {
             end,
             desc = "Reveal File",
         },
-
     },
     init = function()
         vim.api.nvim_create_autocmd("User", {

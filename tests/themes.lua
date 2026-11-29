@@ -6,16 +6,22 @@ local api = vim.api
 local picker = require "theme_picker"
 local state = require "theme_picker.state"
 local readfile = vim.fn.readfile
-vim.fn.readfile = function() return { "github-dark", "invalid-background" } end
+vim.fn.readfile = function()
+    return { "github-dark", "invalid-background" }
+end
 picker.setup()
 assert(vim.g.current_theme == "github-dark", "startup restores saved theme")
-vim.fn.readfile = function() return { "nonexistent-theme", "dark" } end
+vim.fn.readfile = function()
+    return { "nonexistent-theme", "dark" }
+end
 picker.setup()
 assert(vim.g.current_theme == "habamax", "missing saved/default themes use native fallback")
 vim.fn.readfile = readfile
 vim.g.current_theme = nil
 local saved
-state.save_theme = function(name) saved = name end
+state.save_theme = function(name)
+    saved = name
+end
 assert(not package.loaded["theme_picker.picker"], "picker UI stays unloaded at startup")
 vim.cmd.colorscheme "github-dark"
 assert(vim.g.colors_name == "github-dark", "local colorscheme is discoverable")
@@ -30,13 +36,17 @@ local background = vim.o.background
 local function windows()
     local input = api.nvim_get_current_win()
     for _, win in ipairs(api.nvim_list_wins()) do
-        if win ~= input and win ~= origin then return input, win end
+        if win ~= input and win ~= origin then
+            return input, win
+        end
     end
-    error("Missing preview window")
+    error "Missing preview window"
 end
 local function key(buf, mode, lhs)
     for _, map in ipairs(api.nvim_buf_get_keymap(buf, mode)) do
-        if map.lhs == lhs then return map.callback() end
+        if map.lhs == lhs then
+            return map.callback()
+        end
     end
     error("Missing key " .. lhs)
 end
@@ -56,14 +66,14 @@ local function filter(text)
     api.nvim_buf_set_lines(input_buf, 0, -1, false, { text })
     api.nvim_exec_autocmds("TextChangedI", { buffer = input_buf })
 end
-filter("des")
+filter "des"
 assert(api.nvim_buf_line_count(preview_buf) == 1)
-filter("[")
+filter "["
 assert(api.nvim_buf_get_lines(preview_buf, 0, 1, false)[1]:find("No matching themes", 1, true))
 assert(#api.nvim_buf_get_extmarks(preview_buf, ns, 0, -1, {}) == 0, "no stale preview marks")
 key(input_buf, "i", "<CR>")
 assert(api.nvim_win_is_valid(input), "empty selection is harmless")
-filter("")
+filter ""
 key(input_buf, "i", "<Down>")
 assert(api.nvim_win_get_cursor(preview)[1] == 2)
 assert(api.nvim_win_get_cursor(input)[1] == 1)
@@ -88,4 +98,4 @@ input, preview = windows()
 assert(api.nvim_buf_line_count(api.nvim_win_get_buf(preview)) > 1, "real colorscheme discovery works")
 picker.toggle()
 assert(#api.nvim_list_wins() == 1)
-print("PASS: discovery, previews, active theme, literal filtering, navigation, selection, close/reopen, window cleanup")
+print "PASS: discovery, previews, active theme, literal filtering, navigation, selection, close/reopen, window cleanup"

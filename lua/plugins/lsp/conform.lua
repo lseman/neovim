@@ -1,3 +1,11 @@
+local function python_formatter_command(_, ctx)
+    return require("features.python.context").resolve(ctx.filename, "ruff").executable
+end
+
+local function python_formatter_env(_, ctx)
+    return require("features.python.context").resolve(ctx.filename).env
+end
+
 return {
     "stevearc/conform.nvim",
     event = { "BufWritePre" },
@@ -19,7 +27,9 @@ return {
 
     init = function()
         -- Global toggle for format-on-save
-        if vim.g.disable_autoformat == nil then vim.g.disable_autoformat = false end
+        if vim.g.disable_autoformat == nil then
+            vim.g.disable_autoformat = false
+        end
 
         vim.api.nvim_create_user_command("FormatDisable", function(args)
             if args.bang then
@@ -40,7 +50,10 @@ return {
             else
                 vim.g.disable_autoformat = false
             end
-            vim.notify("Format-on-save enabled (" .. (args.bang and "buffer-local" or "global") .. ")", vim.log.levels.INFO)
+            vim.notify(
+                "Format-on-save enabled (" .. (args.bang and "buffer-local" or "global") .. ")",
+                vim.log.levels.INFO
+            )
         end, {
             desc = "Enable autoformat-on-save",
             bang = true,
@@ -133,10 +146,14 @@ return {
         -- Formatter customizations
         formatters = {
             ruff_fix = {
+                command = python_formatter_command,
+                env = python_formatter_env,
                 prepend_args = {}, -- only organize imports
             },
 
             ruff_format = {
+                command = python_formatter_command,
+                env = python_formatter_env,
                 -- inherits Black defaults; respects pyproject.toml
             },
 
@@ -154,7 +171,6 @@ return {
             ["cmake-format"] = {
                 prepend_args = {},
             },
-
 
             ["google-java-format"] = {
                 -- no special args needed

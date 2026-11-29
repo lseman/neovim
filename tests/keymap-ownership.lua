@@ -3,9 +3,13 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 vim.g.mapleader = " "
 require("config.keymaps").setup()
-local globals = vim.api.nvim_get_keymap("n")
+local globals = vim.api.nvim_get_keymap "n"
 local quit
-for _, map in ipairs(globals) do if map.lhs == " qq" then quit = map end end
+for _, map in ipairs(globals) do
+    if map.lhs == " qq" then
+        quit = map
+    end
+end
 assert(quit and quit.rhs == "<Cmd>confirm q<CR>")
 local group_count = 0
 package.loaded["which-key"] = {
@@ -23,11 +27,19 @@ assert(group_count > 0)
 local kulala = require "plugins.editor.kulala"
 local snacks = require "plugins.ui.snacks"
 local http = { ["<leader>kr"] = true, ["<leader>ka"] = true, ["<leader>kR"] = true }
-for _, map in ipairs(snacks.keys) do assert(not http[map[1]], "HTTP mappings belong to Kulala") end
-for _, map in ipairs(kulala.keys) do http[map[1]] = nil end
+for _, map in ipairs(snacks.keys) do
+    assert(not http[map[1]], "HTTP mappings belong to Kulala")
+end
+for _, map in ipairs(kulala.keys) do
+    http[map[1]] = nil
+end
 assert(next(http) == nil)
 local quarto = require "plugins.notebooks.quarto"
 local local_quit
-for _, map in ipairs(quarto.keys) do if map[1] == "<leader>qq" then local_quit = map end end
+for _, map in ipairs(quarto.keys) do
+    if map[1] == "<leader>qq" then
+        local_quit = map
+    end
+end
 assert(local_quit and vim.tbl_contains(local_quit.ft, "quarto"), "Quarto close-preview must be buffer-local")
-print("PASS: global quit, local Quarto preview, group-only Which-key, single HTTP mapping owner")
+print "PASS: global quit, local Quarto preview, group-only Which-key, single HTTP mapping owner"

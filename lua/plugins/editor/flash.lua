@@ -91,6 +91,5 @@ return {
             end,
             desc = "Toggle Flash (cmdline)",
         },
-
     },
 }

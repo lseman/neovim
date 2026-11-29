@@ -37,12 +37,15 @@ return {
                 return
             end
 
-            local cmd = { "quarto", "render", target }
+            local context = require("features.python.context").resolve(0, "quarto")
+            local cmd = { context.executable, "render", target }
 
             vim.list_extend(cmd, args or {})
             vim.notify("Quarto render started", vim.log.levels.INFO)
 
             vim.fn.jobstart(cmd, {
+                cwd = context.root,
+                env = context.env,
                 stdout_buffered = true,
                 stderr_buffered = true,
                 on_exit = function(_, code)
@@ -108,6 +111,12 @@ return {
             never_run = { "yaml" },
         },
     },
+    config = function(_, opts)
+        local quarto = require "quarto"
+        quarto.setup(opts)
+        quarto.quartoPreview = require("features.notebooks.preview").open
+        vim.api.nvim_create_user_command("QuartoPreview", quarto.quartoPreview, { nargs = "*" })
+    end,
     keys = {
         {
             "<leader>qp",

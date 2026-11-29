@@ -36,7 +36,6 @@ function M.setup()
         nargs = 1,
         desc = "Set CursorHold interval in milliseconds",
     })
-
 end
 
 M.toggle = function()

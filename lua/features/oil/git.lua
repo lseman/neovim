@@ -1,41 +1,41 @@
 local M = {}
-local git_ns = vim.api.nvim_create_namespace("OilGitStatus")
+local git_ns = vim.api.nvim_create_namespace "OilGitStatus"
 local git_cache = {}
 local generations = {}
 
 local function setup_oil_git_highlights()
     vim.api.nvim_set_hl(0, "OilGitAdded", {
         fg = "#98c379",
-        bold = true
+        bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitModified", {
         fg = "#e5c07b",
-        bold = true
+        bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitDeleted", {
         fg = "#e06c75",
-        bold = true
+        bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitUntracked", {
         fg = "#56b6c2",
-        bold = true
+        bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitIgnored", {
-        fg = "#5c6370"
+        fg = "#5c6370",
     })
 
     vim.api.nvim_set_hl(0, "OilGitRenamed", {
         fg = "#c678dd",
-        bold = true
+        bold = true,
     })
 
     vim.api.nvim_set_hl(0, "OilGitConflict", {
         fg = "#ff6c6b",
-        bold = true
+        bold = true,
     })
 end
 
@@ -82,7 +82,7 @@ local function git_status_style(xy)
 end
 
 function M.refresh(bufnr)
-    local oil = require("oil")
+    local oil = require "oil"
     local dir = oil.get_current_dir(bufnr)
     if not dir then
         return
@@ -92,8 +92,7 @@ function M.refresh(bufnr)
     local token = {}
     generations[bufnr] = token
     local function paint(statuses)
-        if generations[bufnr] ~= token or not vim.api.nvim_buf_is_valid(bufnr)
-            or oil.get_current_dir(bufnr) ~= dir then
+        if generations[bufnr] ~= token or not vim.api.nvim_buf_is_valid(bufnr) or oil.get_current_dir(bufnr) ~= dir then
             return
         end
         vim.api.nvim_buf_clear_namespace(bufnr, git_ns, 0, -1)
@@ -110,7 +109,7 @@ function M.refresh(bufnr)
                     vim.api.nvim_buf_set_extmark(bufnr, git_ns, lnum, 0, {
                         sign_text = status[1],
                         sign_hl_group = status[2],
-                        priority = 1
+                        priority = 1,
                     })
                 end
             end
@@ -121,10 +120,12 @@ function M.refresh(bufnr)
         paint(git_cache[cache_key])
     end
 
-    vim.system({"git", "-C", dir, "rev-parse", "--show-toplevel"}, {
-        text = true
+    vim.system({ "git", "-C", dir, "rev-parse", "--show-toplevel" }, {
+        text = true,
     }, function(root_res)
-        if generations[bufnr] ~= token then return end
+        if generations[bufnr] ~= token then
+            return
+        end
         if root_res.code ~= 0 then
             git_cache[cache_key] = {}
             vim.schedule(function()
@@ -136,50 +137,63 @@ function M.refresh(bufnr)
         local dir_norm = vim.fs.normalize(dir):gsub("/+$", "")
         local prefix = dir_norm == root and "" or (dir_norm:sub(#root + 2) .. "/")
 
-        vim.system({"git", "-C", root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored"}, {}, function(res)
-            local statuses = {}
-            if res.code == 0 and res.stdout then
-                local records = vim.split(res.stdout, "\0", { plain = true, trimempty = true })
-                local index = 1
-                while index <= #records do
-                    local record = records[index]
-                    local xy, name = record:sub(1, 2), record:sub(4)
-                    -- With -z, rename destination comes first, followed by the old path.
-                    if xy:find("[RC]") then index = index + 1 end
-                    if prefix == "" or vim.startswith(name, prefix) then
-                        local rel = name:sub(#prefix + 1)
-                        local direct, nested = rel:match("^([^/]+)(/?.*)$")
-                        if direct then
-                            local sign, hl, priority = git_status_style(xy)
-                            local key = nested ~= "" and (direct .. "/") or direct
-                            if not statuses[key] or priority > statuses[key][3] then
-                                statuses[key] = { sign, hl, priority }
+        vim.system(
+            { "git", "-C", root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored" },
+            {},
+            function(res)
+                local statuses = {}
+                if res.code == 0 and res.stdout then
+                    local records = vim.split(res.stdout, "\0", { plain = true, trimempty = true })
+                    local index = 1
+                    while index <= #records do
+                        local record = records[index]
+                        local xy, name = record:sub(1, 2), record:sub(4)
+                        -- With -z, rename destination comes first, followed by the old path.
+                        if xy:find "[RC]" then
+                            index = index + 1
+                        end
+                        if prefix == "" or vim.startswith(name, prefix) then
+                            local rel = name:sub(#prefix + 1)
+                            local direct, nested = rel:match "^([^/]+)(/?.*)$"
+                            if direct then
+                                local sign, hl, priority = git_status_style(xy)
+                                local key = nested ~= "" and (direct .. "/") or direct
+                                if not statuses[key] or priority > statuses[key][3] then
+                                    statuses[key] = { sign, hl, priority }
+                                end
                             end
                         end
+                        index = index + 1
                     end
-                    index = index + 1
                 end
+                vim.schedule(function()
+                    if generations[bufnr] ~= token then
+                        return
+                    end
+                    git_cache[cache_key] = statuses
+                    paint(statuses)
+                end)
             end
-            vim.schedule(function()
-                if generations[bufnr] ~= token then return end
-                git_cache[cache_key] = statuses
-                paint(statuses)
-            end)
-        end)
+        )
     end)
 end
-
 
 function M.setup()
     setup_oil_git_highlights()
     local group = vim.api.nvim_create_augroup("OilGitStatus", { clear = true })
     vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = setup_oil_git_highlights })
     vim.api.nvim_create_autocmd("BufWipeout", {
-        group = group, callback = function(args) generations[args.buf] = nil end,
+        group = group,
+        callback = function(args)
+            generations[args.buf] = nil
+        end,
     })
     vim.api.nvim_create_autocmd("User", {
-        pattern = "OilEnter", group = group,
-        callback = function(args) M.refresh(args.data.buf) end,
+        pattern = "OilEnter",
+        group = group,
+        callback = function(args)
+            M.refresh(args.data.buf)
+        end,
     })
 end
 

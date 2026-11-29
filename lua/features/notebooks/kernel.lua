@@ -211,13 +211,17 @@ local function bind_source(run)
             if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == bufnr then
                 vim.api.nvim_win_set_cursor(win, previous)
             end
-            if not ok then error(err) end
+            if not ok then
+                error(err)
+            end
         end)
     end
 end
 
 local function await_kernel(bufnr, run, start)
-    if not vim.api.nvim_buf_is_valid(bufnr) then return end
+    if not vim.api.nvim_buf_is_valid(bufnr) then
+        return
+    end
     if pending[bufnr] then
         pending[bufnr].runs[#pending[bufnr].runs + 1] = run
         return
@@ -227,16 +231,26 @@ local function await_kernel(bufnr, run, start)
     local timer = vim.uv.new_timer()
     local ready, deleted
     local function finish(kernel, message)
-        if pending[bufnr] ~= state then return end
+        if pending[bufnr] ~= state then
+            return
+        end
         pending[bufnr] = nil
         timer:stop()
         timer:close()
-        if ready then pcall(vim.api.nvim_del_autocmd, ready) end
-        if deleted then pcall(vim.api.nvim_del_autocmd, deleted) end
-        if message then vim.notify(message, vim.log.levels.WARN) end
+        if ready then
+            pcall(vim.api.nvim_del_autocmd, ready)
+        end
+        if deleted then
+            pcall(vim.api.nvim_del_autocmd, deleted)
+        end
+        if message then
+            vim.notify(message, vim.log.levels.WARN)
+        end
         if kernel then
             for _, callback in ipairs(state.runs) do
-                in_buffer(bufnr, function() callback(kernel) end)
+                in_buffer(bufnr, function()
+                    callback(kernel)
+                end)
             end
         end
     end
@@ -246,16 +260,26 @@ local function await_kernel(bufnr, run, start)
             local kernel = event.data and event.data.kernel_id
             -- Defer until MoltenInit has returned and the exact new id is known.
             vim.schedule(function()
-                if kernel and kernel == state.kernel then finish(kernel) end
+                if kernel and kernel == state.kernel then
+                    finish(kernel)
+                end
             end)
         end,
     })
     deleted = vim.api.nvim_create_autocmd("BufWipeout", {
-        buffer = bufnr, once = true, callback = function() finish() end,
+        buffer = bufnr,
+        once = true,
+        callback = function()
+            finish()
+        end,
     })
-    timer:start(30000, 0, vim.schedule_wrap(function()
-        finish(nil, "Timed out waiting for the notebook kernel")
-    end))
+    timer:start(
+        30000,
+        0,
+        vim.schedule_wrap(function()
+            finish(nil, "Timed out waiting for the notebook kernel")
+        end)
+    )
     local ok, result = pcall(in_buffer, bufnr, function()
         local kernel, ready_now = start()
         return { kernel = kernel, ready = ready_now }
@@ -273,7 +297,9 @@ local function await_kernel(bufnr, run, start)
 end
 
 local function launch(choice, bufnr, run)
-    if not choice then return end
+    if not choice then
+        return
+    end
     await_kernel(bufnr, run, function()
         local before = M.buffer_kernels()
         M.init(choice)
@@ -298,11 +324,16 @@ function M.with_kernel(run)
         return
     end
     local choices = available_kernel_choices()
-    if #choices == 0 then notify_kernel_missing(); return end
+    if #choices == 0 then
+        notify_kernel_missing()
+        return
+    end
     if #choices == 1 then
         launch(choices[1], bufnr, run)
     else
-        pick_kernel(choices, function(choice) launch(choice, bufnr, run) end)
+        pick_kernel(choices, function(choice)
+            launch(choice, bufnr, run)
+        end)
     end
 end
 
@@ -328,7 +359,9 @@ function M.prompt_init(kernels, title)
 
     pick_kernel(choices, function(choice)
         if choice then
-            in_buffer(bufnr, function() M.init(choice) end)
+            in_buffer(bufnr, function()
+                M.init(choice)
+            end)
         end
     end, title or "Choose a kernel to start")
 end
@@ -344,9 +377,13 @@ function M.prompt_init_and_run(kernels, title, command)
 
     local bufnr = vim.api.nvim_get_current_buf()
     local run = bind_source(function(kernel)
-        vim.cmd(command:gsub("%%k", function() return kernel end))
+        vim.cmd(command:gsub("%%k", function()
+            return kernel
+        end))
     end)
-    pick_kernel(choices, function(choice) launch(choice, bufnr, run) end, title)
+    pick_kernel(choices, function(choice)
+        launch(choice, bufnr, run)
+    end, title)
 end
 
 return M

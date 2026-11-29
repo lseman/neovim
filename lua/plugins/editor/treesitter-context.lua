@@ -106,7 +106,6 @@ return {
             end
         end, "Jump to Context & Center")
 
-
         -- Commands
         vim.api.nvim_create_user_command("TSContextRefresh", function()
             ctx.invalidate()

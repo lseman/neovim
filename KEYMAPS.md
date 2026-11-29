@@ -1,383 +1,302 @@
-# Neovim Keymap Cheatsheet
+# Keymaps
 
-- Generated: 2026-07-17 07:49:07
-- Buffer: [No Name]
-- Filetype: snacks_dashboard
+Generated from live Neovim mappings with `:KeymapsExport KEYMAPS.md`.
 
-Note: this snapshot predates the runtime refactor. Quarto buffers override `<leader>qq` to close their preview; other buffers keep Quit. Which-key only supplies group labels. The Lua definitions and live cheatsheet are authoritative.
+This snapshot includes global mappings and the current buffer's mappings (filetype: `none`).
+Lazy plugin shortcuts appear before loading; filetype-specific mappings appear when their buffer is open.
 
-## Normal
+## Mode `n`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| `  ` | Smart Find Files | global | `lua/callback` |
-| ` .` | Toggle Scratch Buffer | global | `lua/callback` |
-| ` /` | Comment: toggle line | global | `gcc` |
-| ` :` | Command History | global | `lua/callback` |
-| ` S` | Select Scratch Buffer | global | `lua/callback` |
-| ` bD` | Close other buffers | global | `lua/callback` |
-| ` bd` | Close buffer | global | `lua/callback` |
-| ` cR` | Rename File | global | `lua/callback` |
-| ` ca` | Code Action | LSP buffer | `lua/callback` |
-| ` ch` | Config health | global | `<Cmd>ConfigHealth<CR>` |
-| ` e` | File Explorer | global | `lua/callback` |
-| ` fG` | Git Files | global | `lua/callback` |
-| ` fS` | Workspace Symbols | global | `lua/callback` |
-| ` fb` | Buffers | global | `lua/callback` |
-| ` fc` | Config Files | global | `lua/callback` |
-| ` fd` | Diagnostics | global | `lua/callback` |
-| ` ff` | Find Files | global | `lua/callback` |
-| ` fg` | Grep (project) | global | `lua/callback` |
-| ` fh` | Help Pages | global | `lua/callback` |
-| ` fk` | Keymaps | global | `lua/callback` |
-| ` fm` | Format buffer (Conform) | global | `lua/callback` |
-| ` fn` | Notifications | global | `lua/callback` |
-| ` fp` | Projects | global | `lua/callback` |
-| ` fr` | Recent Files | global | `lua/callback` |
-| ` fs` | Document Symbols | global | `lua/callback` |
-| ` gL` | Git Log Line | global | `lua/callback` |
-| ` gb` | Git Browse (line/repo) | global | `lua/callback` |
-| ` gd` | Git Diff (Hunks) | global | `lua/callback` |
-| ` gf` | Git Log File | global | `lua/callback` |
-| ` gk` | Git Branches | global | `lua/callback` |
-| ` gl` | Git Log | global | `lua/callback` |
-| ` gs` | Git Status | global | `lua/callback` |
-| ` ha` | Harpoon: Add file | global | `lua/callback` |
-| ` hc` | Harpoon: Clear all | global | `lua/callback` |
-| ` hd` | Harpoon: Remove current | global | `lua/callback` |
-| ` hm` | Harpoon: List | global | `lua/callback` |
-| ` kR` | HTTP scratchpad | global | `lua/callback` |
-| ` ka` | HTTP run all | global | `lua/callback` |
-| ` kr` | HTTP request | global | `lua/callback` |
-| ` lH` | Clear Fidget History | global | `lua/callback` |
-| ` lc` | Clear Active Progress | global | `lua/callback` |
-| ` lg` | Lazygit | global | `lua/callback` |
-| ` lh` | Fidget History | global | `lua/callback` |
-| ` lp` | Toggle LSP Progress HUD | global | `lua/callback` |
-| ` mI` | Interrupt kernel | global | `<Cmd>MoltenInterrupt<CR>` |
-| ` mL` | Load Molten state | global | `<Cmd>MoltenStateLoad<CR>` |
-| ` mR` | Restart kernel (clear outputs) | global | `<Cmd>MoltenRestart!<CR>` |
-| ` md` | Delete current cell output | global | `<Cmd>MoltenDelete<CR>` |
-| ` mh` | Hide output window | global | `<Cmd>MoltenHideOutput<CR>` |
-| ` mi` | Molten Init (select kernel) | global | `<Cmd>MoltenInit<CR>` |
-| ` ml` | Evaluate current line | global | `lua/callback` |
-| ` mm` | Run current %% cell | global | `lua/callback` |
-| ` mn` | Notebook mode | global | `<Cmd>NotebookMode<CR>` |
-| ` mo` | Show/enter output window | global | `<Cmd>MoltenShowOutput<CR>` |
-| ` mp` | Toggle Markdown render | global | `<Cmd>RenderMarkdown toggle<CR>` |
-| ` mr` | Re-evaluate cell | global | `<Cmd>MoltenReevaluateCell<CR>` |
-| ` ms` | Save Molten state | global | `<Cmd>MoltenStateSave<CR>` |
-| ` n` | Notification History | global | `lua/callback` |
-| ` nf` | Reveal File | global | `lua/callback` |
-| ` pa` | Run with args | global | `lua/callback` |
-| ` ph` | Run from history | global | `lua/callback` |
-| ` pi` | Python interactive | global | `lua/callback` |
-| ` pr` | Repeat last run | global | `lua/callback` |
-| ` pt` | Toggle Python terminal | global | `lua/callback` |
-| ` py` | Run Python file | global | `lua/callback` |
-| ` qE` | Quarto: Update preview | global | `lua/callback` |
-| ` qN` | Quarto: Previous Python code block | global | `lua/callback` |
-| ` qP` | Quarto: Preview no watch | global | `lua/callback` |
-| ` qQ` | Quit All | global | `<Cmd>confirm qa<CR>` |
-| ` qR` | Quarto: Run above | global | `lua/callback` |
-| ` q[` | Quarto: Previous code block | global | `lua/callback` |
-| ` q]` | Quarto: Next code block | global | `lua/callback` |
-| ` qa` | Quarto: Activate LSP | global | `lua/callback` |
-| ` qal` | Quarto: Run all | global | `lua/callback` |
-| ` qd` | Diagnostics to quickfix | global | `lua/callback` |
-| ` qe` | Quarto: Render | global | `lua/callback` |
-| ` qg` | Grep to quickfix | global | `lua/callback` |
-| ` ql` | Quarto: Run line | global | `lua/callback` |
-| ` qn` | Quarto: Next Python code block | global | `lua/callback` |
-| ` qp` | Quarto: Preview | global | `lua/callback` |
-| ` qq` | Quit | global | `<Cmd>confirm q<CR>` |
-| ` qr` | Quarto: Run cell | global | `lua/callback` |
-| ` rF` | Search and replace scratch | global | `lua/callback` |
-| ` rn` | Interactive Rename | LSP buffer | `lua/callback` |
-| ` rw` | Replace word | global | `lua/callback` |
-| ` s"` | Registers | global | `lua/callback` |
-| ` s/` | Search History | global | `lua/callback` |
-| ` sB` | Grep Open Buffers | global | `lua/callback` |
-| ` sC` | Commands | global | `lua/callback` |
-| ` sD` | Buffer Diagnostics | global | `lua/callback` |
-| ` sF` | Frecency (global) | global | `lua/callback` |
-| ` sR` | Resume Picker | global | `lua/callback` |
-| ` sT` | Todo/Fix/Fixme Quickfix | global | `lua/callback` |
-| ` sf` | Frecency (cwd) | global | `lua/callback` |
-| ` sj` | Jumps | global | `lua/callback` |
-| ` sl` | Location List | global | `lua/callback` |
-| ` sm` | Marks | global | `lua/callback` |
-| ` sp` | Plugin Spec Search | global | `lua/callback` |
-| ` sq` | Quickfix List | global | `lua/callback` |
-| ` sr` | Search and replace | global | `lua/callback` |
-| ` st` | Todo Quickfix | global | `lua/callback` |
-| ` su` | Undo History | global | `lua/callback` |
-| ` sw` | Word / Selection | global | `lua/callback` |
-| ` u/` | Clear Search Highlight | global | `<Cmd>nohlsearch<CR>` |
-| ` uC` | Colorschemes | global | `lua/callback` |
-| ` uL` | Toggle Relative Number | global | `lua/callback` |
-| ` uM` | Refresh Mini Map | global | `lua/callback` |
-| ` uP` | Toggle Profiler | global | `lua/callback` |
-| ` uT` | Toggle Treesitter Highlight | global | `lua/callback` |
-| ` uW` | Toggle LSP Words | global | `lua/callback` |
-| ` uc` | Toggle Conceal | global | `lua/callback` |
-| ` ud` | Toggle Diagnostics | global | `lua/callback` |
-| ` ug` | Toggle Indent Guides | global | `lua/callback` |
-| ` uh` | Toggle Inlay Hints | global | `lua/callback` |
-| ` ul` | Toggle Line Numbers | global | `lua/callback` |
-| ` um` | Toggle Mini Map | global | `lua/callback` |
-| ` un` | Dismiss all notifications | global | `lua/callback` |
-| ` us` | Toggle Spelling | global | `lua/callback` |
-| ` uw` | Toggle Wrap | global | `lua/callback` |
-| ` wW` | Save All | global | `<Cmd>wa<CR>` |
-| ` ww` | Save | global | `<Cmd>update<CR>` |
-| ` xT` | Todo/Fix/Fixme (Trouble) | global | `lua/callback` |
-| ` xt` | Todo (Trouble) | global | `lua/callback` |
-| ` z` | Zen Mode | global | `lua/callback` |
-| `&` | :help &-default | global | `:&&<CR>` |
-| `,` | Buffers | global | `lua/callback` |
-| `.` | Live grep | global | `lua/callback` |
-| `0` | Dashboard action | buffer | `lua/callback` |
-| `1` | Dashboard action | buffer | `lua/callback` |
-| `2` | Dashboard action | buffer | `lua/callback` |
-| `3` | Dashboard action | buffer | `lua/callback` |
-| `4` | Dashboard action | buffer | `lua/callback` |
-| `5` | Dashboard action | buffer | `lua/callback` |
-| `6` | Dashboard action | buffer | `lua/callback` |
-| `7` | Dashboard action | buffer | `lua/callback` |
-| `8` | Dashboard action | buffer | `lua/callback` |
-| `9` | Dashboard action | buffer | `lua/callback` |
-| `;` | Smart find | global | `lua/callback` |
-| `<C-1>` | Buffer 1 | global | `lua/callback` |
-| `<C-2>` | Buffer 2 | global | `lua/callback` |
-| `<C-3>` | Buffer 3 | global | `lua/callback` |
-| `<C-4>` | Buffer 4 | global | `lua/callback` |
-| `<C-5>` | Buffer 5 | global | `lua/callback` |
-| `<C-6>` | Buffer 6 | global | `lua/callback` |
-| `<C-7>` | Buffer 7 | global | `lua/callback` |
-| `<C-8>` | Buffer 8 | global | `lua/callback` |
-| `<C-9>` | Buffer 9 | global | `lua/callback` |
-| `<C-A>` | Select all | global | `<Esc>ggVG` |
-| `<C-B>` | Nabla popup | global | `lua/callback` |
-| `<C-Down>` | Resize down | global | `<Cmd>resize -2<CR>` |
-| `<C-E>` | Toggle Explorer | global | `lua/callback` |
-| `<C-F>` | Fuzzy find in current buffer | global | `lua/callback` |
-| `<C-H>` | Window left | global | `<C-W>h` |
-| `<C-J>` | Window down | global | `<C-W>j` |
-| `<C-K>` | Window up | global | `<C-W>k` |
-| `<C-L>` | Window right | global | `<C-W>l` |
-| `<C-Left>` | Resize left | global | `<Cmd>vertical resize -2<CR>` |
-| `<C-Q>` | Quit (confirm if modified) | global | `lua/callback` |
-| `<C-Right>` | Resize right | global | `<Cmd>vertical resize +2<CR>` |
-| `<C-S-F>` | Find in files | global | `lua/callback` |
-| `<C-S-N>` | Harpoon: Next | global | `lua/callback` |
-| `<C-S-P>` | Harpoon: Previous | global | `lua/callback` |
-| `<C-S>` | Save file | global | `<Cmd>update<CR>` |
-| `<C-T>` | Toggle terminal | global | `lua/callback` |
-| `<C-W><C-D>` | Show diagnostics under the cursor | global | `<C-W>d` |
-| `<C-W>d` | Show diagnostics under the cursor | global | `lua/callback` |
-| `<CR>` | Dashboard action | buffer | `lua/callback` |
-| `<F2>` | Harpoon: Add file | global | `lua/callback` |
-| `<F3>` | Harpoon: Remove current | global | `lua/callback` |
-| `<F4>` | Harpoon: List | global | `lua/callback` |
-| `<F5>` | Run current notebook cell (F5) | global | `lua/callback` |
-| `<F6>` | Run all notebook cells (F6) | global | `lua/callback` |
-| `<F7>` | Next cell (F7) | quarto/qmd | `lua/callback` |
-| `<F8>` | Previous cell (F8) | quarto/qmd | `lua/callback` |
-| `<F9>` | Show code actions | global | `lua/callback` |
-| `<Plug>luasnip-delete-check` | LuaSnip: Removes current snippet from jumplist | global | `lua/callback` |
-| `<Plug>luasnip-expand-repeat` | LuaSnip: Repeat last node expansion | global | `lua/callback` |
-| `<S-Tab>` | Previous buffer | global | `lua/callback` |
-| `<Tab>` | Next buffer | global | `lua/callback` |
-| `S` | Flash Treesitter | global | `lua/callback` |
-| `Y` | :help Y-default | global | `y$` |
-| `[ ` | Add empty line above cursor | global | `lua/callback` |
-| `[<C-L>` | :lpfile | global | `lua/callback` |
-| `[<C-Q>` | :cpfile | global | `lua/callback` |
-| `[<C-T>` | :ptprevious | global | `lua/callback` |
-| `[A` | :rewind | global | `lua/callback` |
-| `[B` | :brewind | global | `lua/callback` |
-| `[D` | Jump to the first diagnostic in the current buffer | global | `lua/callback` |
-| `[L` | :lrewind | global | `lua/callback` |
-| `[Q` | :crewind | global | `lua/callback` |
-| `[T` | :trewind | global | `lua/callback` |
-| `[a` | :previous | global | `lua/callback` |
-| `[b` | :bprevious | global | `lua/callback` |
-| `[d` | Previous diagnostic | global | `lua/callback` |
-| `[l` | Previous location | global | `lua/callback` |
-| `[q` | Previous quickfix | global | `lua/callback` |
-| `[t` | Previous todo comment | global | `lua/callback` |
-| `] ` | Add empty line below cursor | global | `lua/callback` |
-| `]<C-L>` | :lnfile | global | `lua/callback` |
-| `]<C-Q>` | :cnfile | global | `lua/callback` |
-| `]<C-T>` | :ptnext | global | `lua/callback` |
-| `]A` | :last | global | `lua/callback` |
-| `]B` | :blast | global | `lua/callback` |
-| `]D` | Jump to the last diagnostic in the current buffer | global | `lua/callback` |
-| `]L` | :llast | global | `lua/callback` |
-| `]Q` | :clast | global | `lua/callback` |
-| `]T` | :tlast | global | `lua/callback` |
-| `]a` | :next | global | `lua/callback` |
-| `]b` | :bnext | global | `lua/callback` |
-| `]d` | Next diagnostic | global | `lua/callback` |
-| `]l` | Next location | global | `lua/callback` |
-| `]q` | Next quickfix | global | `lua/callback` |
-| `]t` | Next todo comment | global | `lua/callback` |
-| `c` | Dashboard action | buffer | `lua/callback` |
-| `f` | Dashboard action | buffer | `lua/callback` |
-| `g` | Dashboard action | buffer | `lua/callback` |
-| `gO` | vim.lsp.buf.document_symbol() | global | `lua/callback` |
-| `gc` | Toggle comment | global | `lua/callback` |
-| `gcc` | Toggle comment line | global | `lua/callback` |
-| `gra` | vim.lsp.buf.code_action() | global | `lua/callback` |
-| `gri` | vim.lsp.buf.implementation() | global | `lua/callback` |
-| `grn` | vim.lsp.buf.rename() | global | `lua/callback` |
-| `grr` | vim.lsp.buf.references() | global | `lua/callback` |
-| `grt` | vim.lsp.buf.type_definition() | global | `lua/callback` |
-| `grx` | vim.lsp.codelens.run() | global | `lua/callback` |
-| `gx` | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global | `lua/callback` |
-| `h` | Dashboard action | buffer | `lua/callback` |
-| `k` | Dashboard action | buffer | `lua/callback` |
-| `l` | Dashboard action | buffer | `lua/callback` |
-| `p` | Dashboard action | buffer | `lua/callback` |
-| `q` | Dashboard action | buffer | `lua/callback` |
-| `r` | Dashboard action | buffer | `lua/callback` |
-| `s` | Flash Jump | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>&lt;leader&gt; </code> | Smart Find Files | global |
+| <code>&lt;leader&gt;-</code> | Open oil file explorer | global |
+| <code>&lt;leader&gt;.</code> | Toggle Scratch Buffer | global |
+| <code>&lt;leader&gt;/</code> | Toggle line comment | global |
+| <code>&lt;leader&gt;:</code> | Command History | global |
+| <code>&lt;leader&gt;S</code> | Select Scratch Buffer | global |
+| <code>&lt;leader&gt;T</code> | Theme Picker | global |
+| <code>&lt;leader&gt;bD</code> | Close other buffers | global |
+| <code>&lt;leader&gt;bd</code> | Close buffer | global |
+| <code>&lt;leader&gt;cR</code> | Rename File | global |
+| <code>&lt;leader&gt;cd</code> | Diagnostics (buffer) | global |
+| <code>&lt;leader&gt;ch</code> | Config health | global |
+| <code>&lt;leader&gt;cl</code> | LSP Definitions / references / ... (Trouble) | global |
+| <code>&lt;leader&gt;cn</code> | Next diagnostic | global |
+| <code>&lt;leader&gt;cp</code> | Previous diagnostic | global |
+| <code>&lt;leader&gt;cs</code> | Symbols (Trouble) | global |
+| <code>&lt;leader&gt;cw</code> | Open oil in nvim's working directory | global |
+| <code>&lt;leader&gt;e</code> | File Explorer | global |
+| <code>&lt;leader&gt;fG</code> | Git Files | global |
+| <code>&lt;leader&gt;fS</code> | Workspace Symbols | global |
+| <code>&lt;leader&gt;fb</code> | Buffers | global |
+| <code>&lt;leader&gt;fc</code> | Open keymap cheatsheet | global |
+| <code>&lt;leader&gt;fd</code> | Diagnostics | global |
+| <code>&lt;leader&gt;ff</code> | Find Files | global |
+| <code>&lt;leader&gt;fg</code> | Grep (project) | global |
+| <code>&lt;leader&gt;fh</code> | Help Pages | global |
+| <code>&lt;leader&gt;fk</code> | Keymaps | global |
+| <code>&lt;leader&gt;fm</code> | Format buffer (Conform) | global |
+| <code>&lt;leader&gt;fn</code> | Notifications | global |
+| <code>&lt;leader&gt;fp</code> | Projects | global |
+| <code>&lt;leader&gt;fr</code> | Recent Files | global |
+| <code>&lt;leader&gt;fs</code> | Document Symbols | global |
+| <code>&lt;leader&gt;gL</code> | Git Log Line | global |
+| <code>&lt;leader&gt;gb</code> | Git Browse (line/repo) | global |
+| <code>&lt;leader&gt;gd</code> | Git Diff (Hunks) | global |
+| <code>&lt;leader&gt;gf</code> | Git Log File | global |
+| <code>&lt;leader&gt;gk</code> | Git Branches | global |
+| <code>&lt;leader&gt;gl</code> | Git Log | global |
+| <code>&lt;leader&gt;gs</code> | Git Status | global |
+| <code>&lt;leader&gt;kR</code> | HTTP scratchpad | global |
+| <code>&lt;leader&gt;ka</code> | HTTP run all | global |
+| <code>&lt;leader&gt;kr</code> | HTTP request | global |
+| <code>&lt;leader&gt;lH</code> | Clear Fidget History | global |
+| <code>&lt;leader&gt;lc</code> | Clear Active Progress | global |
+| <code>&lt;leader&gt;lg</code> | Lazygit | global |
+| <code>&lt;leader&gt;lh</code> | Fidget History | global |
+| <code>&lt;leader&gt;lp</code> | Toggle LSP Progress HUD | global |
+| <code>&lt;leader&gt;mA</code> | Restart kernel & run all cells | global |
+| <code>&lt;leader&gt;mI</code> | Interrupt kernel | global |
+| <code>&lt;leader&gt;mL</code> | Load Molten state | global |
+| <code>&lt;leader&gt;mR</code> | Restart kernel (clear outputs) | global |
+| <code>&lt;leader&gt;md</code> | Delete current cell output | global |
+| <code>&lt;leader&gt;mh</code> | Hide output window | global |
+| <code>&lt;leader&gt;mi</code> | Molten Init (select kernel) | global |
+| <code>&lt;leader&gt;ml</code> | Evaluate current line | global |
+| <code>&lt;leader&gt;mm</code> | Run current %% cell | global |
+| <code>&lt;leader&gt;mn</code> | Notebook mode | global |
+| <code>&lt;leader&gt;mo</code> | Show/enter output window | global |
+| <code>&lt;leader&gt;mp</code> | Toggle Markdown render | global |
+| <code>&lt;leader&gt;mr</code> | Re-evaluate cell | global |
+| <code>&lt;leader&gt;ms</code> | Save Molten state | global |
+| <code>&lt;leader&gt;n</code> | Notification History | global |
+| <code>&lt;leader&gt;nf</code> | Reveal File | global |
+| <code>&lt;leader&gt;pa</code> | Run with args | global |
+| <code>&lt;leader&gt;ph</code> | Run from history | global |
+| <code>&lt;leader&gt;pi</code> | Python interactive | global |
+| <code>&lt;leader&gt;pr</code> | Repeat last run | global |
+| <code>&lt;leader&gt;pt</code> | Toggle Python terminal | global |
+| <code>&lt;leader&gt;py</code> | Run Python file | global |
+| <code>&lt;leader&gt;qE</code> | Quarto: Update preview | global |
+| <code>&lt;leader&gt;qN</code> | Quarto: Previous Python code block | global |
+| <code>&lt;leader&gt;qP</code> | Quarto: Preview no watch | global |
+| <code>&lt;leader&gt;qQ</code> | Quit All | global |
+| <code>&lt;leader&gt;qR</code> | Quarto: Run above | global |
+| <code>&lt;leader&gt;q[</code> | Quarto: Previous code block | global |
+| <code>&lt;leader&gt;q]</code> | Quarto: Next code block | global |
+| <code>&lt;leader&gt;qa</code> | Quarto: Activate LSP | global |
+| <code>&lt;leader&gt;qal</code> | Quarto: Run all | global |
+| <code>&lt;leader&gt;qc</code> | Quarto: Cell picker | global |
+| <code>&lt;leader&gt;qd</code> | Diagnostics to quickfix | global |
+| <code>&lt;leader&gt;qe</code> | Quarto: Render | global |
+| <code>&lt;leader&gt;qg</code> | Grep to quickfix | global |
+| <code>&lt;leader&gt;ql</code> | Quarto: Run line | global |
+| <code>&lt;leader&gt;qn</code> | Quarto: Next Python code block | global |
+| <code>&lt;leader&gt;qp</code> | Quarto: Preview | global |
+| <code>&lt;leader&gt;qq</code> | Quit | global |
+| <code>&lt;leader&gt;qr</code> | Quarto: Run cell | global |
+| <code>&lt;leader&gt;rF</code> | Search and replace scratch | global |
+| <code>&lt;leader&gt;rw</code> | Replace word | global |
+| <code>&lt;leader&gt;s"</code> | Registers | global |
+| <code>&lt;leader&gt;s/</code> | Search History | global |
+| <code>&lt;leader&gt;sB</code> | Grep Open Buffers | global |
+| <code>&lt;leader&gt;sC</code> | Commands | global |
+| <code>&lt;leader&gt;sD</code> | Buffer Diagnostics | global |
+| <code>&lt;leader&gt;sF</code> | Frecency (global) | global |
+| <code>&lt;leader&gt;sR</code> | Resume Picker | global |
+| <code>&lt;leader&gt;sT</code> | Todo/Fix/Fixme Quickfix | global |
+| <code>&lt;leader&gt;sf</code> | Frecency (cwd) | global |
+| <code>&lt;leader&gt;sj</code> | Jumps | global |
+| <code>&lt;leader&gt;sl</code> | Location List | global |
+| <code>&lt;leader&gt;sm</code> | Marks | global |
+| <code>&lt;leader&gt;sp</code> | Plugin Spec Search | global |
+| <code>&lt;leader&gt;sq</code> | Quickfix List | global |
+| <code>&lt;leader&gt;sr</code> | Search and replace | global |
+| <code>&lt;leader&gt;st</code> | Todo Quickfix | global |
+| <code>&lt;leader&gt;su</code> | Undo History | global |
+| <code>&lt;leader&gt;sw</code> | Word / Selection | global |
+| <code>&lt;leader&gt;u/</code> | Clear Search Highlight | global |
+| <code>&lt;leader&gt;uC</code> | Colorschemes | global |
+| <code>&lt;leader&gt;uM</code> | Refresh Mini Map | global |
+| <code>&lt;leader&gt;um</code> | Toggle Mini Map | global |
+| <code>&lt;leader&gt;un</code> | Dismiss all notifications | global |
+| <code>&lt;leader&gt;wW</code> | Save All | global |
+| <code>&lt;leader&gt;ww</code> | Save | global |
+| <code>&lt;leader&gt;xL</code> | Location List (Trouble) | global |
+| <code>&lt;leader&gt;xQ</code> | Quickfix List (Trouble) | global |
+| <code>&lt;leader&gt;xT</code> | Todo/Fix/Fixme (Trouble) | global |
+| <code>&lt;leader&gt;xX</code> | Buffer Diagnostics (Trouble) | global |
+| <code>&lt;leader&gt;xt</code> | Todo (Trouble) | global |
+| <code>&lt;leader&gt;xx</code> | Diagnostics (Trouble) | global |
+| <code>&amp;</code> | :help &-default | global |
+| <code>,</code> | Buffers | global |
+| <code>.</code> | Live grep | global |
+| <code>;</code> | Smart find | global |
+| <code>&lt;C-1&gt;</code> | Buffer 1 | global |
+| <code>&lt;C-2&gt;</code> | Buffer 2 | global |
+| <code>&lt;C-3&gt;</code> | Buffer 3 | global |
+| <code>&lt;C-4&gt;</code> | Buffer 4 | global |
+| <code>&lt;C-5&gt;</code> | Buffer 5 | global |
+| <code>&lt;C-6&gt;</code> | Buffer 6 | global |
+| <code>&lt;C-7&gt;</code> | Buffer 7 | global |
+| <code>&lt;C-8&gt;</code> | Buffer 8 | global |
+| <code>&lt;C-9&gt;</code> | Buffer 9 | global |
+| <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-B&gt;</code> | Nabla popup | global |
+| <code>&lt;C-E&gt;</code> | Toggle Explorer | global |
+| <code>&lt;C-F&gt;</code> | Fuzzy find in current buffer | global |
+| <code>&lt;C-G&gt;</code> | Lazygit | global |
+| <code>&lt;C-L&gt;</code> | :help CTRL-L-default | global |
+| <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
+| <code>&lt;C-S-F&gt;</code> | Find in files | global |
+| <code>&lt;C-S&gt;</code> | Save file | global |
+| <code>&lt;C-Space&gt;</code> | Expand Tree-sitter selection | global |
+| <code>&lt;C-T&gt;</code> | Toggle terminal | global |
+| <code>&lt;C-W&gt;&lt;C-D&gt;</code> | Show diagnostics under the cursor | global |
+| <code>&lt;C-W&gt;d</code> | Show diagnostics under the cursor | global |
+| <code>&lt;F5&gt;</code> | Run current cell (F5) | global |
+| <code>&lt;F6&gt;</code> | Run all cells (F6) | global |
+| <code>&lt;F7&gt;</code> | Next cell (F7) | global |
+| <code>&lt;F8&gt;</code> | Previous cell (F8) | global |
+| <code>&lt;F9&gt;</code> | Show code actions | global |
+| <code>&lt;S-Tab&gt;</code> | Previous buffer | global |
+| <code>&lt;Tab&gt;</code> | Next buffer | global |
+| <code>S</code> | Flash Treesitter | global |
+| <code>Y</code> | :help Y-default | global |
+| <code>[ </code> | Add empty line above cursor | global |
+| <code>[&lt;C-L&gt;</code> | :lpfile | global |
+| <code>[&lt;C-Q&gt;</code> | :cpfile | global |
+| <code>[&lt;C-T&gt;</code> | :ptprevious | global |
+| <code>[A</code> | :rewind | global |
+| <code>[B</code> | :brewind | global |
+| <code>[D</code> | Jump to the first diagnostic in the current buffer | global |
+| <code>[L</code> | :lrewind | global |
+| <code>[Q</code> | :crewind | global |
+| <code>[T</code> | :trewind | global |
+| <code>[a</code> | :previous | global |
+| <code>[b</code> | :bprevious | global |
+| <code>[d</code> | Jump to the previous diagnostic in the current buffer | global |
+| <code>[l</code> | Previous location | global |
+| <code>[q</code> | Previous quickfix | global |
+| <code>[t</code> | Previous todo comment | global |
+| <code>\</code> | Open oil | global |
+| <code>] </code> | Add empty line below cursor | global |
+| <code>]&lt;C-L&gt;</code> | :lnfile | global |
+| <code>]&lt;C-Q&gt;</code> | :cnfile | global |
+| <code>]&lt;C-T&gt;</code> | :ptnext | global |
+| <code>]A</code> | :last | global |
+| <code>]B</code> | :blast | global |
+| <code>]D</code> | Jump to the last diagnostic in the current buffer | global |
+| <code>]L</code> | :llast | global |
+| <code>]Q</code> | :clast | global |
+| <code>]T</code> | :tlast | global |
+| <code>]a</code> | :next | global |
+| <code>]b</code> | :bnext | global |
+| <code>]d</code> | Jump to the next diagnostic in the current buffer | global |
+| <code>]l</code> | Next location | global |
+| <code>]q</code> | Next quickfix | global |
+| <code>]t</code> | Next todo comment | global |
+| <code>gO</code> | vim.lsp.buf.document_symbol() | global |
+| <code>gc</code> | Toggle comment | global |
+| <code>gcc</code> | Toggle comment line | global |
+| <code>gra</code> | vim.lsp.buf.code_action() | global |
+| <code>gri</code> | vim.lsp.buf.implementation() | global |
+| <code>grn</code> | vim.lsp.buf.rename() | global |
+| <code>grr</code> | vim.lsp.buf.references() | global |
+| <code>grt</code> | vim.lsp.buf.type_definition() | global |
+| <code>grx</code> | vim.lsp.codelens.run() | global |
+| <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
+| <code>s</code> | Flash Jump | global |
 
-## Insert
+## Mode `i`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| `<C-A>` | Select all | global | `<Esc>ggVG` |
-| `<C-J>` | Jump back in snippet | global | `lua/callback` |
-| `<C-K>` | Expand or jump snippet | global | `lua/callback` |
-| `<C-Q>` | Quit (confirm if modified) | global | `lua/callback` |
-| `<C-S-F>` | Find in files | global | `lua/callback` |
-| `<C-S>` | Save file | global | `<Cmd>update<CR>` |
-| `<C-T>` | Toggle terminal | global | `lua/callback` |
-| `<C-U>` | :help i_CTRL-U-default | global | `<C-G>u<C-U>` |
-| `<C-W>` | :help i_CTRL-W-default | global | `<C-G>u<C-W>` |
-| `<CR>` | autopairs completion confirm | global | `v:lua.require'nvim-autopairs'.completion_confirm()` |
-| `<Left>` | Smart left – jump to previous line if at start | global | `lua/callback` |
-| `<Plug>luasnip-delete-check` | LuaSnip: Removes current snippet from jumplist | global | `lua/callback` |
-| `<Plug>luasnip-expand-or-jump` | LuaSnip: Expand or jump in the current snippet | global | `lua/callback` |
-| `<Plug>luasnip-expand-repeat` | LuaSnip: Repeat last node expansion | global | `lua/callback` |
-| `<Plug>luasnip-expand-snippet` | LuaSnip: Expand the current snippet | global | `lua/callback` |
-| `<Plug>luasnip-jump-next` | LuaSnip: Jump to the next node | global | `lua/callback` |
-| `<Plug>luasnip-jump-prev` | LuaSnip: Jump to the previous node | global | `lua/callback` |
-| `<Plug>luasnip-next-choice` | LuaSnip: Change to the next choice from the choiceNode | global | `lua/callback` |
-| `<Plug>luasnip-prev-choice` | LuaSnip: Change to the previous choice from the choiceNode | global | `lua/callback` |
-| `<Right>` | Smart right – jump to next line if at end | global | `lua/callback` |
-| `<S-Tab>` | vim.snippet.jump if active, otherwise <S-Tab> | global | `lua/callback` |
-| `<Tab>` | vim.snippet.jump if active, otherwise <Tab> | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
+| <code>&lt;C-S-F&gt;</code> | Find in files | global |
+| <code>&lt;C-S&gt;</code> | Save file | global |
+| <code>&lt;C-T&gt;</code> | Toggle terminal | global |
+| <code>&lt;C-U&gt;</code> | :help i_CTRL-U-default | global |
+| <code>&lt;C-W&gt;</code> | :help i_CTRL-W-default | global |
+| <code>&lt;Left&gt;</code> | Smart left – jump to previous line if at start | global |
+| <code>&lt;Right&gt;</code> | Smart right – jump to next line if at end | global |
+| <code>&lt;S-Tab&gt;</code> | vim.snippet.jump if active, otherwise <S-Tab> | global |
+| <code>&lt;Tab&gt;</code> | vim.snippet.jump if active, otherwise <Tab> | global |
 
-## Visual
+## Mode `x`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| ` /` | Comment: toggle selection | global | `gc` |
-| ` ca` | Code Action | LSP buffer | `lua/callback` |
-| ` mc` | Evaluate visual selection | global | `lua/callback` |
-| ` qv` | Quarto: Run selection | global | `lua/callback` |
-| ` sr` | Search and replace selection | global | `lua/callback` |
-| ` sw` | Word / Selection | global | `lua/callback` |
-| `#` | :help v_#-default | global | `lua/callback` |
-| `*` | :help v_star-default | global | `lua/callback` |
-| `<C-A>` | Select all | global | `<Esc>ggVG` |
-| `<C-J>` | Jump back in snippet | global | `lua/callback` |
-| `<C-K>` | Expand or jump snippet | global | `lua/callback` |
-| `<C-P>` | pi-agent: ask about selection | global | `<Cmd>PiAgentAskSelection<CR>` |
-| `<C-Q>` | Quit (confirm if modified) | global | `lua/callback` |
-| `<C-S-F>` | Find in files | global | `lua/callback` |
-| `<C-S>` | Save file | global | `<Cmd>update<CR>` |
-| `<Plug>luasnip-expand-or-jump` | LuaSnip: Expand or jump in the current snippet | global | `lua/callback` |
-| `<Plug>luasnip-expand-repeat` | LuaSnip: Repeat last node expansion | global | `lua/callback` |
-| `<Plug>luasnip-expand-snippet` | LuaSnip: Expand the current snippet | global | `lua/callback` |
-| `<Plug>luasnip-jump-next` | LuaSnip: Jump to the next node | global | `lua/callback` |
-| `<Plug>luasnip-jump-prev` | LuaSnip: Jump to the previous node | global | `lua/callback` |
-| `<Plug>luasnip-next-choice` | LuaSnip: Change to the next choice from the choiceNode | global | `lua/callback` |
-| `<Plug>luasnip-prev-choice` | LuaSnip: Change to the previous choice from the choiceNode | global | `lua/callback` |
-| `@` | :help v_@-default | global | `mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'` |
-| `Q` | :help v_Q-default | global | `mode() ==# 'V' ? ':normal! @<C-R>=reg_recorded()<CR><CR>' : 'Q'` |
-| `R` | Treesitter Search | global | `lua/callback` |
-| `S` | Flash Treesitter | global | `lua/callback` |
-| `[N` | Select previous sibling node | global | `lua/callback` |
-| `[n` | Select previous node | global | `lua/callback` |
-| `]N` | Select next sibling node | global | `lua/callback` |
-| `]n` | Select next node | global | `lua/callback` |
-| `an` | Select parent (outer) node | global | `lua/callback` |
-| `gc` | Toggle comment | global | `lua/callback` |
-| `gra` | vim.lsp.buf.code_action() | global | `lua/callback` |
-| `gx` | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global | `lua/callback` |
-| `in` | Select child (inner) node | global | `lua/callback` |
-| `s` | Flash Jump | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>&lt;leader&gt;/</code> | Toggle selection comment | global |
+| <code>&lt;leader&gt;mc</code> | Evaluate visual selection | global |
+| <code>&lt;leader&gt;qv</code> | Quarto: Run selection | global |
+| <code>&lt;leader&gt;sR</code> | Search and replace selection | global |
+| <code>&lt;leader&gt;sw</code> | Word / Selection | global |
+| <code>#</code> | :help v_#-default | global |
+| <code>*</code> | :help v_star-default | global |
+| <code>&lt;BS&gt;</code> | Shrink Tree-sitter selection | global |
+| <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
+| <code>&lt;C-S-F&gt;</code> | Find in files | global |
+| <code>&lt;C-S&gt;</code> | Save file | global |
+| <code>&lt;C-Space&gt;</code> | Expand Tree-sitter selection | global |
+| <code>@</code> | :help v_@-default | global |
+| <code>R</code> | Treesitter Search | global |
+| <code>S</code> | Flash Treesitter | global |
+| <code>[N</code> | Select previous sibling node | global |
+| <code>[n</code> | Select previous node | global |
+| <code>]N</code> | Select next sibling node | global |
+| <code>]n</code> | Select next node | global |
+| <code>ac</code> | Around class | global |
+| <code>af</code> | Around function | global |
+| <code>an</code> | Select parent (outer) node | global |
+| <code>gc</code> | Toggle comment | global |
+| <code>gra</code> | vim.lsp.buf.code_action() | global |
+| <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
+| <code>ic</code> | Inside class | global |
+| <code>if</code> | Inside function | global |
+| <code>in</code> | Select child (inner) node | global |
+| <code>s</code> | Flash Jump | global |
 
-## Visual (Select)
+## Mode `s`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| ` /` | Comment: toggle selection | global | `gc` |
-| ` ca` | Code Action | LSP buffer | `lua/callback` |
-| ` mc` | Evaluate visual selection | global | `lua/callback` |
-| ` qv` | Quarto: Run selection | global | `lua/callback` |
-| ` sr` | Search and replace selection | global | `lua/callback` |
-| ` sw` | Word / Selection | global | `lua/callback` |
-| `#` | :help v_#-default | global | `lua/callback` |
-| `*` | :help v_star-default | global | `lua/callback` |
-| `<C-A>` | Select all | global | `<Esc>ggVG` |
-| `<C-Q>` | Quit (confirm if modified) | global | `lua/callback` |
-| `<C-S-F>` | Find in files | global | `lua/callback` |
-| `<C-S>` | Save file | global | `<Cmd>update<CR>` |
-| `<Plug>luasnip-expand-repeat` | LuaSnip: Repeat last node expansion | global | `lua/callback` |
-| `@` | :help v_@-default | global | `mode() ==# 'V' ? ':normal! @'.getcharstr().'<CR>' : '@'` |
-| `Q` | :help v_Q-default | global | `mode() ==# 'V' ? ':normal! @<C-R>=reg_recorded()<CR><CR>' : 'Q'` |
-| `R` | Treesitter Search | global | `lua/callback` |
-| `S` | Flash Treesitter | global | `lua/callback` |
-| `[N` | Select previous sibling node | global | `lua/callback` |
-| `[n` | Select previous node | global | `lua/callback` |
-| `]N` | Select next sibling node | global | `lua/callback` |
-| `]n` | Select next node | global | `lua/callback` |
-| `an` | Select parent (outer) node | global | `lua/callback` |
-| `gc` | Toggle comment | global | `lua/callback` |
-| `gra` | vim.lsp.buf.code_action() | global | `lua/callback` |
-| `gx` | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global | `lua/callback` |
-| `in` | Select child (inner) node | global | `lua/callback` |
-| `s` | Flash Jump | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>&lt;leader&gt;mc</code> | Evaluate visual selection | global |
+| <code>&lt;leader&gt;qv</code> | Quarto: Run selection | global |
+| <code>&lt;leader&gt;sR</code> | Search and replace selection | global |
+| <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
+| <code>&lt;C-S-F&gt;</code> | Find in files | global |
+| <code>&lt;C-S&gt;</code> | Save file | global |
 
-## Operator-pending
+## Mode `o`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| `<Plug>luasnip-expand-repeat` | LuaSnip: Repeat last node expansion | global | `lua/callback` |
-| `R` | Treesitter Search | global | `lua/callback` |
-| `S` | Flash Treesitter | global | `lua/callback` |
-| `an` | Select parent (outer) node | global | `lua/callback` |
-| `gc` | Comment textobject | global | `lua/callback` |
-| `in` | Select child (inner) node | global | `lua/callback` |
-| `r` | Remote Flash | global | `lua/callback` |
-| `s` | Flash Jump | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>R</code> | Treesitter Search | global |
+| <code>S</code> | Flash Treesitter | global |
+| <code>ac</code> | Around class | global |
+| <code>af</code> | Around function | global |
+| <code>an</code> | Select parent (outer) node | global |
+| <code>gc</code> | Comment textobject | global |
+| <code>ic</code> | Inside class | global |
+| <code>if</code> | Inside function | global |
+| <code>in</code> | Select child (inner) node | global |
+| <code>r</code> | Remote Flash | global |
+| <code>s</code> | Flash Jump | global |
 
-## Terminal
+## Mode `t`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| `<C-T>` | Toggle terminal | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>&lt;C-T&gt;</code> | Toggle terminal | global |
 
-## Command
+## Mode `c`
 
-| Key | Description | Scope | Action |
-| --- | --- | --- | --- |
-| `<C-E>` | blink.cmp: Cancel | global | `lua/callback` |
-| `<C-N>` | blink.cmp: Select Next | global | `lua/callback` |
-| `<C-P>` | blink.cmp: Select Prev | global | `lua/callback` |
-| `<C-S>` | Toggle Flash (cmdline) | global | `lua/callback` |
-| `<C-Space>` | blink.cmp: Show | global | `lua/callback` |
-| `<C-Y>` | blink.cmp: Select And Accept | global | `lua/callback` |
-| `<End>` | blink.cmp: Hide | global | `lua/callback` |
-| `<Left>` | blink.cmp: Select Prev | global | `lua/callback` |
-| `<Plug>luasnip-delete-check` | LuaSnip: Removes current snippet from jumplist | global | `lua/callback` |
-| `<Plug>luasnip-expand-repeat` | LuaSnip: Repeat last node expansion | global | `lua/callback` |
-| `<Right>` | blink.cmp: Select Next | global | `lua/callback` |
-| `<S-Tab>` | blink.cmp: <Custom Fn>, Select Prev | global | `lua/callback` |
-| `<Tab>` | blink.cmp: Show And Insert Or Accept Single, Select Next | global | `lua/callback` |
+| Key | Description | Scope |
+| --- | --- | --- |
+| <code>&lt;C-S&gt;</code> | Toggle Flash (cmdline) | global |
 

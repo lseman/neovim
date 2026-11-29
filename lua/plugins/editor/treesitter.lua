@@ -74,7 +74,7 @@ return {
             "nvim-treesitter/nvim-treesitter-textobjects",
             branch = "main",
             config = function()
-                require("nvim-treesitter-textobjects").setup {
+                require("nvim-treesitter-textobjects").setup({
                     select = {
                         lookahead = true,
                         selection_modes = {
@@ -82,7 +82,7 @@ return {
                             ["@class.outer"] = "V",
                         },
                     },
-                }
+                })
 
                 local select = require "nvim-treesitter-textobjects.select"
                 local function textobj(query)
@@ -179,7 +179,9 @@ return {
                                 if not vim.api.nvim_buf_is_loaded(bufnr) then
                                     return
                                 end
-                                if require("config.buffer").is_large(bufnr, require("config.buffer").treesitter_bytes) then
+                                if
+                                    require("config.buffer").is_large(bufnr, require("config.buffer").treesitter_bytes)
+                                then
                                     return
                                 end
                                 local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
@@ -246,7 +248,7 @@ return {
                 local stack = stacks[bufnr]
 
                 if not mode:match "^[vV\22]" or not stack or #stack == 0 then
-                    local node = vim.treesitter.get_node { include_anonymous = true }
+                    local node = vim.treesitter.get_node({ include_anonymous = true })
                     if not node then
                         vim.notify("No Tree-sitter node at cursor", vim.log.levels.WARN)
                         return
@@ -263,8 +265,11 @@ return {
                 -- unrelated node (e.g. current is itself an identifier), so
                 -- first climb to the node that actually contains the whole
                 -- current range before climbing further outward from it.
-                local node =
-                    vim.treesitter.get_node { bufnr = bufnr, pos = { current[1], current[2] }, include_anonymous = true }
+                local node = vim.treesitter.get_node({
+                    bufnr = bufnr,
+                    pos = { current[1], current[2] },
+                    include_anonymous = true,
+                })
                 local range
                 while node do
                     range = node_range(bufnr, node)

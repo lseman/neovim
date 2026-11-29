@@ -11,7 +11,7 @@ local win, buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
 assert(not vim.bo[buf].modifiable, "cheatsheet must stay read-only")
 local ns = api.nvim_create_namespace "cheatsheet"
 local marks = api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })
-assert(vim.inspect(marks):find("Fixture"), "source buffer mappings must appear")
+assert(vim.inspect(marks):find "Fixture", "source buffer mappings must appear")
 assert(vim.inspect(marks):find("First action", 1, true), "mapping actions must appear")
 vim.o.columns = 120
 api.nvim_exec_autocmds("VimResized", {})
@@ -27,7 +27,9 @@ api.nvim_win_close(win, true)
 api.nvim_exec_autocmds("VimResized", {})
 
 local collect = cheatsheet.collect_mappings
-cheatsheet.collect_mappings = function() return {} end
+cheatsheet.collect_mappings = function()
+    return {}
+end
 cheatsheet.open()
 win, buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
 assert(api.nvim_get_current_line() == "No mappings found.", "empty state renders")
@@ -43,4 +45,4 @@ cheatsheet.open()
 win, buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
 assert(not vim.bo[buf].modifiable, "narrow layout renders")
 api.nvim_win_close(win, true)
-print("PASS: source mappings, read-only render, resize, close/reopen, empty state, narrow terminal")
+print "PASS: source mappings, read-only render, resize, close/reopen, empty state, narrow terminal"

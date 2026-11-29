@@ -47,22 +47,28 @@ return function()
             ["<C-n>"] = { "select_next", "fallback" },
             ["<M-]>"] = {
                 function()
-                    vim.lsp.inline_completion.select { count = 1 }
+                    vim.lsp.inline_completion.select({ count = 1 })
                 end,
                 "fallback",
             },
             ["<M-[>"] = {
                 function()
-                    vim.lsp.inline_completion.select { count = -1 }
+                    vim.lsp.inline_completion.select({ count = -1 })
                 end,
                 "fallback",
             },
-            ["<C-b>"] = { function(cmp)
+            ["<C-b>"] = {
+                function(cmp)
                     return cmp.scroll_documentation_up()
-                end, "fallback" },
-            ["<C-f>"] = { function(cmp)
+                end,
+                "fallback",
+            },
+            ["<C-f>"] = {
+                function(cmp)
                     return cmp.scroll_documentation_down()
-                end, "fallback" },
+                end,
+                "fallback",
+            },
             ["<C-CR>"] = { "accept", "fallback" },
         },
 

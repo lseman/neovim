@@ -22,10 +22,8 @@ function M.setup(client, bufnr)
             -- servers cannot leave stale or overwritten trigger characters.
             for _, attached in ipairs(vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/signatureHelp" })) do
                 local provider = attached.server_capabilities.signatureHelpProvider or {}
-                local triggers = vim.list_extend(
-                    vim.deepcopy(provider.triggerCharacters or {}),
-                    provider.retriggerCharacters or {}
-                )
+                local triggers =
+                    vim.list_extend(vim.deepcopy(provider.triggerCharacters or {}), provider.retriggerCharacters or {})
                 for _, char in ipairs(triggers) do
                     if #char > 0 and before_cursor:sub(-#char) == char then
                         vim.lsp.buf.signature_help({ focus = false, silent = true, max_height = 7, border = "rounded" })

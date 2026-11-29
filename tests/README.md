@@ -6,7 +6,7 @@ nvim --headless -u NONE -i NONE -l tests/lsp-modules.lua
 
 The checks use Neovim buffers and floating windows with mock LSP clients. They cover the lazy LSP configuration callback, rename submission/cancellation, UTF-16 positions, stale prepare responses, and signature triggers across multiple clients.
 
-`lua/plugins/lsp/lspconfig.lua` requires both local helper modules when LSP configuration loads. They are not lazy.nvim plugin specifications:
+`lua/editor/lsp.lua` requires both local helper modules when LSP configuration loads. They are not lazy.nvim plugin specifications:
 
 - `interactive-rename.lua`: `<leader>rn` opens a rename prompt. Enter confirms; Escape cancels. The selected server's prepare-rename capability and position encoding are respected.
 - `signature.lua`: installs automatic signature help on LSP attachment, using each attached server's trigger and retrigger characters. `<leader>sh` remains the manual signature-help shortcut.
@@ -27,9 +27,13 @@ tests/run
 
 The dashboard check requires an installed `snacks.nvim`. The editor regression check requires an installed `conform.nvim`; it covers Markdown/Quarto hard breaks, formatter project discovery and fallback selection, parser installation, and reparse timer cleanup, cancellation, and size limits without running external formatters or installing parsers. The other checks cover the shortcut cheatsheet and theme picker using real Neovim buffers and windows.
 
-`runner-workflows.lua` requires Python 3 and `/bin/sh`. It checks literal snippet/file quoting, multiline selections, terminal reuse and restart, switching between existing project buffers, and large-file formatting guards using temporary files and local shell jobs.
+`runner-workflows.lua` and `project-context.lua` require Python 3 and `/bin/sh`. It checks literal snippet/file quoting, multiline selections, terminal reuse and restart, switching between existing project buffers, and large-file formatting guards using temporary files and local shell jobs.
 
-`modernization.lua` covers restoration of inherited environments, subscription and terminal state across reloads, idempotent autocommands, independent global/buffer format toggles, one-shot FilePost, per-window folding on attachment/detachment, and notebook-aware buffer-size guards.
+`modernization.lua` covers project context isolation and terminal state across reloads, idempotent autocommands, independent global/buffer format toggles, one-shot FilePost, per-window folding on attachment/detachment, and notebook-aware buffer-size guards.
+
+`project-context.lua` launches real Python jobs in two project environments, checks independent terminal sessions, history/repeat context, Jupytext argument quoting, Quarto preview environment/cleanup, and native LSP override discovery.
+
+`reload-mappings.lua` checks stale mapping removal, preservation of user replacements, deleted buffers, and live Markdown export.
 
 `keymap-ownership.lua` verifies Which-key contains only groups, HTTP actions have one owner, and Quarto's close-preview key is scoped to its buffers.
 
@@ -46,3 +50,23 @@ MOLTEN_PYTHON=/path/to/python MOLTEN_KERNEL=python3 tests/run --molten
 The smoke test needs Molten in Lazy's data directory, a Python host with Molten's dependencies, and a registered Python Jupyter kernel. The defaults are `python3` on PATH and the `python3` kernel. The test uses a temporary remote plugin manifest and verifies cell execution before and after a kernel restart. Set `NVIM` to use a different Neovim binary.
 
 GitHub Actions runs both commands on pushes and pull requests with the plugin revisions in `lazy-lock.json`.
+
+With the full plugin set installed, check actual first-file startup and FilePost loading:
+
+```sh
+nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/startup.lua' +qa
+```
+
+Formatting is checked with StyLua 2.3.1 and the shared LuaJIT configuration:
+
+```sh
+stylua --check .
+```
+
+When installing StyLua through Cargo, enable LuaJIT parsing with `cargo install stylua --locked --version 2.3.1 --features luajit`.
+
+CI fixes Python at 3.12 and installs the complete smoke-test dependency set from `tests/integration/requirements.txt` with hash verification. To refresh that lockfile:
+
+```sh
+uv pip compile --python-version 3.12 --generate-hashes tests/integration/requirements.in -o tests/integration/requirements.txt
+```
