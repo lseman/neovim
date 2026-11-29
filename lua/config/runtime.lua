@@ -13,7 +13,7 @@ local editor_modules = {
     "editor.statusline",
     "features.cheatsheet",
     "config.keymaps",
-    "config.workflows",
+    "config.python",
     "config.commands",
 }
 

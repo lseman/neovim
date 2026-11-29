@@ -7,7 +7,7 @@ return {
 
     ---@type snacks.Config
     opts = {
-        dashboard = require "config.dashboard",
+        dashboard = require "features.dashboard",
         bigfile = {
             enabled = true,
             size = require("editor.buffer").large_file_bytes,

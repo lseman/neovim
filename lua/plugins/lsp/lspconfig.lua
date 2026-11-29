@@ -20,7 +20,7 @@ return {
         },
 
         config = function()
-            local capabilities = require("editor.completion").capabilities()
+            local capabilities = require("editor.lsp.capabilities").capabilities()
 
             local ok_clangd, clangd_extensions = pcall(require, "clangd_extensions")
             if ok_clangd then

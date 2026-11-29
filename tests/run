@@ -8,8 +8,10 @@ export XDG_STATE_HOME="$scratch/state"
 export XDG_CACHE_HOME="$scratch/cache"
 case ${1:-} in
     '')
-        for test in tests/*.lua; do
-            "$nvim_bin" --headless -u NONE -i NONE -l "$test"
+        for group in editor features plugins theme-picker; do
+            for test in tests/"$group"/*.lua; do
+                "$nvim_bin" --headless -u NONE -i NONE -l "$test"
+            done
         done
         ;;
     --startup)

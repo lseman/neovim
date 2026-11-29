@@ -14,69 +14,59 @@ Start `nvim` to bootstrap lazy.nvim and install missing plugins. The committed `
 ## Where things belong
 
 ```text
-init.lua                       Startup order and leaders
-lua/config/
-  bootstrap.lua                Find/install lazy.nvim and add it to runtimepath
-  providers.lua                Select the Python host for remote plugins
-  lazy.lua                     Plugin manager options and category imports
-  options.lua                  Editor options
-  autocmds.lua                  Editor lifecycle and buffer behavior
-  keymaps.lua                  Mapping owner and explicit group dispatcher
-  keymaps/                     Core, navigation, and workspace bindings
-  diagnostics.lua              Diagnostic presentation
-  ui.lua                       Shared borders, spacing, icons, and semantic theme colors
-  highlight.lua                Shared highlight customizations
-  dashboard.lua                Snacks dashboard layout and actions
+init.lua                       Version gate, leaders, providers, and bootstrap
+lua/config/                    Preferences and startup/reload wiring
+  runtime.lua, reload.lua      Explicit setup order; preserve live state
+  options.lua, ui.lua          Editor preferences and shared visual settings
+  autocmds.lua                 General editor events
   commands.lua                 Reload, health, and keymap-export commands
-  workflows.lua                Python workflow setup and bindings
-  cmp.lua, luasnip.lua          Completion options and snippets
-  env.lua, environment.lua     Compatibility imports for status/environment discovery
-  buffer.lua                   Compatibility import for editor.buffer
-  health.lua                   Native :checkhealth config checks
-  runtime.lua, reload.lua      Shared startup/reload order; preserve live state
-  runner.lua, molten_kernel.lua Compatibility imports for existing local configs
-lua/editor/
-  buffer.lua                   Shared size limits and modified-buffer inspection
-  terminal.lua                 Shell/window lifecycle shared by Python actions
-  tab_buffers.lua              Tab membership, navigation, safe closing, and picker scope
-  tabline.lua                  Lualine buffer list using the same tab membership
-  root.lua                     Shared root selection, overrides, and RootInfo
-  format.lua                   Save/manual/range formatting policy and FormatInfo
-  editing.lua                  Directory creation and utility-window behavior
-  completion.lua               LSP capabilities without initializing completion
-  statusline.lua               Event-driven environment and kernel display cache
-  folding.lua                  Per-window LSP / Tree-sitter folding policy
-  lsp/init.lua                 Capability-aware LSP mappings and lifecycle
+  keymaps/init.lua             One owner for global mapping groups
+  keymaps/                     Core, navigation, and workspace bindings
+  python.lua                   Python workflow preferences and bindings
+  completion.lua               Blink completion preferences
+  diagnostics.lua, highlight.lua Diagnostic and highlight presentation
+  bootstrap.lua, lazy.lua      Plugin manager and explicit category imports
+  providers.lua, health.lua    Python host selection and health reporting
+lua/editor/                    Shared editor behavior and policy
+  buffer.lua                   Size limits and modified-buffer inspection
+  root.lua, format.lua         Shared project-root and formatting policy
+  terminal.lua                 Reusable shell/window lifecycle
+  tab_buffers.lua, tabline.lua Tab membership, safe closing, and Lualine adapter
+  statusline.lua               Cached environment/kernel labels
+  folding.lua, editing.lua     Folding policy and editor conveniences
+  actions.lua, mappings.lua    Editor actions and mapping ownership
+  keymap_export.lua            Export live mappings
+  lsp/init.lua                 Capability-aware mappings and client lifecycle
+  lsp/capabilities.lua          Completion contract without loading Blink
   lsp/rename.lua, signature.lua Rename prompt and signature triggers
-  actions.lua                  Editor actions used by global mappings
-  sessions.lua                 Native workspace sessions with tab metadata
-  mappings.lua                 Reload ownership for editor/workflow mappings
-  keymap_export.lua            Export live mappings to Markdown
-lua/features/
-  cheatsheet.lua               Interactive shortcut reference
-  python/environment.lua       Pure project environment discovery
-  python/init.lua              Python execution, history, commands, and local maps
-  python/context.lua           Resolve project root, interpreter, and job environment
-  notebooks/cells.lua          Shared executable-cell parser, navigation, picker
-  notebooks/kernel.lua         Kernel readiness, restart, source context
-  notebooks/kernel_picker.lua  Kernel selection UI and open-picker state
-  notebooks/state.lua          Molten save/load commands and legacy paths
-  notebooks/quarto.lua         Project-aware rendering and execution commands
-  notebooks/execution.lua      Notebook execution actions
-  notebooks/progress.lua       Molten progress tracking and timer cleanup
-  notebooks/jupytext.lua       Project-aware conversion adapter for the pinned plugin
-  notebooks/preview.lua        Project-aware Quarto preview process
-  oil/git.lua                  Git-status fetching, caching, and signs
-lua/plugins/
-  ui.lua, editor.lua, ...      Explicit category manifests
-  ui/, editor/, ...            Individual plugin specifications
-  lsp/completion.lua           Blink, LuaSnip, and autopairs specifications
-  ui/themes.lua                Local theme plugin and Ayu dependency
-after/lsp/                     Native per-server LSP overrides
-local/theme-picker/
-  lua/theme_picker/            Saved-theme state, on-demand picker, and background palette cache
-  colors/github-dark.lua       Local colorscheme exposed through :colorscheme
-tests/                        Headless regression checks
+  sessions/init.lua            Session lifecycle, commands, and autosave
+  sessions/store.lua           Atomic storage, schema, and native session commands
+lua/features/                  Domain workflows and custom interfaces
+  dashboard.lua, cheatsheet.lua Dashboard layout and live shortcut reference
+  snippets.lua                 Explicit snippet loaders and cleanup
+  python/                     Execution, history, project context, and environment
+  notebooks/                  Cells, kernels, picker, execution, persistence,
+                              progress, Jupytext, and Quarto render/preview
+  oil/git.lua                  Git status, caching, and signs
+lua/plugins/                   Plugin declarations, options, and integration hooks
+  ui.lua, editor.lua, ...      Explicit, sorted category manifests
+  editor/completion.lua        Blink specification
+  editor/snippets.lua          LuaSnip specification
+  editor/autopairs.lua         Bracket-pairing specification
+  editor/markdown.lua, minimap.lua, comments.lua
+                              Descriptive names for editing plugins
+  ui/icons.lua                 File icons; other UI specs stay plugin-specific
+  lsp/, notebooks/, ...       Remaining plugin specifications
+  lsp/interactive-rename.lua, signature.lua
+                              Legacy helper imports; excluded from manifests
+after/lsp/                     Native per-server overrides
+local/theme-picker/            Local plugin: saved theme, picker, palette cache
+tests/
+  editor/                     Editor policies, mappings, sessions, and lifecycle
+  features/                   Python, notebooks, snippets, dashboard, and Oil
+  plugins/                    Complete manifests and pinned completion contract
+  theme-picker/               Picker and palette-cache regression checks
+  integration/                Startup/reload, completion, Harpoon, and Molten smoke tests
 ```
 
 Startup selects providers and bootstraps Lazy before loading editor options and plugins. Modules that register editor commands, mappings, or autocommands expose an explicit `setup()` entry point called by startup and reload; requiring those configuration modules alone does not install callbacks. Live runtime state stays in the feature/editor modules. `config/runtime.lua` owns editor setup ordering; reload refreshes configuration and mappings while keeping those stateful module instances. Plugin-specific initialization stays with its specification. LSP attachment uses one `LspAttach` handler.
@@ -85,13 +75,13 @@ The local `theme-picker` plugin restores the saved theme before other UI plugins
 
 Neovim 0.12 provides native LSP on-type formatting (`vim.lsp.on_type_formatting.enable()`), which is opt-in and requires server support. Conform remains responsible for format-on-save, external formatter selection, and multi-step formatting such as Ruff fixes followed by Ruff formatting. Native `vim.pack` is available, but this configuration uses Lazy for dependency ordering, loading triggers, build hooks, and its management UI.
 
-To add a plugin, put its spec in the appropriate category directory and add an import to that category's manifest. `config/lazy.lua` loads those manifests explicitly: files are not automatically enabled just because they sit in a category directory. Keep preferences and startup wiring under `config/`, shared editor behavior under `editor/`, and domain workflows under `features/`. Old `config.cheatsheet`, `config.environment`, and LSP helper imports remain compatibility aliases; new callers use their canonical paths.
+To add a plugin, put its spec in the appropriate category directory and add an import to that category's manifest. `config/lazy.lua` loads those manifests explicitly: files are not automatically enabled just because they sit in a category directory. Keep preferences and startup wiring under `config/`, shared editor behavior under `editor/`, and domain workflows under `features/`. Legacy imports remain available for local configuration. Use the canonical paths shown above for new code; aliases for `config.cmp`, `config.dashboard`, `config.workflows`, `config.luasnip`, `editor.completion`, and the earlier helper paths preserve existing entry points.
 
-Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps/` through its dispatcher. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
+Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps/` through `config/keymaps/init.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
 
 Shared visual preferences live in `lua/config/ui.lua`: `border`, `spacing`, and `icons`. Semantic colors resolve from the active theme, with separate light/dark fallbacks; Molten highlights, Oil Git signs, and statusline accents follow colorscheme changes. Use `:reload` to refresh editor defaults, diagnostic icons, and semantic highlights. Restart Neovim for border or spacing changes captured by already-loaded plugin options.
 
-Blink and LuaSnip remain unloaded until `InsertEnter` or `CmdlineEnter`; `editor/completion.lua` advertises the completion capabilities before servers initialize. A regression check compares that contract with the pinned Blink implementation when dependencies change.
+Blink and LuaSnip remain unloaded until `InsertEnter` or `CmdlineEnter`; `editor/lsp/capabilities.lua` advertises the completion capabilities before servers initialize. A regression check compares that contract with the pinned Blink implementation when dependencies change.
 
 Statusline environment and kernel labels are cached per buffer. Buffer/project changes, focus changes, terminal exits, and Molten lifecycle events schedule updates; redraws only read strings. The Python host is queried after Molten initialization, never to populate an idle statusline. Lualine keeps its normal event refreshes, with a one-second idle refresh.
 
@@ -150,3 +140,5 @@ The test runner isolates state and caches in temporary directories while using t
 Simultaneous session saves use independent staging files and publish one complete snapshot; the last successful writer wins. A failed save retains the previous snapshot. Older native `.vim` sessions with JSON sidecars remain readable.
 
 CI installs the complete plugin graph at locked revisions and runs `tests/run --startup` to check real startup, repeated reload, and both completion triggers. This smoke test skips parser/tool provisioning and language-server processes; regression tests and the real Molten smoke test cover their separate workflows.
+
+Completion, snippets, and autopairs each have a single plugin specification. Importing `features.snippets` does not configure LuaSnip; its explicit `setup()` installs loaders and cleanup when LuaSnip loads. `config.luasnip` retains the former require-for-setup behavior for compatibility. Session lifecycle state stays in `editor.sessions`; its private store handles atomic bundles and legacy files without exposing filesystem details to callers.

@@ -1,12 +1,15 @@
 return {
+    { import = "plugins.editor.autopairs" },
+    { import = "plugins.editor.comments" },
+    { import = "plugins.editor.completion" },
     { import = "plugins.editor.flash" },
     { import = "plugins.editor.grug-far" },
     { import = "plugins.editor.kulala" },
-    { import = "plugins.editor.md" },
-    { import = "plugins.editor.mini" },
+    { import = "plugins.editor.markdown" },
+    { import = "plugins.editor.minimap" },
     { import = "plugins.editor.nabla" },
+    { import = "plugins.editor.snippets" },
     { import = "plugins.editor.todo" },
-    { import = "plugins.editor.ts-comments" },
     { import = "plugins.editor.treesitter" },
     { import = "plugins.editor.treesitter-context" },
 }
