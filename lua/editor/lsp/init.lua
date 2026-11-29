@@ -1,7 +1,7 @@
 local M = {}
 local api = vim.api
-local interactive_rename = require "plugins.lsp.interactive-rename"
-local signature = require "plugins.lsp.signature"
+local interactive_rename = require "editor.lsp.rename"
+local signature = require "editor.lsp.signature"
 local known, pending = {}, {}
 local wrapped = setmetatable({}, { __mode = "k" })
 

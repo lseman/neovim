@@ -88,7 +88,7 @@ function M.resolve(source)
         end
     end
     candidate(vim.fs.root(dir, { vim.g.project_root_markers or M.markers }), "project marker")
-    local venv = require("config.environment").find(dir)
+    local venv = require("features.python.environment").find(dir)
     if venv then
         candidate(vim.fs.dirname(venv), "Python environment")
     end

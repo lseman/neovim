@@ -77,6 +77,7 @@ end
 local spec = require "plugins.editor.treesitter"
 package.loaded["lazy.core.config"] = { plugins = { ["nvim-treesitter"] = spec } }
 spec.config(spec, spec.opts)
+spec.init()
 vim.cmd.TSInstallAll()
 assert(#installed == 2 and #installed[1] > 0 and vim.deep_equal(installed[1], installed[2]))
 

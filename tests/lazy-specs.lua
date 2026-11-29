@@ -26,8 +26,8 @@ assert(#errors == 0, table.concat(errors, "\n"))
 for _, name in ipairs({ "nvim-lspconfig", "flash.nvim", "snacks.nvim", "oil.nvim", "gitsigns.nvim", "quarto-nvim" }) do
     assert(spec.plugins[name], name .. " was not registered by its category manifest")
 end
-assert(type(require "plugins.lsp.interactive-rename") == "function")
-assert(type(require("plugins.lsp.signature").setup) == "function")
+assert(type(require "editor.lsp.rename") == "function")
+assert(type(require("editor.lsp.signature").setup) == "function")
 assert(spec.plugins["theme-picker"] and vim.fn.isdirectory(spec.plugins["theme-picker"].dir) == 1)
 assert(spec.plugins["theme-picker"].priority > spec.plugins["snacks.nvim"].priority)
 assert(spec.plugins["snacks.nvim"].lazy == false, "Snacks must register first-buffer hooks at startup")

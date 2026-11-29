@@ -2,7 +2,7 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
-local cheatsheet = require "config.cheatsheet"
+local cheatsheet = require "features.cheatsheet"
 local source = api.nvim_get_current_buf()
 vim.keymap.set("n", "z1", function() end, { buffer = source, desc = "Fixture first action" })
 vim.keymap.set("n", "z2", function() end, { buffer = source, desc = "Fixture second action" })

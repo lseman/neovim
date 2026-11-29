@@ -176,24 +176,6 @@ function M.setup()
         end,
         desc = "Disable expensive features for large buffers",
     })
-
-    require("editor.lsp").setup()
-    require("editor.editing").setup()
-    require("editor.folding").setup()
-    require("editor.tab_buffers").setup()
-    -- ============================================================
-    -- TSInstallAll: install all Treesitter parsers from ensure_installed list
-    -- ============================================================
-    vim.api.nvim_create_user_command("TSInstallAll", function()
-        local spec = require("lazy.core.config").plugins["nvim-treesitter"]
-        local opts = type(spec.opts) == "table" and spec.opts or {}
-        local langs = opts.ensure_installed or {}
-        if #langs == 0 then
-            vim.notify("No Treesitter parsers in ensure_installed", vim.log.levels.WARN)
-            return
-        end
-        require("nvim-treesitter").install(langs)
-    end, { desc = "Install all Treesitter parsers" })
 end
 
 return M

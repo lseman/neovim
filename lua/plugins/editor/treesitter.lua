@@ -40,6 +40,18 @@ return {
     "nvim-treesitter/nvim-treesitter",
     lazy = false,
     opts = { ensure_installed = ensure_installed },
+    init = function()
+        vim.api.nvim_create_user_command("TSInstallAll", function()
+            local spec = require("lazy.core.config").plugins["nvim-treesitter"]
+            local opts = type(spec.opts) == "table" and spec.opts or {}
+            local langs = opts.ensure_installed or {}
+            if #langs == 0 then
+                vim.notify("No Treesitter parsers in ensure_installed", vim.log.levels.WARN)
+                return
+            end
+            require("nvim-treesitter").install(langs)
+        end, { desc = "Install all Treesitter parsers" })
+    end,
     build = ":TSUpdate",
     dependencies = {
         {

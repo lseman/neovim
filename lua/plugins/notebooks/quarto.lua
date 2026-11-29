@@ -1,94 +1,12 @@
 -- quarto.nvim: first-class support for .qmd files
 -- Quarto is the modern successor to RMarkdown and works with Python, R, Julia, etc.
 -- It layers on top of otter.nvim for embedded LSP and molten-nvim for execution.
-local function goto_quarto_block(lang, reverse)
-    require("features.notebooks.cells").jump(lang, reverse)
-end
-
-local function with_molten_kernel(run)
-    require("features.notebooks.kernel").with_kernel(run)
-end
-
-local function cell_picker()
-    require("features.notebooks.cells").pick()
-end
-
 return {
     "quarto-dev/quarto-nvim",
     ft = { "quarto", "qmd" },
     dependencies = { "jmbuhr/otter.nvim", "nvim-treesitter/nvim-treesitter" },
     init = function()
-        local function quarto_target()
-            local path = vim.api.nvim_buf_get_name(0)
-
-            if path == "" then
-                vim.notify("Save this file before rendering with Quarto.", vim.log.levels.WARN)
-                return nil
-            end
-
-            local root = vim.fs.root(0, { "_quarto.yml", "_quarto.yaml" })
-            return root or path
-        end
-
-        local function render(args)
-            local target = quarto_target()
-
-            if not target then
-                return
-            end
-
-            local context = require("features.python.context").resolve(0, "quarto")
-            local cmd = { context.executable, "render", target }
-
-            vim.list_extend(cmd, args or {})
-            vim.notify("Quarto render started", vim.log.levels.INFO)
-
-            vim.fn.jobstart(cmd, {
-                cwd = context.root,
-                env = context.env,
-                stdout_buffered = true,
-                stderr_buffered = true,
-                on_exit = function(_, code)
-                    local level = code == 0 and vim.log.levels.INFO or vim.log.levels.ERROR
-                    local message = code == 0 and "Quarto render finished"
-                        or ("Quarto render failed with code " .. code)
-
-                    vim.schedule(function()
-                        vim.notify(message, level)
-                    end)
-                end,
-            })
-        end
-
-        vim.api.nvim_create_user_command("QuartoRender", function()
-            render()
-        end, {
-            desc = "Render the current Quarto file or project",
-        })
-
-        vim.api.nvim_create_user_command("QuartoRunCell", function()
-            with_molten_kernel(function()
-                require("quarto.runner").run_cell()
-            end)
-        end, {
-            desc = "Run the current Quarto code cell",
-        })
-
-        vim.api.nvim_create_user_command("QuartoRunAbove", function()
-            with_molten_kernel(function()
-                require("quarto.runner").run_above()
-            end)
-        end, {
-            desc = "Run all Quarto cells above the cursor",
-        })
-
-        vim.api.nvim_create_user_command("QuartoRunLine", function()
-            with_molten_kernel(function()
-                require("quarto.runner").run_line()
-            end)
-        end, {
-            desc = "Run the current line in the Quarto code cell",
-        })
+        require("features.notebooks.quarto").setup()
     end,
     opts = {
         debug = false,
@@ -160,45 +78,35 @@ return {
         {
             "<leader>qr",
             function()
-                with_molten_kernel(function()
-                    require("quarto.runner").run_cell()
-                end)
+                require("features.notebooks.quarto").run "run_cell"
             end,
             desc = "Quarto: Run cell",
         },
         {
             "<leader>qR",
             function()
-                with_molten_kernel(function()
-                    require("quarto.runner").run_above()
-                end)
+                require("features.notebooks.quarto").run "run_above"
             end,
             desc = "Quarto: Run above",
         },
         {
             "<leader>qal",
             function()
-                with_molten_kernel(function()
-                    require("quarto.runner").run_all()
-                end)
+                require("features.notebooks.quarto").run "run_all"
             end,
             desc = "Quarto: Run all",
         },
         {
             "<leader>ql",
             function()
-                with_molten_kernel(function()
-                    require("quarto.runner").run_line()
-                end)
+                require("features.notebooks.quarto").run "run_line"
             end,
             desc = "Quarto: Run line",
         },
         {
             "<leader>qv",
             function()
-                with_molten_kernel(function()
-                    require("quarto.runner").run_range()
-                end)
+                require("features.notebooks.quarto").run "run_range"
             end,
             mode = "v",
             desc = "Quarto: Run selection",
@@ -206,47 +114,49 @@ return {
         {
             "<leader>qn",
             function()
-                goto_quarto_block("python", false)
+                require("features.notebooks.cells").jump("python", false)
             end,
             desc = "Quarto: Next Python code block",
         },
         {
             "<leader>qN",
             function()
-                goto_quarto_block("python", true)
+                require("features.notebooks.cells").jump("python", true)
             end,
             desc = "Quarto: Previous Python code block",
         },
         {
             "<leader>q]",
             function()
-                goto_quarto_block(nil, false)
+                require("features.notebooks.cells").jump(nil, false)
             end,
             desc = "Quarto: Next code block",
         },
         {
             "<leader>q[",
             function()
-                goto_quarto_block(nil, true)
+                require("features.notebooks.cells").jump(nil, true)
             end,
             desc = "Quarto: Previous code block",
         },
         {
             "<leader>qc",
-            cell_picker,
+            function()
+                require("features.notebooks.cells").pick()
+            end,
             desc = "Quarto: Cell picker",
         },
         {
             "<F7>",
             function()
-                goto_quarto_block(nil, false)
+                require("features.notebooks.cells").jump(nil, false)
             end,
             desc = "Next cell (F7)",
         },
         {
             "<F8>",
             function()
-                goto_quarto_block(nil, true)
+                require("features.notebooks.cells").jump(nil, true)
             end,
             desc = "Previous cell (F8)",
         },

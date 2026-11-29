@@ -68,7 +68,7 @@ local actions = {
         "󰌌",
         "Shortcut cheatsheet",
         function()
-            require("config.cheatsheet").open()
+            require("features.cheatsheet").open()
         end,
     },
     {

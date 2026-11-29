@@ -3,8 +3,8 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
 vim.opt.rtp:prepend(root)
 local api = vim.api
-local rename = require "plugins.lsp.interactive-rename"
-local signature = require "plugins.lsp.signature"
+local rename = require "editor.lsp.rename"
+local signature = require "editor.lsp.signature"
 local requests, clients, messages = {}, {}, {}
 vim.lsp.get_clients = function()
     return clients
@@ -139,7 +139,7 @@ type_line "call("
 assert(help_count == 3, "detached clients do not trigger help")
 api.nvim_get_mode = real_mode
 
--- Exercise the actual lazy config callback and on_attach wiring without plugins.
+-- Exercise the actual lazy config callback and central LspAttach wiring without plugins.
 local completion_loads = 0
 package.preload["blink.cmp"] = function()
     completion_loads = completion_loads + 1
@@ -151,7 +151,6 @@ end
 package.preload["cmake-tools"] = function()
     return { setup = function() end }
 end
-local attach
 vim.lsp.config = setmetatable({
     basedpyright = { filetypes = { "python" } },
     ruff = { filetypes = { "python" } },
@@ -162,20 +161,21 @@ vim.lsp.config = setmetatable({
 }, {
     __call = function(configs, name, opts)
         configs[name] = vim.tbl_deep_extend("force", configs[name] or {}, opts)
-        if name == "*" then
-            attach = opts.on_attach
-        end
     end,
 })
 vim.lsp.enable = function() end
 vim.lsp.inlay_hint.enable = function() end
 require("plugins.lsp.lspconfig")[1].config()
-assert(type(attach) == "function")
+assert(vim.lsp.config["*"].on_attach == nil, "LspAttach owns attachment exactly once")
 assert(completion_loads == 0 and not package.loaded["blink.cmp"])
 assert(vim.lsp.config["*"].capabilities.textDocument.completion.completionItem.snippetSupport)
 assert(vim.tbl_contains(vim.lsp.config.copilot.filetypes, "python"))
 assert(not vim.tbl_contains(vim.lsp.config.copilot.filetypes, "markdown"))
-attach(client, source)
+vim.lsp.get_client_by_id = function(id)
+    return id == client.id and client or nil
+end
+require("editor.lsp").setup()
+api.nvim_exec_autocmds("LspAttach", { buffer = source, data = { client_id = client.id } })
 local found = false
 for _, map in ipairs(api.nvim_buf_get_keymap(source, "n")) do
     if map.desc == "Interactive Rename" then

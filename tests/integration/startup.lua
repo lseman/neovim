@@ -1,5 +1,5 @@
 -- Run with the full installed plugin set:
--- nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/startup.lua' +qa
+-- nvim --headless -u ./init.lua lua/features/python/environment.lua '+luafile tests/integration/startup.lua' +qa
 local count = 0
 local group = vim.api.nvim_create_augroup("StartupSmoke", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {

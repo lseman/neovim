@@ -10,9 +10,9 @@ for _, path in ipairs({ "/a/.venv/bin", "/b/env/bin" }) do
     vim.fn.writefile({ "#!/bin/sh", "exit 0" }, temp .. path .. "/python")
     vim.fn.setfperm(temp .. path .. "/python", "rwx------")
 end
-local find = require("config.environment").find
+local find = require("features.python.environment").find
 local discoveries, copies, queries = 0, 0, 0
-require("config.environment").find = function(dir)
+require("features.python.environment").find = function(dir)
     discoveries = discoveries + 1
     return find(dir)
 end

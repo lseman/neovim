@@ -14,7 +14,7 @@ assert(
     "completion capabilities must match the pinned Blink contract, including native defaults"
 )
 assert(not package.loaded["blink.cmp.completion"], "capability comparison does not initialize completion UI")
-local spec = require("plugins.lsp.cmp")[3]
+local spec = require("plugins.lsp.completion")[3]
 assert(vim.tbl_contains(spec.event, "InsertEnter") and vim.tbl_contains(spec.event, "CmdlineEnter"))
 local copy = require("editor.completion").capabilities()
 caps.textDocument.completion.completionItem.snippetSupport = false

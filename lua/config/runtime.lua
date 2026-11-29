@@ -4,13 +4,20 @@ local editor_modules = {
     "config.autocmds",
     "config.diagnostics",
     "config.highlight",
+    "editor.lsp",
+    "editor.editing",
+    "editor.folding",
+    "editor.tab_buffers",
+    "editor.root",
+    "editor.sessions",
+    "editor.statusline",
+    "features.cheatsheet",
     "config.keymaps",
-    "config.cheatsheet",
     "config.workflows",
 }
 
 local function load(name, reload)
-    if reload then
+    if reload and name:match "^config%." then
         package.loaded[name] = nil
     end
     local module = require(name)

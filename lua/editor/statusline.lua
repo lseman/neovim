@@ -22,7 +22,7 @@ local function environment(buf)
     local name = api.nvim_buf_get_name(buf)
     if not venv and vim.bo[buf].buftype == "" and not name:match "^%w+://" then
         local dir = name ~= "" and vim.fs.dirname(name) or vim.fn.getcwd()
-        venv = require("config.environment").find(dir)
+        venv = require("features.python.environment").find(dir)
     end
     local label = basename(venv or vim.env.VIRTUAL_ENV) or vim.env.CONDA_DEFAULT_ENV or basename(vim.env.CONDA_PREFIX)
     return label and label ~= "" and (" " .. label) or ""

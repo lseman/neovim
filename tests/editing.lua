@@ -3,6 +3,7 @@ vim.opt.rtp:prepend(root)
 vim.o.hidden = true
 local api = vim.api
 require("config.autocmds").setup()
+require("editor.editing").setup()
 require("config.keymaps").setup()
 local temp = vim.fn.tempname()
 vim.cmd.edit(vim.fn.fnameescape(temp .. "/new/sub/file.lua"))

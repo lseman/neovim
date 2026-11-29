@@ -21,16 +21,15 @@ lua/config/
   lazy.lua                     Plugin manager options and category imports
   options.lua                  Editor options
   autocmds.lua                  Editor lifecycle and buffer behavior
-  keymaps.lua                  Global keyboard shortcuts
+  keymaps.lua                  Mapping owner and explicit group dispatcher
+  keymaps/                     Core, navigation, and workspace bindings
   diagnostics.lua              Diagnostic presentation
   ui.lua                       Shared borders, spacing, icons, and semantic theme colors
   highlight.lua                Shared highlight customizations
   dashboard.lua                Snacks dashboard layout and actions
-  cheatsheet.lua               Interactive shortcut reference
   workflows.lua                Workflow commands and mappings
   cmp.lua, luasnip.lua          Completion options and snippets
-  env.lua                      Environment status helpers
-  environment.lua              Pure project environment discovery
+  env.lua, environment.lua     Compatibility imports for status/environment discovery
   buffer.lua                   Shared buffer-size limits
   health.lua                   Native :checkhealth config checks
   runtime.lua, reload.lua      Shared startup/reload order; preserve live state
@@ -45,15 +44,22 @@ lua/editor/
   completion.lua               LSP capabilities without initializing completion
   statusline.lua               Event-driven environment and kernel display cache
   folding.lua                  Per-window LSP / Tree-sitter folding policy
-  lsp.lua                      Capability-aware LSP mappings and lifecycle
+  lsp/init.lua                 Capability-aware LSP mappings and lifecycle
+  lsp/rename.lua, signature.lua Rename prompt and signature triggers
+  actions.lua                  Editor actions used by global mappings
   sessions.lua                 Native workspace sessions with tab metadata
   mappings.lua                 Reload ownership for editor/workflow mappings
   keymap_export.lua            Export live mappings to Markdown
 lua/features/
+  cheatsheet.lua               Interactive shortcut reference
+  python/environment.lua       Pure project environment discovery
   python/init.lua              Python execution, history, commands, and local maps
   python/context.lua           Resolve project root, interpreter, and job environment
   notebooks/cells.lua          Shared executable-cell parser, navigation, picker
-  notebooks/kernel.lua         Kernel picker, readiness, restart, source context
+  notebooks/kernel.lua         Kernel readiness, restart, source context
+  notebooks/kernel_picker.lua  Kernel selection UI and open-picker state
+  notebooks/state.lua          Molten save/load commands and legacy paths
+  notebooks/quarto.lua         Project-aware rendering and execution commands
   notebooks/execution.lua      Notebook execution actions
   notebooks/progress.lua       Molten progress tracking and timer cleanup
   notebooks/jupytext.lua       Project-aware conversion adapter for the pinned plugin
@@ -62,8 +68,7 @@ lua/features/
 lua/plugins/
   ui.lua, editor.lua, ...      Explicit category manifests
   ui/, editor/, ...            Individual plugin specifications
-  lsp/interactive-rename.lua   Local LSP rename helper
-  lsp/signature.lua            Local LSP signature helper
+  lsp/completion.lua           Blink, LuaSnip, and autopairs specifications
   ui/themes.lua                Local theme plugin and Ayu dependency
 after/lsp/                     Native per-server LSP overrides
 local/theme-picker/
@@ -72,15 +77,15 @@ local/theme-picker/
 tests/                        Headless regression checks
 ```
 
-Startup selects providers and bootstraps Lazy before loading editor options and plugins. Modules that register editor commands, mappings, or autocommands expose an explicit `setup()` entry point called by startup and reload; requiring those configuration modules alone does not install callbacks. Live runtime state stays in the feature/editor modules.
+Startup selects providers and bootstraps Lazy before loading editor options and plugins. Modules that register editor commands, mappings, or autocommands expose an explicit `setup()` entry point called by startup and reload; requiring those configuration modules alone does not install callbacks. Live runtime state stays in the feature/editor modules. `config/runtime.lua` owns editor setup ordering; reload refreshes configuration and mappings while keeping those stateful module instances. Plugin-specific initialization stays with its specification. LSP attachment uses one `LspAttach` handler.
 
 The local `theme-picker` plugin restores the saved theme before other UI plugins load; its picker UI loads only when opened. Both `<leader>T` and `<leader>uC` open the same picker, with preview, cancellation, and persistent selection. Cold openings display immediately with provisional swatches; a background Neovim samples the real palettes without changing the live editor. Swatches are saved under `stdpath("cache")/theme-picker/` for later sessions. Theme script timestamps, plugin locks, UI/highlight/sampler source, Neovim version, and background preference invalidate cached data. Run `:ThemePaletteRefresh` after changing theme setup options or dependent theme modules that are not tracked by those inputs. Existing saved selections are retained. Snacks loads at startup so its dashboard and big-file hooks can observe the first buffer.
 
 Neovim 0.12 provides native LSP on-type formatting (`vim.lsp.on_type_formatting.enable()`), which is opt-in and requires server support. Conform remains responsible for format-on-save, external formatter selection, and multi-step formatting such as Ruff fixes followed by Ruff formatting. Native `vim.pack` is available, but this configuration uses Lazy for dependency ordering, loading triggers, build hooks, and its management UI.
 
-To add a plugin, put its spec in the appropriate category directory and add an import to that category's manifest. `config/lazy.lua` loads those manifests explicitly: files are not automatically enabled just because they sit in a category directory. Keep general UI configuration and shared editor helpers under `config/`; retain the existing LSP helper paths for compatibility.
+To add a plugin, put its spec in the appropriate category directory and add an import to that category's manifest. `config/lazy.lua` loads those manifests explicitly: files are not automatically enabled just because they sit in a category directory. Keep preferences and startup wiring under `config/`, shared editor behavior under `editor/`, and domain workflows under `features/`. Old `config.cheatsheet`, `config.environment`, and LSP helper imports remain compatibility aliases; new callers use their canonical paths.
 
-Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
+Keep plugin-specific bindings with their plugin spec and global editor bindings in `config/keymaps/` through its dispatcher. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>qq` quits globally and closes the preview only in Quarto buffers. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
 
 Shared visual preferences live in `lua/config/ui.lua`: `border`, `spacing`, and `icons`. Semantic colors resolve from the active theme, with separate light/dark fallbacks; Molten highlights, Oil Git signs, and statusline accents follow colorscheme changes. Use `:reload` to refresh editor defaults, diagnostic icons, and semantic highlights. Restart Neovim for border or spacing changes captured by already-loaded plugin options.
 

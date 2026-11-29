@@ -1,5 +1,5 @@
 -- Run with the full installed plugin set and a real file:
--- nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
+-- nvim --headless -u ./init.lua lua/features/python/environment.lua '+luafile tests/integration/completion.lua' +qa
 assert(
     not package.loaded["blink.cmp"] and not package.loaded.luasnip,
     "opening a file must not load completion or snippets"

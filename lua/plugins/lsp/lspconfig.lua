@@ -27,7 +27,7 @@ return {
                 clangd_extensions.setup({})
             end
 
-            vim.lsp.config("*", { capabilities = capabilities, on_attach = require("editor.lsp").attach })
+            vim.lsp.config("*", { capabilities = capabilities })
 
             -- Attach Copilot only where real code LSP servers attach: its value is
             -- inline completion, so prose buffers gain nothing from the server.

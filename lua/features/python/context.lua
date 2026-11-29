@@ -10,7 +10,7 @@ function M.resolve(source, command)
     end
     local path = type(source) == "string" and source or vim.api.nvim_buf_get_name(source or 0)
     local dir = path ~= "" and vim.fs.dirname(vim.fn.fnamemodify(path, ":p")) or vim.fn.getcwd()
-    local venv = require("config.environment").find(dir)
+    local venv = require("features.python.environment").find(dir)
     local root = require("editor.root").get(source)
     local env = vim.fn.environ()
     if venv then

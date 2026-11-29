@@ -6,9 +6,9 @@ nvim --headless -u NONE -i NONE -l tests/lsp-modules.lua
 
 The checks use Neovim buffers and floating windows with mock LSP clients. They cover the lazy LSP configuration callback, rename submission/cancellation, UTF-16 positions, stale prepare responses, and signature triggers across multiple clients.
 
-`lua/editor/lsp.lua` requires both local helper modules when LSP configuration loads. They are not lazy.nvim plugin specifications:
+`lua/editor/lsp/init.lua` uses the helpers under `lua/editor/lsp/`. They are not lazy.nvim plugin specifications:
 
-- `interactive-rename.lua`: `<leader>rn` opens a rename prompt. Enter confirms; Escape cancels. The selected server's prepare-rename capability and position encoding are respected.
+- `rename.lua`: `<leader>rn` opens a rename prompt. Enter confirms; Escape cancels. The selected server's prepare-rename capability and position encoding are respected.
 - `signature.lua`: installs automatic signature help on LSP attachment, using each attached server's trigger and retrigger characters. `<leader>sh` remains the manual signature-help shortcut.
 
 Check the complete plugin spec tree using the installed Lazy parser:
@@ -54,7 +54,7 @@ GitHub Actions runs both commands on pushes and pull requests with the plugin re
 With the full plugin set installed, check actual first-file startup and FilePost loading:
 
 ```sh
-nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/startup.lua' +qa
+nvim --headless -u ./init.lua lua/features/python/environment.lua '+luafile tests/integration/startup.lua' +qa
 ```
 
 Formatting is checked with StyLua 2.3.1 and the shared LuaJIT configuration:
@@ -80,8 +80,8 @@ uv pip compile --python-version 3.12 --generate-hashes tests/integration/require
 With the full plugin set installed, exercise both first-use completion triggers:
 
 ```sh
-nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
-COMPLETION_EVENT=CmdlineEnter nvim --headless -u ./init.lua lua/config/environment.lua '+luafile tests/integration/completion.lua' +qa
+nvim --headless -u ./init.lua lua/features/python/environment.lua '+luafile tests/integration/completion.lua' +qa
+COMPLETION_EVENT=CmdlineEnter nvim --headless -u ./init.lua lua/features/python/environment.lua '+luafile tests/integration/completion.lua' +qa
 ```
 
 `project-root.lua` covers nested packages and workspaces, sibling-prefix rejection, Copilot exclusion, buffer/tab overrides, spaces, symlinks and new files, root/cwd search and terminal shortcuts, Harpoon options, and Python root agreement. `format-policy.lua` exercises shared skip rules, explicit overrides, and actual Conform execution with an isolated test formatter. `editing.lua` verifies saving into new directories, safe utility closing, counted wrapped motions, and error-only diagnostic navigation.
