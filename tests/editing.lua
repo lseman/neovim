@@ -39,6 +39,42 @@ vim.cmd.normal "]e"
 assert(jump.severity == vim.diagnostic.severity.ERROR and jump.count == 1)
 vim.cmd.normal "2[e"
 assert(jump.count == -2)
+-- Exercise actual quickfix/location commands rather than mocked functions.
+local entries = {}
+for line = 1, 4 do
+    entries[#entries + 1] = { bufnr = source, lnum = line, col = 1, text = "entry" }
+end
+vim.fn.setqflist(entries)
+vim.cmd.cfirst()
+vim.cmd.normal "2]q"
+assert(vim.fn.getqflist({ idx = 0 }).idx == 3, "quickfix respects counts")
+vim.cmd.normal "[q"
+assert(vim.fn.getqflist({ idx = 0 }).idx == 2)
+vim.fn.setloclist(0, entries)
+vim.cmd.lfirst()
+vim.cmd.normal "2]l"
+assert(vim.fn.getloclist(0, { idx = 0 }).idx == 3, "location navigation respects counts")
+vim.cmd.normal "[l"
+assert(vim.fn.getloclist(0, { idx = 0 }).idx == 2)
+
+-- A clean current buffer must not hide unsaved work in another buffer.
+local dirty = api.nvim_get_current_buf()
+vim.cmd.enew()
+local confirmed = false
+local confirm = vim.fn.confirm
+vim.fn.confirm = function()
+    confirmed = true
+    return 3
+end
+require("editor.actions").quit()
+assert(
+    vim.wait(100, function()
+        return confirmed
+    end),
+    "quit checks hidden modified buffers"
+)
+vim.fn.confirm = confirm
+vim.bo[dirty].modified = false
 local count = #api.nvim_get_autocmds({ group = "EditorConveniences" })
 require("editor.editing").setup()
 assert(#api.nvim_get_autocmds({ group = "EditorConveniences" }) == count)

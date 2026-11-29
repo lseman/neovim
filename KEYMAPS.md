@@ -127,14 +127,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;st</code> | Todo Quickfix | global |
 | <code>&lt;leader&gt;su</code> | Undo History | global |
 | <code>&lt;leader&gt;sw</code> | Word / Selection | global |
-| <code>&lt;leader&gt;tT</code> | Neotest: Run all tests in file | global |
-| <code>&lt;leader&gt;td</code> | Neotest: Debug test | global |
-| <code>&lt;leader&gt;tn</code> | Neotest: Next test | global |
-| <code>&lt;leader&gt;tp</code> | Neotest: Previous test | global |
-| <code>&lt;leader&gt;tr</code> | Neotest: Run last test | global |
-| <code>&lt;leader&gt;tt</code> | Neotest: Run test | global |
-| <code>&lt;leader&gt;tv</code> | Neotest: Open test output | global |
-| <code>&lt;leader&gt;tw</code> | Neotest: Toggle watch mode | global |
+| <code>&lt;leader&gt;tn</code> | New tab | global |
 | <code>&lt;leader&gt;u/</code> | Clear Search Highlight | global |
 | <code>&lt;leader&gt;uC</code> | Colorschemes | global |
 | <code>&lt;leader&gt;uM</code> | Refresh Mini Map | global |

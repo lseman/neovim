@@ -37,6 +37,7 @@ function M.setup(map)
         })
     end
 
+    map("n", "<leader>tn", "<cmd>tabnew<CR>", { desc = "New tab", silent = true })
     map("n", "<leader>tc", "<cmd>tabclose<CR>", default_opts)
     map("n", "<leader>to", "<cmd>tabonly<CR>", default_opts)
 

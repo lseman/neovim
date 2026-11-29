@@ -74,7 +74,7 @@ function M.refresh(buf, excluded)
         end
         return false
     end
-    if not require("config.buffer").is_large(buf) then
+    if not require("editor.buffer").is_large(buf) then
         for _, spec in ipairs(specs) do
             if supports(spec[5]) then
                 for _, mode in ipairs(type(spec[1]) == "table" and spec[1] or { spec[1] }) do
@@ -135,13 +135,16 @@ local function watch(client)
 end
 
 function M.attach(client, buf)
-    if require("config.buffer").is_large(buf) then
+    if require("editor.buffer").is_large(buf) then
         vim.schedule(function()
             if api.nvim_buf_is_valid(buf) then
                 vim.lsp.buf_detach_client(buf, client.id)
             end
         end)
         return
+    end
+    if pending[buf] then
+        pending[buf][client.id] = nil
     end
     known[buf] = known[buf] or {}
     known[buf][client.id] = client

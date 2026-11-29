@@ -93,3 +93,9 @@ nvim --headless -u NONE -i NONE -l tests/integration/harpoon-root.lua
 ```
 
 `sessions.lua` saves and restores native sessions in separate Neovim processes with isolated state. It checks split/tab layouts, hidden and shared buffers, root overrides, dirty-buffer protection, malformed metadata, and autosave controls. `lsp-capabilities.lua` checks capability unions, native hover adoption, dynamic registration/removal, detach cleanup, user mapping preservation, and idempotent handler wrapping.
+
+`tests/run` creates disposable state and cache directories for every run. `editing.lua` checks real counted quickfix/location-list commands and confirmation for hidden modified buffers. `lsp-capabilities.lua` includes rapid detach/reattach races. `terminal-lifecycle.lua` checks background execution focus and safe reuse of terminal windows for regular editing with a real shell.
+
+`session-concurrency.lua` stages two native sessions simultaneously in separate Neovim instances, checks that layout and metadata belong to the same writer, injects a publication failure, and verifies legacy sidecar restoration.
+
+Run `tests/run --startup` with all locked plugins installed. It checks real first-file startup, repeated reload, preserved state, commands, and both completion-loading paths. The harness disables parser/tool installation and language-server processes, records startup error notifications, and returns a nonzero exit status on failed assertions. CI provisions the full graph with `tests/integration/install-plugins.lua` in an isolated `XDG_DATA_HOME`; the installer refuses to modify existing plugins at other revisions.

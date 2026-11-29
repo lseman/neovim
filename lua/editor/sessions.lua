@@ -1,4 +1,4 @@
--- Workspace layouts use native sessions; JSON preserves hidden tab membership.
+-- Atomic bundles keep native session commands and hidden tab membership together.
 local M = {}
 local api = vim.api
 local enabled, loading, workspace = true, false, nil
@@ -14,10 +14,10 @@ local function branch(root)
     return result.code == 0 and ("detached-" .. vim.trim(result.stdout)) or "default"
 end
 
-local function paths(root)
+local function location(root)
     local name = branch(root)
     local stem = vim.fs.joinpath(directory, vim.fn.sha256(root .. "\0" .. name))
-    return stem .. ".vim", stem .. ".json", name
+    return stem .. ".json", name
 end
 
 local function read(file)
@@ -27,13 +27,23 @@ local function read(file)
     if
         not ok
         or type(value) ~= "table"
-        or value.version ~= 1
+        or (value.version ~= 1 and value.version ~= 2)
         or type(value.root) ~= "string"
         or type(value.branch) ~= "string"
         or type(value.updated) ~= "number"
         or type(value.tabs) ~= "table"
     then
         return nil
+    end
+    if value.version == 2 then
+        if type(value.session) ~= "table" or not vim.islist(value.session) or #value.session == 0 then
+            return nil
+        end
+        for _, line in ipairs(value.session) do
+            if type(line) ~= "string" then
+                return nil
+            end
+        end
     end
     for _, tab in ipairs(value.tabs) do
         if
@@ -58,13 +68,15 @@ local function read(file)
     return value
 end
 
-local function dirty()
-    for _, buf in ipairs(api.nvim_list_bufs()) do
-        if api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" and vim.bo[buf].modified then
-            return true
-        end
+local function read_item(file)
+    local data = read(file)
+    if not data then
+        return nil
     end
-    return false
+    local source = data.version == 2 and file or file:gsub("%.json$", ".vim")
+    if vim.fn.filereadable(source) == 1 then
+        return { file = source, metadata = data, label = data.root .. " [" .. data.branch .. "]" }
+    end
 end
 
 function M.save(opts)
@@ -90,8 +102,9 @@ function M.save(opts)
         return false
     end
     local root = workspace or require("editor.root").get()
-    local session, metadata, name = paths(root)
-    local temporary = session .. ".tmp"
+    local metadata, name = location(root)
+    local unique = metadata .. "." .. vim.fn.getpid() .. "." .. string.format("%.0f", vim.uv.hrtime())
+    local temporary, bundle = unique .. ".vim", unique .. ".tmp"
     local original = vim.o.sessionoptions
     local previous_session = vim.v.this_session
     -- No terminal jobs, Lua/global state, or plugin-local options are replayed.
@@ -99,16 +112,24 @@ function M.save(opts)
     local ok, err = pcall(function()
         vim.fn.mkdir(directory, "p")
         api.nvim_cmd({ cmd = "mksession", bang = true, args = { temporary } }, {})
-        local data = { version = 1, root = root, branch = name, updated = os.time(), tabs = snapshot }
-        vim.fn.writefile({ vim.json.encode(data) }, metadata .. ".tmp")
-        assert(vim.uv.fs_rename(temporary, session))
-        assert(vim.uv.fs_rename(metadata .. ".tmp", metadata))
+        -- Publish native commands and tab metadata together, with a single rename.
+        -- Unique staging paths keep simultaneous editor instances independent.
+        local data = {
+            version = 2,
+            root = root,
+            branch = name,
+            updated = os.time(),
+            tabs = snapshot,
+            session = vim.fn.readfile(temporary),
+        }
+        assert(vim.fn.writefile({ vim.json.encode(data) }, bundle) == 0)
+        assert(vim.uv.fs_rename(bundle, metadata))
     end)
     vim.o.sessionoptions = original
     vim.v.this_session = previous_session
+    vim.fn.delete(temporary)
+    vim.fn.delete(bundle)
     if not ok then
-        vim.fn.delete(temporary)
-        vim.fn.delete(metadata .. ".tmp")
         vim.notify("Session save failed: " .. tostring(err), vim.log.levels.ERROR)
         return false
     end
@@ -123,10 +144,9 @@ end
 function M.list()
     local result = {}
     for _, file in ipairs(vim.fn.globpath(directory, "*.json", false, true)) do
-        local data = read(file)
-        local session = file:gsub("%.json$", ".vim")
-        if data and vim.fn.filereadable(session) == 1 then
-            result[#result + 1] = { file = session, metadata = data, label = data.root .. " [" .. data.branch .. "]" }
+        local saved = read_item(file)
+        if saved then
+            result[#result + 1] = saved
         end
     end
     table.sort(result, function(a, b)
@@ -137,7 +157,7 @@ end
 
 function M.load(opts)
     opts = opts or {}
-    if dirty() then
+    if require("editor.buffer").has_modified() then
         vim.notify("Save or discard modified buffers before restoring a session.", vim.log.levels.WARN)
         return false
     end
@@ -146,24 +166,34 @@ function M.load(opts)
         item = M.list()[1]
     end
     if not item then
-        local session, metadata = paths(require("editor.root").get())
-        local data = read(metadata)
-        if data and vim.fn.filereadable(session) == 1 then
-            item = { file = session, metadata = data }
-        end
+        local metadata = location(require("editor.root").get())
+        item = read_item(metadata)
     end
     if not item then
         vim.notify("No saved session found for this workspace.", vim.log.levels.INFO)
         return false
     end
     loading = true
+    local temporary, previous_session
     local ok, err = pcall(function()
         api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPre" })
-        api.nvim_cmd({ cmd = "source", args = { item.file } }, {})
+        local source = item.file
+        if item.metadata.version == 2 then
+            temporary = vim.fn.tempname() .. ".vim"
+            assert(vim.fn.writefile(item.metadata.session, temporary) == 0)
+            source, previous_session = temporary, vim.v.this_session
+        end
+        api.nvim_cmd({ cmd = "source", args = { source } }, {})
         require("editor.tab_buffers").restore(item.metadata.tabs)
         workspace = item.metadata.root
         api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPost" })
     end)
+    if temporary then
+        vim.fn.delete(temporary)
+        if previous_session ~= nil then
+            vim.v.this_session = previous_session
+        end
+    end
     loading = false
     if not ok then
         vim.notify("Session restore failed: " .. tostring(err), vim.log.levels.ERROR)

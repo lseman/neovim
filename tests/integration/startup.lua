@@ -14,5 +14,21 @@ assert(count == 0, "FilePost must not replay FileType after the first file has l
 assert(vim.g.config_file_post and vim.bo.filetype == "lua")
 assert(package.loaded.flash, "FilePost must load its plugins for the first file")
 assert(vim.lsp.config.clangd.offset_encoding == "utf-16")
+local sessions, buffers = require "editor.sessions", require "editor.tab_buffers"
+vim.o.number = false
+vim.cmd.Reload()
+assert(vim.o.number, "reload reapplies preferences")
+assert(
+    require "editor.sessions" == sessions and require "editor.tab_buffers" == buffers,
+    "reload preserves live module state"
+)
+local after = #vim.api.nvim_get_autocmds({})
+vim.cmd.Reload()
+assert(#vim.api.nvim_get_autocmds({}) == after, "repeated reload does not duplicate callbacks")
+for _, command in ipairs({ "SessionLoad", "SessionSave", "RootInfo", "FormatInfo", "KeymapsExport", "ConfigHealth" }) do
+    assert(vim.fn.exists(":" .. command) == 2, "missing command: " .. command)
+end
+assert(not require("lazy.core.config").plugins.neotest)
+assert(vim.fn.maparg(" tn", "n") == "<Cmd>tabnew<CR>")
 vim.api.nvim_del_augroup_by_id(group)
-print "PASS: real first-file startup, FilePost loading, native LSP overrides"
+print "PASS: real startup/reload, FilePost loading, native LSP overrides, commands, and preserved state"

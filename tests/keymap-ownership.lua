@@ -42,29 +42,5 @@ for _, map in ipairs(quarto.keys) do
     end
 end
 assert(local_quit and vim.tbl_contains(local_quit.ft, "quarto"), "Quarto close-preview must be buffer-local")
--- Neotest owns the old new-tab shortcut after integrating upstream.
-assert(vim.fn.maparg(" tn", "n") == "", "global mappings must not shadow Neotest next-test")
-local neotest = require "plugins.editor.neotest"
-local called = {}
-package.loaded.neotest = {
-    run = {
-        run_last = function()
-            called.last = true
-        end,
-        run = function(opts)
-            called.strategy = opts.strategy
-        end,
-    },
-    jump = {
-        next = function()
-            called.next = true
-        end,
-    },
-}
-for _, binding in ipairs(neotest.keys) do
-    if binding[1] == "<leader>tr" or binding[1] == "<leader>tn" or binding[1] == "<leader>td" then
-        binding[2]()
-    end
-end
-assert(called.last and called.next and called.strategy == "dap", "Neotest actions use supported runner interfaces")
+assert(vim.fn.maparg(" tn", "n") == "<Cmd>tabnew<CR>", "new-tab shortcut is restored")
 print "PASS: global quit, local Quarto preview, group-only Which-key, single HTTP mapping owner"

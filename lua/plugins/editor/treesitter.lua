@@ -136,7 +136,7 @@ return {
                 -- for any such notebook, which looked like broken/missing
                 -- syntax highlighting with no relation to the actual size
                 -- of what's on screen.
-                if require("config.buffer").is_large(args.buf, require("config.buffer").treesitter_bytes) then
+                if require("editor.buffer").is_large(args.buf, require("editor.buffer").treesitter_bytes) then
                     return
                 end
 
@@ -193,7 +193,7 @@ return {
                                     return
                                 end
                                 if
-                                    require("config.buffer").is_large(bufnr, require("config.buffer").treesitter_bytes)
+                                    require("editor.buffer").is_large(bufnr, require("editor.buffer").treesitter_bytes)
                                 then
                                     return
                                 end

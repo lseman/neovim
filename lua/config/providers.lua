@@ -11,7 +11,7 @@ do
     local function can_host(path)
         return path ~= ""
             and vim.fn.executable(path) == 1
-            and vim.system({ path, "-c", "import pynvim" }):wait().code == 0
+            and vim.system({ path, "-c", "import pynvim" }, { timeout = 2000 }):wait().code == 0
     end
 
     local cached = vim.fn.filereadable(cache) == 1 and vim.fn.readfile(cache) or {}

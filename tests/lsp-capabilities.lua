@@ -74,6 +74,12 @@ lsp.setup()
 lsp.attach(a, buf)
 a.handlers["client/registerCapability"]()
 assert(calls == 3, "reload does not nest handlers")
+api.nvim_exec_autocmds("LspDetach", { buffer = buf, data = { client_id = a.id } })
+lsp.attach(a, buf)
+vim.wait(30, function()
+    return false
+end)
+assert(has "K", "a rapid reattach cancels stale queued detach exclusions")
 api.nvim_buf_delete(buf, { force = true })
 vim.wait(30, function()
     return false

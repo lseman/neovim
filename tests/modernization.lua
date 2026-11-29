@@ -4,7 +4,7 @@ vim.opt.rtp:prepend(root)
 vim.g.mapleader = " "
 local api = vim.api
 local registration_count = #api.nvim_get_autocmds({})
-for _, name in ipairs({ "autocmds", "keymaps", "diagnostics", "highlight", "cheatsheet", "workflows" }) do
+for _, name in ipairs({ "autocmds", "keymaps", "diagnostics", "highlight", "cheatsheet", "workflows", "commands" }) do
     assert(type(require("config." .. name).setup) == "function")
 end
 assert(#api.nvim_get_autocmds({}) == registration_count, "requiring configuration must not register editor callbacks")
@@ -16,6 +16,7 @@ assert(
 )
 assert(require "plugins.lsp.signature" == require "editor.lsp.signature")
 assert(require "plugins.lsp.interactive-rename" == require "editor.lsp.rename")
+assert(require "config.buffer" == require "editor.buffer", "legacy buffer policy shares the canonical module")
 local environment = require "features.python.environment"
 local inherited_env, inherited_path = vim.env.VIRTUAL_ENV, vim.env.PATH
 local temp = vim.fn.tempname()

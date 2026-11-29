@@ -27,14 +27,16 @@ lua/config/
   ui.lua                       Shared borders, spacing, icons, and semantic theme colors
   highlight.lua                Shared highlight customizations
   dashboard.lua                Snacks dashboard layout and actions
-  workflows.lua                Workflow commands and mappings
+  commands.lua                 Reload, health, and keymap-export commands
+  workflows.lua                Python workflow setup and bindings
   cmp.lua, luasnip.lua          Completion options and snippets
   env.lua, environment.lua     Compatibility imports for status/environment discovery
-  buffer.lua                   Shared buffer-size limits
+  buffer.lua                   Compatibility import for editor.buffer
   health.lua                   Native :checkhealth config checks
   runtime.lua, reload.lua      Shared startup/reload order; preserve live state
   runner.lua, molten_kernel.lua Compatibility imports for existing local configs
 lua/editor/
+  buffer.lua                   Shared size limits and modified-buffer inspection
   terminal.lua                 Shell/window lifecycle shared by Python actions
   tab_buffers.lua              Tab membership, navigation, safe closing, and picker scope
   tabline.lua                  Lualine buffer list using the same tab membership
@@ -135,8 +137,16 @@ Molten state is saved separately for each notebook path. To recover a save from 
 
 Workspace sessions save automatically on normal editor exit, keyed by project root and Git branch. Restore explicitly with `:SessionLoad` / `<leader>ss`, choose with `:SessionSelect` / `<leader>sS`, or restore the latest with `:SessionLast` / `<leader>sL`. The dashboard also offers restore. `:SessionSave` saves immediately; `:SessionStop` / `<leader>sX` disables autosave until an explicit save or restore. Headless runs skip autosave unless `vim.g.workspace_session_autosave = true`; set it to `false` to disable automatic saving globally.
 
-Sessions preserve tabs, splits, folds, named buffers (including hidden tab membership), and project-root overrides under `stdpath("state")/workspace-sessions/`. They do not save unsaved text, terminal processes, or notebook kernels. Restoration refuses while normal buffers contain unsaved changes. The workspace anchors to the first opened project; `:ProjectRoot` updates that anchor.
+Sessions atomically bundle native session commands with tab metadata, preserving tabs, splits, folds, named buffers (including hidden tab membership), and project-root overrides under `stdpath("state")/workspace-sessions/`. They do not save unsaved text, terminal processes, or notebook kernels. Restoration refuses while normal buffers contain unsaved changes. The workspace anchors to the first opened project; `:ProjectRoot` updates that anchor.
 
 LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.
 
-Syntax selection uses Neovim 0.12 defaults: `van` selects a node, Visual `an` expands, and `in` shrinks. `]n` / `[n` move between nodes; `]N` / `[N` extend to siblings. Visual `<C-Space>` expands to a parent node. Function/class text objects (`af`, `if`, `ac`, `ic`) remain available. `<leader>tn` now jumps to the next test through Neotest; use `:tabnew` to create a tab.
+Syntax selection uses Neovim 0.12 defaults: `van` selects a node, Visual `an` expands, and `in` shrinks. `]n` / `[n` move between nodes; `]N` / `[N` extend to siblings. Visual `<C-Space>` expands to a parent node. Function/class text objects (`af`, `if`, `ac`, `ic`) remain available. `<leader>tn` creates a new tab.
+
+Quickfix (`[q` / `]q`) and location-list (`[l` / `]l`) navigation honor counts. Ctrl-Q checks all normal buffers for unsaved changes before confirming a full exit. Python terminal actions preserve the source window when `focus_terminal = false` and leave terminal windows that were repurposed for editing alone.
+
+The test runner isolates state and caches in temporary directories while using the installed plugins. Keep local backup copies under the ignored `backups/` directory; Git history retains older configuration versions.
+
+Simultaneous session saves use independent staging files and publish one complete snapshot; the last successful writer wins. A failed save retains the previous snapshot. Older native `.vim` sessions with JSON sidecars remain readable.
+
+CI installs the complete plugin graph at locked revisions and runs `tests/run --startup` to check real startup, repeated reload, and both completion triggers. This smoke test skips parser/tool provisioning and language-server processes; regression tests and the real Molten smoke test cover their separate workflows.

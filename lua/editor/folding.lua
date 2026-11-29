@@ -1,7 +1,7 @@
 local M = {}
 
 local function update_folds(bufnr)
-    if not vim.api.nvim_buf_is_valid(bufnr) or require("config.buffer").is_large(bufnr) then
+    if not vim.api.nvim_buf_is_valid(bufnr) or require("editor.buffer").is_large(bufnr) then
         return
     end
     local has_lsp = #vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/foldingRange" }) > 0

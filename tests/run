@@ -2,15 +2,24 @@
 set -eu
 cd "$(dirname "$0")/.."
 nvim_bin=${NVIM:-nvim}
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+export XDG_STATE_HOME="$scratch/state"
+export XDG_CACHE_HOME="$scratch/cache"
 case ${1:-} in
     '')
         for test in tests/*.lua; do
             "$nvim_bin" --headless -u NONE -i NONE -l "$test"
         done
         ;;
+    --startup)
+        export STARTUP_CHECK="tests/integration/startup.lua"
+        "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
+        export STARTUP_CHECK="tests/integration/completion.lua"
+        "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
+        COMPLETION_EVENT=CmdlineEnter "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
+        ;;
     --molten)
-        scratch=$(mktemp -d)
-        trap 'rm -rf "$scratch"' EXIT
         export MOLTEN_SMOKE_DIR="$scratch"
         export NVIM_RPLUGIN_MANIFEST="$scratch/rplugin.vim"
         export JUPYTER_RUNTIME_DIR="$scratch/runtime"
@@ -19,5 +28,5 @@ case ${1:-} in
         "$nvim_bin" --headless -i NONE -u tests/integration/molten-init.lua '+UpdateRemotePlugins' +qa
         "$nvim_bin" --headless -i NONE -u tests/integration/molten-init.lua -l tests/integration/molten.lua
         ;;
-    *) echo "Usage: tests/run [--molten]" >&2; exit 2 ;;
+    *) echo "Usage: tests/run [--startup|--molten]" >&2; exit 2 ;;
 esac

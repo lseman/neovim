@@ -164,7 +164,7 @@ function M.setup()
     autocmd({ "BufReadPost", "FileType" }, {
         group = group "LargeFile",
         callback = function(args)
-            if vim.bo[args.buf].buftype ~= "" or not require("config.buffer").is_large(args.buf) then
+            if vim.bo[args.buf].buftype ~= "" or not require("editor.buffer").is_large(args.buf) then
                 return
             end
             vim.b[args.buf].large_file = true

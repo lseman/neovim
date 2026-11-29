@@ -26,7 +26,6 @@ assert(#errors == 0, table.concat(errors, "\n"))
 for _, name in ipairs({
     "nvim-lspconfig",
     "nvim-treesitter",
-    "neotest",
     "flash.nvim",
     "snacks.nvim",
     "oil.nvim",
@@ -34,6 +33,9 @@ for _, name in ipairs({
     "quarto-nvim",
 }) do
     assert(spec.plugins[name], name .. " was not registered by its category manifest")
+end
+for _, name in ipairs({ "neotest", "neotest-python", "nvim-nio" }) do
+    assert(not spec.plugins[name], name .. " must not be registered")
 end
 assert(not spec.plugins["claudecode.nvim"], "Claude Code must not be registered")
 assert(vim.tbl_contains(spec.plugins["nvim-treesitter"].opts.ensure_installed, "rust"))

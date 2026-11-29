@@ -9,5 +9,4 @@ return {
     { import = "plugins.editor.ts-comments" },
     { import = "plugins.editor.treesitter" },
     { import = "plugins.editor.treesitter-context" },
-    { import = "plugins.editor.neotest" },
 }

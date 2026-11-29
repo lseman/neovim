@@ -129,18 +129,18 @@ function M.setup(map)
 
     -- Quickfix navigation
     map("n", "]q", function()
-        vim.fn.cnext()
+        vim.cmd.cnext({ count = vim.v.count1 })
     end, { desc = "Next quickfix" })
     map("n", "[q", function()
-        vim.fn.cprev()
+        vim.cmd.cprev({ count = vim.v.count1 })
     end, { desc = "Previous quickfix" })
 
     -- Location list navigation
     map("n", "]l", function()
-        vim.fn.lnext()
+        vim.cmd.lnext({ count = vim.v.count1 })
     end, { desc = "Next location" })
     map("n", "[l", function()
-        vim.fn.lprev()
+        vim.cmd.lprev({ count = vim.v.count1 })
     end, { desc = "Previous location" })
 
     -- ── Diagnostics ───────────────────────────────────────────────────────

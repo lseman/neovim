@@ -5,7 +5,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       XDG_DATA_HOME: ${{ runner.temp }}/nvim-data
       NVIM_VERSION: v0.12.6
@@ -23,17 +23,11 @@ jobs:
           curl -fsSL --retry 3 "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/nvim-linux-x86_64.tar.gz" |
             tar -xz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
-      - name: Install locked test plugins
-        run: |
-          for repo in folke/lazy.nvim folke/snacks.nvim stevearc/conform.nvim benlubas/molten-nvim nvim-lualine/lualine.nvim saghen/blink.cmp saghen/blink.lib; do
-            name=${repo##*/}
-            revision=$(jq -er --arg name "$name" '.[$name].commit' lazy-lock.json)
-            dir="$XDG_DATA_HOME/nvim/lazy/$name"
-            git init -q "$dir"
-            git -C "$dir" fetch -q --depth=1 "https://github.com/$repo.git" "$revision"
-            git -C "$dir" checkout -q --detach FETCH_HEAD
-          done
+      - name: Install complete locked plugin graph
+        run: nvim --headless -u NONE -i NONE -l tests/integration/install-plugins.lua
       - run: tests/run
+      - name: Check startup, reload, and lazy completion
+        run: tests/run --startup
       - name: Install Python host and kernel
         run: |
           python3 -m venv "$RUNNER_TEMP/molten-python"

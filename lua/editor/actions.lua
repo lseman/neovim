@@ -14,15 +14,15 @@ function M.toggle_explorer()
 end
 
 local function smart_quit()
-    if vim.bo.modified then
+    if require("editor.buffer").has_modified() then
         local choice = vim.fn.confirm("Save changes before quitting?", "&Yes\n&No\n&Cancel", 1)
         if choice == 1 then
-            vim.cmd "silent! wqa"
+            vim.cmd "wqa"
         elseif choice == 2 then
-            vim.cmd "silent! qa!"
+            vim.cmd "qa!"
         end
     else
-        vim.cmd "silent! qa"
+        vim.cmd "qa"
     end
 end
 

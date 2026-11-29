@@ -18,6 +18,12 @@ local config = {
 local state = {}
 local sessions = {}
 
+-- A window can outlive its terminal buffer and be reused for regular editing.
+local function terminal_window()
+    local win = state.terminal_win
+    return win and vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == state.terminal_buf and win or nil
+end
+
 local hide
 local function select_session(context)
     if not context then
@@ -83,7 +89,7 @@ local function create_terminal_window()
 end
 
 local function get_terminal()
-    local buf, win, job = state.terminal_buf, state.terminal_win, state.terminal_job
+    local buf, win, job = state.terminal_buf, terminal_window(), state.terminal_job
     local running = job and vim.fn.jobwait({ job }, 0)[1] == -1
     if not (win and vim.api.nvim_win_is_valid(win)) then
         local placeholder
@@ -131,6 +137,7 @@ local function get_terminal()
 end
 
 function M.send(cmd, context)
+    local source_win = vim.api.nvim_get_current_win()
     select_session(context)
     local _, win, job = get_terminal()
     if not job then
@@ -143,12 +150,14 @@ function M.send(cmd, context)
     if config.focus_terminal and win then
         vim.api.nvim_set_current_win(win)
         vim.cmd "normal! G"
+    elseif vim.api.nvim_win_is_valid(source_win) then
+        vim.api.nvim_set_current_win(source_win)
     end
 end
 
 hide = function()
-    local win = state.terminal_win
-    if win and vim.api.nvim_win_is_valid(win) then
+    local win = terminal_window()
+    if win then
         local normal = vim.tbl_filter(function(w)
             return vim.api.nvim_win_get_config(w).relative == ""
         end, vim.api.nvim_tabpage_list_wins(vim.api.nvim_win_get_tabpage(win)))
@@ -164,7 +173,7 @@ end
 
 function M.toggle(context)
     select_session(context)
-    if state.terminal_win and vim.api.nvim_win_is_valid(state.terminal_win) then
+    if terminal_window() then
         hide()
     else
         get_terminal()

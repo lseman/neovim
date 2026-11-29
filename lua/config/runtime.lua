@@ -14,6 +14,7 @@ local editor_modules = {
     "features.cheatsheet",
     "config.keymaps",
     "config.workflows",
+    "config.commands",
 }
 
 local function load(name, reload)
