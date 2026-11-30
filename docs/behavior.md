@@ -59,7 +59,7 @@ Molten state is saved separately for each notebook path. To recover a save from 
 
 ## LSP, selection, and navigation
 
-LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.
+LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Neovim's `grn`, `gra`, `grr`, `gri`, `grt`, and `grx` defaults are removed so that `gr` (references) responds immediately; use `<leader>rn`, `<leader>ca`, `gr`, `gI`, `<leader>D`, and `<leader>cx` (code lens). Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.
 
 Syntax selection uses Neovim 0.12 defaults: `van` selects a node, Visual `an` expands, and `in` shrinks. `]n` / `[n` move between nodes; `]N` / `[N` extend to siblings. Visual `<C-Space>` expands to a parent node. Function/class text objects (`af`, `if`, `ac`, `ic`) remain available. `<leader>tn` creates a new tab.
 

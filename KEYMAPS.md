@@ -212,12 +212,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>gO</code> | vim.lsp.buf.document_symbol() | global |
 | <code>gc</code> | Toggle comment | global |
 | <code>gcc</code> | Toggle comment line | global |
-| <code>gra</code> | vim.lsp.buf.code_action() | global |
-| <code>gri</code> | vim.lsp.buf.implementation() | global |
-| <code>grn</code> | vim.lsp.buf.rename() | global |
-| <code>grr</code> | vim.lsp.buf.references() | global |
-| <code>grt</code> | vim.lsp.buf.type_definition() | global |
-| <code>grx</code> | vim.lsp.codelens.run() | global |
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
 | <code>j</code> | Down | global |
 | <code>k</code> | Up | global |
@@ -268,7 +262,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>af</code> | Around function | global |
 | <code>an</code> | Select parent (outer) node | global |
 | <code>gc</code> | Toggle comment | global |
-| <code>gra</code> | vim.lsp.buf.code_action() | global |
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |

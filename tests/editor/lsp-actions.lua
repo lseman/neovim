@@ -180,7 +180,17 @@ assert(not vim.tbl_contains(vim.lsp.config.copilot.filetypes, "markdown"))
 vim.lsp.get_client_by_id = function(id)
     return id == client.id and client or nil
 end
+assert(vim.fn.maparg("grn", "n") ~= "", "Neovim defines its gr defaults")
+vim.keymap.set("n", "grr", "<Nop>", { desc = "My own references" })
 require("editor.lsp").setup()
+require("editor.lsp").setup()
+assert(vim.fn.maparg("grr", "n", false, true).desc == "My own references", "user mappings on those keys stay")
+vim.keymap.del("n", "grr")
+for _, mode in ipairs({ "n", "x" }) do
+    for _, map in ipairs(api.nvim_get_keymap(mode)) do
+        assert(not map.lhs:match "^gr", "a leftover " .. map.lhs .. " would delay gr")
+    end
+end
 api.nvim_exec_autocmds("LspAttach", { buffer = source, data = { client_id = client.id } })
 local found = false
 for _, map in ipairs(api.nvim_buf_get_keymap(source, "n")) do
@@ -190,4 +200,11 @@ for _, map in ipairs(api.nvim_buf_get_keymap(source, "n")) do
     end
 end
 assert(found, "LSP attach installs interactive rename mapping")
+local attached = {}
+for _, map in ipairs(api.nvim_buf_get_keymap(source, "n")) do
+    attached[map.desc or ""] = map.lhs
+end
+for _, desc in ipairs({ "References", "Implementation", "Type definition", "Code Action", "Run code lens" }) do
+    assert(attached[desc], "missing replacement for a removed default: " .. desc)
+end
 print "PASS: rename encoding, submit/cancel, stale responses, prepare rejection/ranges, signature triggers/detach, LSP loading"

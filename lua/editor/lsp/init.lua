@@ -21,6 +21,19 @@ local specs = {
     { "n", "<leader>rn", interactive_rename, "Interactive Rename", "textDocument/rename" },
     { { "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action", "textDocument/codeAction" },
     { "n", "<leader>sh", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp" },
+    { "n", "<leader>cx", vim.lsp.codelens.run, "Run code lens", "textDocument/codeLens" },
+}
+
+-- Neovim's global LSP defaults repeat the mappings above, and as long as any of
+-- them exists, `gr` waits to see whether another key follows.
+local defaults = {
+    { "n", "gra" },
+    { "x", "gra" },
+    { "n", "gri" },
+    { "n", "grn" },
+    { "n", "grr" },
+    { "n", "grt" },
+    { "n", "grx" },
 }
 
 local function clients(buf)
@@ -156,6 +169,13 @@ function M.attach(client, buf)
 end
 
 function M.setup()
+    for _, default in ipairs(defaults) do
+        -- Remove only Neovim's own definition: a reload finds nothing, and a user's mapping stays.
+        local map = vim.fn.maparg(default[2], default[1], false, true)
+        if map.desc and map.desc:match "^vim%.lsp%." then
+            vim.keymap.del(default[1], default[2])
+        end
+    end
     local group = api.nvim_create_augroup("CapabilityLspMappings", { clear = true })
     api.nvim_create_autocmd("LspAttach", {
         group = group,
