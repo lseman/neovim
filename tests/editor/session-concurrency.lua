@@ -9,7 +9,7 @@ vim.opt.rtp:prepend(assert(vim.env.SESSION_TEST_ROOT))
 local dir = assert(vim.env.SESSION_TEST_DIR)
 local mode = assert(vim.env.SESSION_TEST_MODE)
 local api = vim.api
-vim.notify = function() end
+vim.notify = function(message) io.stderr:write(message .. "\n") end
 vim.cmd.cd(vim.fn.fnameescape(dir))
 require("editor.tab_buffers").setup()
 local sessions = require "editor.sessions"
@@ -39,6 +39,16 @@ else
     assert(sessions.load({ last = true }))
     assert(api.nvim_buf_get_name(0) == expected, "native layout and metadata come from the same writer")
     assert(vim.t.project_root == dir)
+    local mkdir, raced = vim.fn.mkdir, false
+    vim.fn.mkdir = function(...)
+        if not raced then
+            raced = true
+            error "E739: Cannot create directory: file already exists"
+        end
+        return mkdir(...)
+    end
+    assert(sessions.save({ explicit = true }) and raced, "losing a directory creation race must not fail a save")
+    vim.fn.mkdir = mkdir
     local published = vim.fn.readfile(saved.file)
     local rename = vim.uv.fs_rename
     vim.uv.fs_rename = function() return nil, "injected publish failure" end

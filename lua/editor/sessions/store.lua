@@ -81,6 +81,19 @@ local function read_item(file)
     end
 end
 
+-- mkdir() fails if another instance creates part of the path at the same moment,
+-- so retry: each attempt starts from what exists by then.
+local function ensure_directory()
+    local created, err
+    for _ = 1, 10 do
+        created, err = pcall(vim.fn.mkdir, directory, "p")
+        if created then
+            return
+        end
+    end
+    error(err)
+end
+
 function M.write(root, snapshot, state)
     local metadata, name = location(root)
     local unique = metadata .. "." .. vim.fn.getpid() .. "." .. string.format("%.0f", vim.uv.hrtime())
@@ -90,7 +103,7 @@ function M.write(root, snapshot, state)
     -- No terminal jobs, Lua/global state, or plugin-local options are replayed.
     vim.o.sessionoptions = "buffers,curdir,folds,tabpages,winsize,winpos"
     local ok, err = pcall(function()
-        vim.fn.mkdir(directory, "p")
+        ensure_directory()
         api.nvim_cmd({ cmd = "mksession", bang = true, args = { temporary } }, {})
         -- Publish native commands and tab metadata together, with a single rename.
         -- Unique staging paths keep simultaneous editor instances independent.
