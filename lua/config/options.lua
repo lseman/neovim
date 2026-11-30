@@ -1,15 +1,13 @@
--- Native OSC52 clipboard (works over SSH/tmux without extra tools)
-vim.g.clipboard = {
-    name = "OSC52",
-    copy = {
-        ["+"] = require("vim.ui.clipboard.osc52").copy "+",
-        ["*"] = require("vim.ui.clipboard.osc52").copy "*",
-    },
-    paste = {
-        ["+"] = require("vim.ui.clipboard.osc52").paste "+",
-        ["*"] = require("vim.ui.clipboard.osc52").paste "*",
-    },
-}
+-- Over SSH, reach the local clipboard through the terminal (OSC52). Otherwise
+-- Neovim picks a system tool such as wl-copy, which needs no terminal permission.
+if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
+    local osc52 = require "vim.ui.clipboard.osc52"
+    vim.g.clipboard = {
+        name = "OSC52",
+        copy = { ["+"] = osc52.copy "+", ["*"] = osc52.copy "*" },
+        paste = { ["+"] = osc52.paste "+", ["*"] = osc52.paste "*" },
+    }
+end
 
 -- ============================
 -- Editor Option Groups
@@ -75,7 +73,7 @@ local file_options = {
 
 local performance_options = {
     hidden = true,
-    history = 100,
+    history = 10000, -- command and search history entries
     synmaxcol = 240,
     updatetime = 200, -- faster completion/CursorHold trigger
     timeoutlen = 300,

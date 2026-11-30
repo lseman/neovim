@@ -21,8 +21,6 @@ local specs = {
     { "n", "<leader>rn", interactive_rename, "Interactive Rename", "textDocument/rename" },
     { { "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action", "textDocument/codeAction" },
     { "n", "<leader>sh", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp" },
-    { "n", "<leader>ds", picker "lsp_symbols", "Doc Symbols", "textDocument/documentSymbol" },
-    { "n", "<leader>ws", picker "lsp_workspace_symbols", "WS Symbols", "workspace/symbol" },
 }
 
 local function clients(buf)

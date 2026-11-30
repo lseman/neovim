@@ -241,14 +241,13 @@ function M.setup(opts)
         group = vim.api.nvim_create_augroup("PythonRunner", { clear = true }),
         pattern = "python",
         callback = function()
-            local opts = {
-                buffer = true,
-                silent = true,
-            }
-            vim.keymap.set("n", "<leader>rl", M.run_line, opts)
-            vim.keymap.set("v", "<leader>rs", M.run_selection, opts)
-            vim.keymap.set("n", "<leader>ri", M.run_interactive, opts)
-            vim.keymap.set("n", "<leader>rh", M.run_from_history, opts)
+            vim.keymap.set("n", "<leader>pl", M.run_line, { buffer = true, silent = true, desc = "Run Python line" })
+            vim.keymap.set(
+                "x",
+                "<leader>ps",
+                M.run_selection,
+                { buffer = true, silent = true, desc = "Run Python selection" }
+            )
         end,
     })
 end

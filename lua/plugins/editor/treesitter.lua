@@ -32,9 +32,6 @@ local excluded_filetypes = {
     snacks_picker_list = true,
     lazy = true,
     mason = true,
-    alpha = true,
-    dashboard = true,
-    bigfile = true,
 }
 
 return {
@@ -55,28 +52,6 @@ return {
     end,
     build = ":TSUpdate",
     dependencies = {
-        {
-            "JoosepAlviste/nvim-ts-context-commentstring",
-            opts = {
-                enable_autocmd = false,
-                languages = {
-                    javascript = {
-                        __default = "// %s",
-                        jsx_element = "{/* %s */}",
-                        jsx_fragment = "{/* %s */}",
-                        jsx_attribute = "// %s",
-                        comment = "// %s",
-                    },
-                    typescript = { __default = "// %s" },
-                    tsx = {
-                        __default = "// %s",
-                        jsx_element = "{/* %s */}",
-                        jsx_fragment = "{/* %s */}",
-                        jsx_attribute = "// %s",
-                    },
-                },
-            },
-        },
         {
             "windwp/nvim-ts-autotag",
             opts = {},

@@ -1,7 +1,6 @@
 local M = {}
 
 function M.setup()
-    require("editor.mappings").reset "config.workflows" -- Retire the former mapping owner.
     local map = require("editor.mappings").reset "config.python"
     local runner = require "features.python"
     runner.setup({

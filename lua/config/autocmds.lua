@@ -75,13 +75,31 @@ function M.setup()
         desc = "Restore Kitty padding/margin on leave",
     })
 
-    -- Additional commands
-    local function restore_cursor()
-        local mark = vim.api.nvim_buf_get_mark(0, '"')
-        local lcount = vim.api.nvim_buf_line_count(0)
-        if mark[1] > 0 and mark[1] <= lcount then
+    -- Each commit or rebase message is new, so an old position is meaningless there.
+    local fresh_filetypes = { gitcommit = true, gitrebase = true, hgcommit = true, svn = true }
+    local function restore_cursor(buf)
+        if vim.bo[buf].buftype ~= "" or fresh_filetypes[vim.bo[buf].filetype] then
+            return
+        end
+        local mark = vim.api.nvim_buf_get_mark(buf, '"')
+        if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(buf) then
             pcall(vim.api.nvim_win_set_cursor, 0, mark)
         end
+    end
+
+    -- Whitespace is significant in patches and mail signatures, and two trailing
+    -- spaces are a hard line break in Markdown/Quarto.
+    local whitespace_filetypes = { markdown = true, quarto = true, diff = true, gitsendemail = true, mail = true }
+    local function may_trim(buf)
+        if vim.bo[buf].binary or whitespace_filetypes[vim.bo[buf].filetype] then
+            return false
+        end
+        local editorconfig = vim.b[buf].editorconfig
+        if type(editorconfig) == "table" and editorconfig.trim_trailing_whitespace == "false" then
+            return false
+        end
+        -- Format toggles, exclusions, and resource guards apply to every save-time rewrite.
+        return require("editor.format").decision(buf, "save").allowed
     end
 
     -- Standard editor behavior
@@ -100,23 +118,19 @@ function M.setup()
         group = group "TrimTrailingWhitespace",
         pattern = "*",
         callback = function(args)
-            local bufnr = args.buf
-            if vim.bo[bufnr].buftype ~= "" or not vim.bo[bufnr].modifiable or vim.bo[bufnr].binary then
+            if not may_trim(args.buf) then
                 return
             end
-            -- Trailing double spaces encode hard line breaks in Markdown/Quarto.
-            if vim.bo[bufnr].filetype == "markdown" or vim.bo[bufnr].filetype == "quarto" then
-                return
-            end
+            vim.api.nvim_buf_call(args.buf, function()
+                local view = vim.fn.winsaveview()
+                local search = vim.fn.getreg "/"
+                local search_type = vim.fn.getregtype "/"
 
-            local view = vim.fn.winsaveview()
-            local search = vim.fn.getreg "/"
-            local search_type = vim.fn.getregtype "/"
+                vim.cmd [[keepjumps keeppatterns silent! %s/\s\+$//e]]
 
-            vim.cmd [[keeppatterns silent! %s/\s\+$//e]]
-
-            vim.fn.setreg("/", search, search_type)
-            vim.fn.winrestview(view)
+                vim.fn.setreg("/", search, search_type)
+                vim.fn.winrestview(view)
+            end)
         end,
         desc = "Trim trailing whitespace on save",
     })
@@ -142,10 +156,27 @@ function M.setup()
         desc = "Enable wrapping, linebreaks, and spell check for prose filetypes",
     })
 
+    -- Restore once the buffer is displayed, when its filetype is known.
+    local cursor_group = group "RestoreCursor"
     autocmd("BufReadPost", {
-        group = group "RestoreCursor",
-        callback = restore_cursor,
-        desc = "Restore cursor position",
+        group = cursor_group,
+        callback = function(args)
+            vim.api.nvim_clear_autocmds({ group = cursor_group, event = "BufWinEnter", buffer = args.buf })
+            autocmd("BufWinEnter", {
+                group = cursor_group,
+                buffer = args.buf,
+                callback = function()
+                    -- bufload() first shows the buffer in a temporary autocommand window.
+                    if vim.fn.win_gettype() == "autocmd" then
+                        return
+                    end
+                    restore_cursor(args.buf)
+                    return true -- Once per read.
+                end,
+                desc = "Restore cursor position",
+            })
+        end,
+        desc = "Schedule cursor restore for a newly read buffer",
     })
 
     autocmd({ "FocusGained", "TermClose", "TermLeave" }, {

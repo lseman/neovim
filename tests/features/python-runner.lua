@@ -2,7 +2,7 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
-local runner = require "config.runner"
+local runner = require "features.python"
 runner.setup({ shell = "/bin/sh", auto_save = false, notify = false, clear_terminal = false })
 runner.run_code [[value = "$HOME $(printf wrong) `printf wrong` 'quoted'"
 print(value)]]
@@ -65,8 +65,7 @@ runner.close_terminal()
 -- Project contexts must follow buffers without mutating the editor environment.
 local inherited_env, inherited_path = vim.env.VIRTUAL_ENV, vim.env.PATH
 local context = require "features.python.context"
-package.loaded["config.env"] = { notify_loaded = function() end }
-require("config.workflows").setup()
+require("config.python").setup()
 local buffers = {}
 for _, name in ipairs({ "a", "b" }) do
     local project = temp .. "/" .. name

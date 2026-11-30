@@ -85,17 +85,5 @@ return {
                 desc = "Otter: Deactivate",
             })
         )
-
-        map(
-            "n",
-            "<leader>or",
-            function()
-                otter.activate(opts.languages, true, true)
-                vim.notify("Otter refreshed", vim.log.levels.INFO)
-            end,
-            vim.tbl_extend("force", silent, {
-                desc = "Otter: Refresh",
-            })
-        )
     end,
 }

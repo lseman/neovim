@@ -34,5 +34,4 @@ assert(unlinked == 1)
 package.loaded.luasnip.session.jump_active = true
 api.nvim_exec_autocmds("InsertLeave", { buffer = buf })
 assert(unlinked == 1, "active snippet jumps retain their nodes")
-assert(require "config.luasnip" == snippets, "legacy require-for-setup entry point still configures snippets")
 print "PASS: explicit snippet setup, all loader formats, custom paths, idempotence, and cleanup"

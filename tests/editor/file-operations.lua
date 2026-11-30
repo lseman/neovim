@@ -91,5 +91,79 @@ end
 assert(require("editor.lsp.capabilities").capabilities().workspace.fileOperations.willRename)
 assert(require("plugins.navigation.oil")[1].opts.lsp_file_methods.enabled)
 vim.lsp.get_clients = get_clients
+
+-- An explorer drop moves open files: servers must see the old document close and the
+-- new one open, and import edits they make to a moved file must reach the disk.
+local events = {}
+vim.cmd "filetype on"
+vim.lsp.config("mover", {
+    filetypes = { "lua" },
+    cmd = function(dispatchers)
+        local closing = false
+        return {
+            request = function(method, params, callback)
+                if method == "initialize" then
+                    callback(nil, {
+                        capabilities = {
+                            textDocumentSync = { openClose = true, change = 1 },
+                            workspace = { fileOperations = { willRename = { filters = filters } } },
+                        },
+                    })
+                elseif method == "workspace/willRenameFiles" then
+                    local edit = {
+                        range = { start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 3 } },
+                        newText = "new",
+                    }
+                    callback(nil, { changes = { [params.files[1].oldUri] = { edit } } })
+                else
+                    callback(nil, vim.NIL)
+                end
+                return true, 1
+            end,
+            notify = function(method, params)
+                if method == "textDocument/didOpen" or method == "textDocument/didClose" then
+                    events[#events + 1] = method:match "did%a+" .. " " .. vim.fs.basename(params.textDocument.uri)
+                elseif method == "exit" then
+                    dispatchers.on_exit(0, 0)
+                end
+                return true
+            end,
+            is_closing = function()
+                return closing
+            end,
+            terminate = function()
+                closing = true
+            end,
+        }
+    end,
+})
+vim.lsp.enable "mover"
+vim.fn.mkdir(dir .. "/sub", "p")
+local source, moved = dir .. "/source.lua", dir .. "/sub/source.lua"
+vim.fn.writefile({ "old" }, source)
+vim.cmd.edit(source)
+local buf = vim.api.nvim_get_current_buf()
+assert(
+    vim.wait(2000, function()
+        return #events == 1
+    end),
+    "the test server did not attach"
+)
+vim.cmd.enew()
+assert(require("features.explorer.move").move(source, moved))
+assert(
+    vim.wait(2000, function()
+        return #events == 3
+    end),
+    vim.inspect(events)
+)
+assert(
+    vim.deep_equal(events, { "didOpen source.lua", "didClose source.lua", "didOpen source.lua" }),
+    vim.inspect(events)
+)
+assert(vim.api.nvim_buf_get_name(buf) == vim.uv.fs_realpath(moved), "a hidden buffer keeps its number")
+assert(not vim.bo[buf].modified and vim.fn.readfile(moved)[1] == "new", "the server's edit is saved with the file")
+assert(#vim.lsp.get_clients({ bufnr = buf }) == 1 and vim.fn.bufnr(source) == -1)
+vim.lsp.enable("mover", false)
 vim.fn.delete(dir, "rf")
-print "PASS: real Oil/Snacks rename hooks apply native import edits before renaming and notify afterward; unsupported clients are skipped"
+print "PASS: real Oil/Snacks rename hooks apply native import edits before renaming and notify afterward; unsupported clients are skipped; moved buffers reattach"

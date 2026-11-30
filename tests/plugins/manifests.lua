@@ -32,17 +32,24 @@ for _, name in ipairs({
     "gitsigns.nvim",
     "quarto-nvim",
 }) do
-    assert(spec.plugins[name], name .. " was not registered by its category manifest")
+    assert(spec.plugins[name], name .. " was not imported from its category directory")
+end
+-- Every plugin directory must be imported, and no spec may sit outside one.
+local imported = {}
+for _, entry in ipairs(specs) do
+    imported[entry.import] = true
+end
+for name, kind in vim.fs.dir(root .. "/lua/plugins") do
+    assert(kind == "directory", name .. " belongs in a category directory under lua/plugins")
+    assert(imported["plugins." .. name], "config.lazy does not import plugins." .. name)
 end
 for _, name in ipairs({ "neotest", "neotest-python", "nvim-nio" }) do
     assert(not spec.plugins[name], name .. " must not be registered")
 end
 assert(not spec.plugins["claudecode.nvim"], "Claude Code must not be registered")
 assert(vim.tbl_contains(spec.plugins["nvim-treesitter"].opts.ensure_installed, "rust"))
-assert(type(require "editor.lsp.rename") == "function")
-assert(type(require("editor.lsp.signature").setup) == "function")
 assert(spec.plugins["theme-picker"] and vim.fn.isdirectory(spec.plugins["theme-picker"].dir) == 1)
 assert(spec.plugins["theme-picker"].priority > spec.plugins["snacks.nvim"].priority)
 assert(spec.plugins["snacks.nvim"].lazy == false, "Snacks must register first-buffer hooks at startup")
 assert(not spec.plugins["luvit-meta"], "LuaLS supplies the luv addon")
-print "PASS: complete Lazy spec tree parses; both LSP helpers remain loadable"
+print "PASS: complete Lazy spec tree parses; every plugin directory is imported"

@@ -21,14 +21,10 @@ return {
 
             local exclude_fts = {
                 "help",
-                "alpha",
-                "dashboard",
                 "snacks_picker_list",
                 "Trouble",
                 "lazy",
                 "mason",
-                "toggleterm",
-                "spectre_panel",
             }
             local exclude_bts = { "terminal", "nofile", "prompt", "quickfix", "notify" }
 

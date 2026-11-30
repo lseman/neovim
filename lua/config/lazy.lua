@@ -1,14 +1,8 @@
--- Load category manifests explicitly; never scan their helper modules.
-local categories = { "ui", "editor", "navigation", "lsp", "git", "notebooks" }
+-- lazy.nvim imports every module in these directories as a plugin spec.
+-- Keep helper modules elsewhere.
 local specs = {}
-for _, category in ipairs(categories) do
-    local module = "plugins." .. category
-    specs[#specs + 1] = {
-        name = module,
-        import = function()
-            return require(module)
-        end,
-    }
+for _, category in ipairs({ "ui", "editor", "navigation", "lsp", "git", "notebooks" }) do
+    specs[#specs + 1] = { import = "plugins." .. category }
 end
 
 require("lazy").setup({
@@ -25,8 +19,10 @@ require("lazy").setup({
         border = require("config.ui").border,
     },
     checker = {
-        enabled = true,
-        notify = false,
+        enabled = false, -- Check for updates on demand with :Lazy check.
+    },
+    rocks = {
+        enabled = false, -- No plugin here needs luarocks.
     },
     change_detection = {
         enabled = true,

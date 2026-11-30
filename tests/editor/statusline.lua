@@ -62,10 +62,7 @@ assert(
     "redraws must do no discovery, environment copying, or Python RPC"
 )
 vim.g.statusline_winid = win_a
-assert(
-    status.environment() == " .venv" and require("config.env").status() == " .venv",
-    "inactive windows use their own cached environment"
-)
+assert(status.environment() == " .venv", "inactive windows use their own cached environment")
 vim.g.statusline_winid = nil
 
 local before = discoveries

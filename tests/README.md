@@ -11,9 +11,9 @@ MOLTEN_PYTHON=/path/to/python MOLTEN_KERNEL=python3 tests/run --molten
 
 | Directory | Coverage |
 | --- | --- |
-| `editor/` | Editing, formatting, roots, mappings/reload, LSP actions/capabilities/file operations, tools/install planning, content resource guards/recovery, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, and appearance |
-| `features/` | Dashboard, cheatsheet, snippets, Python execution, project/source context, notebooks/kernels/progress, preview lifecycle, and Oil Git status |
-| `plugins/` | Complete Lazy specification graph and the pinned Blink capability contract |
+| `editor/` | Editing, save-time trimming, cursor restore, clipboard selection, formatting, roots, mappings/reload, LSP actions/capabilities/file operations, tools/install planning, content resource guards/recovery, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, and appearance |
+| `features/` | Dashboard, cheatsheet, snippets, Python execution, project/source context, notebooks/kernels/progress, preview lifecycle, explorer sidebar and drag and drop, automatic workspace restore, and Oil Git status |
+| `plugins/` | Complete Lazy specification graph, plugin directory imports, and the pinned Blink capability contract |
 | `theme-picker/` | Selection, persistence, preview/cancellation, background palette sampling, disk caches, invalidation, and process races |
 | `integration/` | Real startup/reload, completion triggers, Harpoon, and Molten/Jupyter smoke tests plus their provisioning harnesses |
 

@@ -204,42 +204,18 @@ return {
                 desc = "Toggle RenderMarkdown",
             })
 
-            -- Detect jupytext/quarto notebook markdown (YAML frontmatter with jupytext/jupyter keys)
-            local function is_jupytext_notebook(bufnr)
-                local n = math.min(160, vim.api.nvim_buf_line_count(bufnr))
-                if n <= 0 then
-                    return false
-                end
-                local lines = vim.api.nvim_buf_get_lines(bufnr, 0, n, false)
-                if not (lines[1] or ""):match "^%s*%-%-%-%s*$" then
-                    return false
-                end
-                local text = table.concat(lines, "\n")
-                return text:match "\njupytext:%s*\n" ~= nil or text:match "\njupyter:%s*\n" ~= nil
-            end
-
             vim.api.nvim_create_autocmd("FileType", {
                 group = vim.api.nvim_create_augroup("RenderMarkdownBufferOpts", {
                     clear = true,
                 }),
                 pattern = { "markdown", "quarto", "qmd" },
-                callback = function(ev)
+                -- Wrapping and spelling come from the prose autocommand in config.autocmds.
+                callback = function()
                     local set = vim.opt_local
-                    set.spell = true
                     set.spelllang = "en_us"
                     set.textwidth = 80
                     set.conceallevel = 2
-                    set.wrap = true
-                    set.linebreak = true
                     require("render-markdown").buf_enable()
-                    vim.keymap.set("n", "j", "v:count == 0 ? 'gj' : 'j'", {
-                        expr = true,
-                        buffer = ev.buf,
-                    })
-                    vim.keymap.set("n", "k", "v:count == 0 ? 'gk' : 'k'", {
-                        expr = true,
-                        buffer = ev.buf,
-                    })
                 end,
                 desc = "Markdown buffer UX",
             })

@@ -96,7 +96,7 @@ function M.setup(map)
 
     map(
         "n",
-        "<leader>qg",
+        "<leader>xg",
         function()
             Snacks.picker.grep({
                 cwd = require("editor.root").get(),
@@ -113,7 +113,7 @@ function M.setup(map)
 
     map(
         "n",
-        "<leader>qd",
+        "<leader>xd",
         function()
             vim.diagnostic.setqflist({
                 open = true,
@@ -142,20 +142,6 @@ function M.setup(map)
     map("n", "[l", function()
         vim.cmd.lprev({ count = vim.v.count1 })
     end, { desc = "Previous location" })
-
-    -- ── Diagnostics ───────────────────────────────────────────────────────
-
-    map("n", "<leader>cd", function()
-        Snacks.picker.diagnostics()
-    end, { desc = "Diagnostics (buffer)" })
-
-    map("n", "<leader>cn", function()
-        vim.diagnostic.jump({ count = 1 })
-    end, { desc = "Next diagnostic" })
-
-    map("n", "<leader>cp", function()
-        vim.diagnostic.jump({ count = -1 })
-    end, { desc = "Previous diagnostic" })
 end
 
 return M

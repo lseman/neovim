@@ -3,8 +3,9 @@ if vim.fn.has "nvim-0.12" == 0 then
     return
 end
 
--- Disable Neovim's built-in directory buffer to avoid conflicts with oil.nvim
+-- oil.nvim owns directory buffers: disable Neovim's directory plugin and netrw.
 vim.g.loaded_nvim_dir_plugin = 1
+vim.g.loaded_netrwPlugin = 1
 
 if vim.loader then
     vim.loader.enable()

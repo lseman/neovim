@@ -41,7 +41,7 @@ end
 return {
     {
         "stevearc/oil.nvim",
-        event = "VeryLazy",
+        lazy = false, -- Must be loaded before a startup directory buffer is read.
         dependencies = { "nvim-tree/nvim-web-devicons" },
         keys = {
             {
@@ -57,13 +57,6 @@ return {
                     require("oil").open(vim.fn.getcwd())
                 end,
                 desc = "Open oil in nvim's working directory",
-            },
-            {
-                "<c-up>",
-                function()
-                    require("oil").open(vim.fn.getcwd())
-                end,
-                desc = "Open oil in cwd",
             },
             {
                 "\\",

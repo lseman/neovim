@@ -39,7 +39,7 @@ return {
                     right = "",
                 },
                 disabled_filetypes = {
-                    statusline = { "snacks_picker_list", "alpha", "dashboard", "toggleterm" },
+                    statusline = { "snacks_picker_list" },
                     winbar = {},
                 },
                 always_divide_middle = true,
@@ -135,7 +135,7 @@ return {
                 lualine_z = { "tabs" },
             },
 
-            extensions = { "toggleterm", "quickfix" },
+            extensions = { "quickfix" },
         })
     end,
 }

@@ -14,21 +14,33 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;.</code> | Toggle Scratch Buffer | global |
 | <code>&lt;leader&gt;/</code> | Toggle line comment | global |
 | <code>&lt;leader&gt;:</code> | Command History | global |
+| <code>&lt;leader&gt;QE</code> | Quarto: Update preview | global |
+| <code>&lt;leader&gt;QN</code> | Quarto: Previous Python code block | global |
+| <code>&lt;leader&gt;QP</code> | Quarto: Preview no watch | global |
+| <code>&lt;leader&gt;QR</code> | Quarto: Run above | global |
+| <code>&lt;leader&gt;Q[</code> | Quarto: Previous code block | global |
+| <code>&lt;leader&gt;Q]</code> | Quarto: Next code block | global |
+| <code>&lt;leader&gt;Qa</code> | Quarto: Activate LSP | global |
+| <code>&lt;leader&gt;Qal</code> | Quarto: Run all | global |
+| <code>&lt;leader&gt;Qc</code> | Quarto: Cell picker | global |
+| <code>&lt;leader&gt;Qe</code> | Quarto: Render | global |
+| <code>&lt;leader&gt;Ql</code> | Quarto: Run line | global |
+| <code>&lt;leader&gt;Qn</code> | Quarto: Next Python code block | global |
+| <code>&lt;leader&gt;Qp</code> | Quarto: Preview | global |
+| <code>&lt;leader&gt;Qr</code> | Quarto: Run cell | global |
 | <code>&lt;leader&gt;S</code> | Select Scratch Buffer | global |
 | <code>&lt;leader&gt;T</code> | Theme Picker | global |
 | <code>&lt;leader&gt;bD</code> | Close other buffers in tab | global |
 | <code>&lt;leader&gt;bd</code> | Close buffer | global |
 | <code>&lt;leader&gt;cR</code> | Rename File | global |
-| <code>&lt;leader&gt;cd</code> | Diagnostics (buffer) | global |
 | <code>&lt;leader&gt;ch</code> | Config health | global |
 | <code>&lt;leader&gt;cl</code> | LSP Definitions / references / ... (Trouble) | global |
-| <code>&lt;leader&gt;cn</code> | Next diagnostic | global |
-| <code>&lt;leader&gt;cp</code> | Previous diagnostic | global |
 | <code>&lt;leader&gt;cs</code> | Symbols (Trouble) | global |
 | <code>&lt;leader&gt;cw</code> | Open oil in nvim's working directory | global |
 | <code>&lt;leader&gt;dl</code> | Line diagnostics | global |
 | <code>&lt;leader&gt;e</code> | File Explorer | global |
 | <code>&lt;leader&gt;fB</code> | All Buffers | global |
+| <code>&lt;leader&gt;fC</code> | Config Files | global |
 | <code>&lt;leader&gt;fF</code> | Find Files (cwd) | global |
 | <code>&lt;leader&gt;fG</code> | Git Files | global |
 | <code>&lt;leader&gt;fS</code> | Workspace Symbols | global |
@@ -37,7 +49,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;fc</code> | Open keymap cheatsheet | global |
 | <code>&lt;leader&gt;fd</code> | Diagnostics | global |
 | <code>&lt;leader&gt;ff</code> | Find Files | global |
-| <code>&lt;leader&gt;fg</code> | Grep (project) | global |
 | <code>&lt;leader&gt;fh</code> | Help Pages | global |
 | <code>&lt;leader&gt;fk</code> | Keymaps | global |
 | <code>&lt;leader&gt;fm</code> | Format buffer (Conform) | global |
@@ -83,24 +94,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;pr</code> | Repeat last run | global |
 | <code>&lt;leader&gt;pt</code> | Toggle Python terminal | global |
 | <code>&lt;leader&gt;py</code> | Run Python file | global |
-| <code>&lt;leader&gt;qE</code> | Quarto: Update preview | global |
-| <code>&lt;leader&gt;qN</code> | Quarto: Previous Python code block | global |
-| <code>&lt;leader&gt;qP</code> | Quarto: Preview no watch | global |
 | <code>&lt;leader&gt;qQ</code> | Quit All | global |
-| <code>&lt;leader&gt;qR</code> | Quarto: Run above | global |
-| <code>&lt;leader&gt;q[</code> | Quarto: Previous code block | global |
-| <code>&lt;leader&gt;q]</code> | Quarto: Next code block | global |
-| <code>&lt;leader&gt;qa</code> | Quarto: Activate LSP | global |
-| <code>&lt;leader&gt;qal</code> | Quarto: Run all | global |
-| <code>&lt;leader&gt;qc</code> | Quarto: Cell picker | global |
-| <code>&lt;leader&gt;qd</code> | Diagnostics to quickfix | global |
-| <code>&lt;leader&gt;qe</code> | Quarto: Render | global |
-| <code>&lt;leader&gt;qg</code> | Grep to quickfix | global |
-| <code>&lt;leader&gt;ql</code> | Quarto: Run line | global |
-| <code>&lt;leader&gt;qn</code> | Quarto: Next Python code block | global |
-| <code>&lt;leader&gt;qp</code> | Quarto: Preview | global |
 | <code>&lt;leader&gt;qq</code> | Quit | global |
-| <code>&lt;leader&gt;qr</code> | Quarto: Run cell | global |
 | <code>&lt;leader&gt;rF</code> | Search and replace scratch | global |
 | <code>&lt;leader&gt;rw</code> | Replace word | global |
 | <code>&lt;leader&gt;s"</code> | Registers | global |
@@ -139,6 +134,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;xQ</code> | Quickfix List (Trouble) | global |
 | <code>&lt;leader&gt;xT</code> | Todo/Fix/Fixme (Trouble) | global |
 | <code>&lt;leader&gt;xX</code> | Buffer Diagnostics (Trouble) | global |
+| <code>&lt;leader&gt;xd</code> | Diagnostics to quickfix | global |
+| <code>&lt;leader&gt;xg</code> | Grep to quickfix | global |
 | <code>&lt;leader&gt;xt</code> | Todo (Trouble) | global |
 | <code>&lt;leader&gt;xx</code> | Diagnostics (Trouble) | global |
 | <code>&amp;</code> | :help &-default | global |
@@ -247,8 +244,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | Key | Description | Scope |
 | --- | --- | --- |
 | <code>&lt;leader&gt;/</code> | Toggle selection comment | global |
+| <code>&lt;leader&gt;Qv</code> | Quarto: Run selection | global |
 | <code>&lt;leader&gt;mc</code> | Evaluate visual selection | global |
-| <code>&lt;leader&gt;qv</code> | Quarto: Run selection | global |
 | <code>&lt;leader&gt;sR</code> | Search and replace selection | global |
 | <code>&lt;leader&gt;sw</code> | Word / Selection | global |
 | <code>#</code> | :help v_#-default | global |
@@ -284,8 +281,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 
 | Key | Description | Scope |
 | --- | --- | --- |
+| <code>&lt;leader&gt;Qv</code> | Quarto: Run selection | global |
 | <code>&lt;leader&gt;mc</code> | Evaluate visual selection | global |
-| <code>&lt;leader&gt;qv</code> | Quarto: Run selection | global |
 | <code>&lt;leader&gt;sR</code> | Search and replace selection | global |
 | <code>&lt;C-A&gt;</code> | Select all | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |

@@ -1,6 +1,11 @@
 return {
     "mistweaverco/kulala.nvim",
     ft = { "http", "rest" },
+    -- Kulala's package spec also loads it on every session restore, which here means
+    -- every folder start. Saved sessions never contain Kulala windows.
+    event = function()
+        return {}
+    end,
     keys = {
         {
             "<leader>kr",

@@ -34,6 +34,9 @@ local function read(file)
     then
         return nil
     end
+    if type(value.state) ~= "table" then
+        value.state = nil -- Optional extension data never invalidates a session.
+    end
     if value.version == 2 then
         if type(value.session) ~= "table" or not vim.islist(value.session) or #value.session == 0 then
             return nil
@@ -78,7 +81,7 @@ local function read_item(file)
     end
 end
 
-function M.write(root, snapshot)
+function M.write(root, snapshot, state)
     local metadata, name = location(root)
     local unique = metadata .. "." .. vim.fn.getpid() .. "." .. string.format("%.0f", vim.uv.hrtime())
     local temporary, bundle = unique .. ".vim", unique .. ".tmp"
@@ -97,6 +100,7 @@ function M.write(root, snapshot)
             branch = name,
             updated = os.time(),
             tabs = snapshot,
+            state = state,
             session = vim.fn.readfile(temporary),
         }
         assert(vim.fn.writefile({ vim.json.encode(data) }, bundle) == 0)

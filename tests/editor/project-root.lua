@@ -66,7 +66,7 @@ Snacks = {
 }
 local spec = require "plugins.ui.snacks"
 for _, key in ipairs(spec.keys) do
-    if key[1] == "<leader>ff" or key[1] == "<leader>fg" or key[1] == "<leader>ft" then
+    if key[1] == "<leader>ff" or key[1] == "<leader>sg" or key[1] == "<leader>ft" then
         key[2]()
     end
 end

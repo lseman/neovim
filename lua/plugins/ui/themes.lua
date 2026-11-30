@@ -5,7 +5,7 @@ return {
     dir = root .. "/local/theme-picker",
     lazy = false,
     priority = 1100,
-    dependencies = { { import = "plugins.ui.ayu" } },
+    dependencies = { "Shatur/neovim-ayu" },
     keys = {
         {
             "<leader>T",

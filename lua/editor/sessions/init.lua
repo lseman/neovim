@@ -3,6 +3,26 @@ local M = {}
 local api = vim.api
 local store = require "editor.sessions.store"
 local enabled, loading, workspace = true, false, nil
+local providers = {}
+
+--- Add extra state to saved sessions. `snapshot(root)` must return JSON-compatible
+--- data, which `User WorkspaceLoadPost` hands back as `data.state[name]`.
+function M.register(name, snapshot)
+    providers[name] = snapshot
+end
+
+local function extensions(root)
+    local state = {}
+    for name, snapshot in pairs(providers) do
+        local ok, value = pcall(snapshot, root)
+        if ok then
+            state[name] = value
+        else
+            vim.notify("Session state " .. name .. " was not saved: " .. tostring(value), vim.log.levels.WARN)
+        end
+    end
+    return state
+end
 
 function M.save(opts)
     opts = opts or {}
@@ -27,7 +47,7 @@ function M.save(opts)
         return false
     end
     local root = workspace or require("editor.root").get()
-    local ok, err = store.write(root, snapshot)
+    local ok, err = store.write(root, snapshot, extensions(root))
     if not ok then
         vim.notify("Session save failed: " .. tostring(err), vim.log.levels.ERROR)
         return false
@@ -66,7 +86,10 @@ function M.load(opts)
         assert(restored, message)
         require("editor.tab_buffers").restore(item.metadata.tabs)
         workspace = item.metadata.root
-        api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPost" })
+        api.nvim_exec_autocmds("User", {
+            pattern = "WorkspaceLoadPost",
+            data = { state = item.metadata.state or {} },
+        })
     end)
     loading = false
     if not ok then
@@ -75,6 +98,30 @@ function M.load(opts)
     end
     enabled = true
     return true
+end
+
+function M.exists(root)
+    return store.find(root) ~= nil
+end
+
+--- Restore the saved session for `root`. Returns nil when there is none,
+--- false when restoring failed, and the session's metadata on success.
+function M.restore_workspace(root)
+    local item = store.find(root)
+    if not item then
+        return nil
+    end
+    return M.load({ item = item }) and item.metadata
+end
+
+--- Save future sessions under `root`, whichever file is opened first.
+function M.anchor(root)
+    workspace = root
+end
+
+--- Turn autosave off without a message; saving or loading explicitly re-enables it.
+function M.pause()
+    enabled = false
 end
 
 function M.select()
