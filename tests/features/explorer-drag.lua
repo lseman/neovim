@@ -40,6 +40,9 @@ lua(
     vim.opt.rtp:prepend(root)
     vim.opt.rtp:prepend(snacks)
     vim.o.columns, vim.o.lines, vim.o.mouse, vim.o.hidden = 120, 40, "a", true
+    -- Keep consecutive drags from counting as double clicks, which depends on timing
+    -- and, before Neovim 0.13, on where the previous drag ended.
+    vim.o.mousetime = 0
     _G.messages = {}
     require("snacks").setup({ picker = { enabled = true } })
     vim.notify = function(message) table.insert(messages, message) end
@@ -228,6 +231,15 @@ drag("", "alpha")
 vim.uv.sleep(200)
 assert(not asking() and exists "dirty.txt")
 assert(lua "return vim.api.nvim_get_mode().mode" == "n", "dragging must not leave a visual selection")
+
+-- Dragging right after clicking the same entry arrives as a double-click drag.
+lua "vim.o.mousetime = 5000"
+local again = cell "dirty.txt"
+mouse("press", again)
+mouse("release", again)
+drag("dirty.txt", "alpha")
+answer(false)
+assert(exists "dirty.txt")
 assert(#lua "return messages" == 0, vim.inspect(lua "return messages"))
 
 vim.fn.jobstop(child)

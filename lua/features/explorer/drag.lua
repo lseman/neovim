@@ -4,10 +4,16 @@
 local M = {}
 local api = vim.api
 local ns = api.nvim_create_namespace "ConfigExplorerDrag"
-local press = vim.keycode "<LeftMouse>"
-local motion = vim.keycode "<LeftDrag>"
-local release = vim.keycode "<LeftRelease>"
 local drag
+
+-- A press soon after another on the same cell arrives, with its drag and release,
+-- as a double or later click.
+local events = {}
+for _, clicks in ipairs({ "", "2-", "3-", "4-" }) do
+    events[vim.keycode("<" .. clicks .. "LeftMouse>")] = "press"
+    events[vim.keycode("<" .. clicks .. "LeftDrag>")] = "motion"
+    events[vim.keycode("<" .. clicks .. "LeftRelease>")] = "release"
+end
 
 -- The explorer and entry under the mouse, if it is over an explorer list.
 local function under_mouse()
@@ -116,8 +122,8 @@ local function drop(picker, paths, target)
 end
 
 -- Returning "" consumes the key, which keeps a drag from starting a selection.
-local function on_key(key)
-    if key == press then
+local function on_key(event)
+    if event == "press" then
         drag = nil
         local picker, item = under_mouse()
         if picker then
@@ -125,7 +131,7 @@ local function on_key(key)
             local movable = item and item.file ~= picker:cwd()
             drag = { picker = picker, item = movable and item or nil }
         end
-    elseif drag and key == motion then
+    elseif drag and event == "motion" then
         local state = drag
         if state.item then
             local target = destination()
@@ -138,7 +144,7 @@ local function on_key(key)
         end
         state.moved = true
         return ""
-    elseif drag and key == release then
+    elseif drag and event == "release" then
         local state = drag
         local target = state.paths and destination()
         drag = nil
@@ -158,12 +164,12 @@ end
 
 function M.setup()
     vim.on_key(function(key, typed)
-        local input = typed and typed ~= "" and typed or key
-        if input ~= press and input ~= motion and input ~= release then
+        local event = events[typed and typed ~= "" and typed or key]
+        if not event then
             return
         end
         -- Neovim removes a failing key listener, so report errors instead.
-        local ok, result = pcall(on_key, input)
+        local ok, result = pcall(on_key, event)
         if not ok then
             drag = nil
             vim.schedule(function()
