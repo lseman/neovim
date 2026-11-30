@@ -7,7 +7,7 @@ tests/run --startup
 MOLTEN_PYTHON=/path/to/python MOLTEN_KERNEL=python3 tests/run --molten
 ```
 
-`tests/run` executes each regression test in a separate headless Neovim process. State and caches use disposable directories; installed plugins remain in the normal data directory. Set `NVIM` to choose another Neovim binary. The checks need Neovim 0.12+, Git, Python 3, `/bin/sh`, and the locked test plugins.
+`tests/run` executes each regression test in a separate headless Neovim process. State and caches use disposable directories; installed plugins remain in the normal data directory. The startup check also links the checkout into a disposable config directory. Set `NVIM` to choose another Neovim binary. The checks need Neovim 0.12+, Git, Python 3, `/bin/sh`, and the locked test plugins.
 
 | Directory | Coverage |
 | --- | --- |

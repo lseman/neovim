@@ -15,6 +15,11 @@ case ${1:-} in
         done
         ;;
     --startup)
+        # lazy.nvim resets the runtimepath to stdpath("config"), so install the
+        # checkout under test there instead of relying on ~/.config/nvim.
+        mkdir -p "$scratch/config"
+        ln -s "$PWD" "$scratch/config/nvim"
+        export XDG_CONFIG_HOME="$scratch/config"
         export STARTUP_CHECK="tests/integration/startup.lua"
         "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
         export STARTUP_CHECK="tests/integration/completion.lua"
