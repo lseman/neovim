@@ -4,6 +4,9 @@ local function update_folds(bufnr)
     if not vim.api.nvim_buf_is_loaded(bufnr) or vim.bo[bufnr].buftype ~= "" then
         return
     end
+    if vim.b[bufnr].notebook_section_folds then
+        return
+    end
     local policy = require("editor.buffer").inspect(bufnr)
     if policy.restricted then
         return

@@ -2,7 +2,7 @@
 
 Generated from live Neovim mappings with `:KeymapsExport KEYMAPS.md`.
 
-This snapshot includes global mappings and the current buffer's mappings (filetype: `lua`).
+This snapshot includes global mappings and the current buffer's mappings (filetype: `notebook`).
 Lazy plugin shortcuts appear before loading; filetype-specific mappings appear when their buffer is open.
 
 ## Mode `n`
@@ -36,6 +36,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;bl</code> | Next buffer | global |
 | <code>&lt;leader&gt;bn</code> | New buffer | global |
 | <code>&lt;leader&gt;cS</code> | Workspace Symbols | global |
+| <code>&lt;leader&gt;ce</code> | Edit notebook cell | buffer |
 | <code>&lt;leader&gt;cf</code> | Format buffer (Conform) | global |
 | <code>&lt;leader&gt;cl</code> | LSP Definitions / references / ... (Trouble) | global |
 | <code>&lt;leader&gt;co</code> | Jump to Context & Center | global |
@@ -62,15 +63,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;gd</code> | Git Diff (Hunks) | global |
 | <code>&lt;leader&gt;gf</code> | Git Log File | global |
 | <code>&lt;leader&gt;gg</code> | Lazygit | global |
-| <code>&lt;leader&gt;ghD</code> | Gitsigns: Diff This ~ | buffer |
-| <code>&lt;leader&gt;ghR</code> | Gitsigns: Reset Buffer | buffer |
-| <code>&lt;leader&gt;ghS</code> | Gitsigns: Stage Buffer | buffer |
-| <code>&lt;leader&gt;ghb</code> | Gitsigns: Blame Line (full) | buffer |
-| <code>&lt;leader&gt;ghd</code> | Gitsigns: Diff This | buffer |
-| <code>&lt;leader&gt;ghp</code> | Gitsigns: Preview Hunk Inline | buffer |
-| <code>&lt;leader&gt;ghr</code> | Gitsigns: Reset Hunk | buffer |
-| <code>&lt;leader&gt;ghs</code> | Gitsigns: Stage Hunk | buffer |
-| <code>&lt;leader&gt;ghu</code> | Gitsigns: Undo Stage Hunk | buffer |
 | <code>&lt;leader&gt;gl</code> | Git Log | global |
 | <code>&lt;leader&gt;go</code> | Git Browse (line/repo) | global |
 | <code>&lt;leader&gt;gs</code> | Git Status | global |
@@ -85,6 +77,31 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;lc</code> | Clear Active Progress | global |
 | <code>&lt;leader&gt;lh</code> | Fidget History | global |
 | <code>&lt;leader&gt;lp</code> | Toggle LSP Progress HUD | global |
+| <code>&lt;leader&gt;m?</code> | Notebook actions | buffer |
+| <code>&lt;leader&gt;mU</code> | Redo notebook edit | buffer |
+| <code>&lt;leader&gt;ma</code> | Run all notebook cells | buffer |
+| <code>&lt;leader&gt;mcD</code> | Duplicate notebook cell | buffer |
+| <code>&lt;leader&gt;mca</code> | Insert notebook cell above | buffer |
+| <code>&lt;leader&gt;mcb</code> | Insert notebook cell below | buffer |
+| <code>&lt;leader&gt;mcd</code> | Delete notebook cell | buffer |
+| <code>&lt;leader&gt;mcj</code> | Move notebook cell down | buffer |
+| <code>&lt;leader&gt;mck</code> | Move notebook cell up | buffer |
+| <code>&lt;leader&gt;mcm</code> | Merge with next notebook cell | buffer |
+| <code>&lt;leader&gt;mcs</code> | Split notebook cell at cursor | buffer |
+| <code>&lt;leader&gt;mct</code> | Change notebook cell type | buffer |
+| <code>&lt;leader&gt;mki</code> | Start notebook kernel | buffer |
+| <code>&lt;leader&gt;mkp</code> | Pick notebook kernel | buffer |
+| <code>&lt;leader&gt;mkr</code> | Restart notebook kernel | buffer |
+| <code>&lt;leader&gt;mks</code> | Stop notebook kernel | buffer |
+| <code>&lt;leader&gt;mkx</code> | Interrupt notebook kernel | buffer |
+| <code>&lt;leader&gt;mn</code> | Notebook outline | buffer |
+| <code>&lt;leader&gt;moc</code> | Clear notebook cell output | buffer |
+| <code>&lt;leader&gt;moe</code> | Toggle full notebook cell output | buffer |
+| <code>&lt;leader&gt;moi</code> | Show notebook image | buffer |
+| <code>&lt;leader&gt;moo</code> | Toggle notebook cell output | buffer |
+| <code>&lt;leader&gt;mot</code> | Inspect notebook table | buffer |
+| <code>&lt;leader&gt;mr</code> | Run current notebook cell | buffer |
+| <code>&lt;leader&gt;mu</code> | Undo notebook edit | buffer |
 | <code>&lt;leader&gt;nd</code> | Dismiss all notifications | global |
 | <code>&lt;leader&gt;nh</code> | Notification History | global |
 | <code>&lt;leader&gt;nn</code> | Notifications | global |
@@ -119,9 +136,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;tn</code> | New tab | global |
 | <code>&lt;leader&gt;to</code> | Close other tabs | global |
 | <code>&lt;leader&gt;u/</code> | Clear Search Highlight | global |
-| <code>&lt;leader&gt;uB</code> | Gitsigns: Toggle Line Blame | buffer |
 | <code>&lt;leader&gt;uC</code> | Colorschemes | global |
-| <code>&lt;leader&gt;uD</code> | Gitsigns: Toggle Show Deleted | buffer |
 | <code>&lt;leader&gt;uL</code> | Toggle Relative Number | global |
 | <code>&lt;leader&gt;uM</code> | Refresh Mini Map | global |
 | <code>&lt;leader&gt;uP</code> | Toggle Profiler | global |
@@ -166,6 +181,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;C-G&gt;</code> | Lazygit | global |
 | <code>&lt;C-L&gt;</code> | :help CTRL-L-default | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
+| <code>&lt;C-R&gt;</code> | Redo notebook edit | buffer |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
 | <code>&lt;C-S-N&gt;</code> | Harpoon: Next | global |
 | <code>&lt;C-S-P&gt;</code> | Harpoon: Previous | global |
@@ -177,15 +193,21 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;C-W&gt;&lt;C-D&gt;</code> | Show diagnostics under the cursor | global |
 | <code>&lt;C-W&gt;d</code> | Show diagnostics under the cursor | global |
 | <code>&lt;C-Z&gt;</code> | Undo | global |
+| <code>&lt;CR&gt;</code> | Edit notebook cell | buffer |
 | <code>&lt;Down&gt;</code> | Down | global |
 | <code>&lt;F2&gt;</code> | Harpoon: Add file | global |
 | <code>&lt;F3&gt;</code> | Harpoon: Remove current | global |
 | <code>&lt;F4&gt;</code> | Harpoon: List | global |
+| <code>&lt;F5&gt;</code> | Run current cell (F5) | buffer |
 | <code>&lt;F5&gt;</code> | Run current cell (F5) | global |
+| <code>&lt;F6&gt;</code> | Run all cells (F6) | buffer |
 | <code>&lt;F6&gt;</code> | Run all cells (F6) | global |
+| <code>&lt;F7&gt;</code> | Next cell (F7) | buffer |
 | <code>&lt;F7&gt;</code> | Next cell (F7) | global |
+| <code>&lt;F8&gt;</code> | Previous cell (F8) | buffer |
 | <code>&lt;F8&gt;</code> | Previous cell (F8) | global |
 | <code>&lt;F9&gt;</code> | Show code actions | global |
+| <code>&lt;S-CR&gt;</code> | Run notebook cell and advance | buffer |
 | <code>&lt;S-Tab&gt;</code> | Previous buffer | global |
 | <code>&lt;Tab&gt;</code> | Next buffer | global |
 | <code>&lt;Up&gt;</code> | Up | global |
@@ -204,7 +226,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>[T</code> | :trewind | global |
 | <code>[a</code> | :previous | global |
 | <code>[b</code> | :bprevious | global |
-| <code>[c</code> | Gitsigns: Prev Hunk | buffer |
+| <code>[c</code> | Previous notebook cell | buffer |
 | <code>[d</code> | Previous diagnostic | global |
 | <code>[e</code> | Previous error | global |
 | <code>[l</code> | Previous location | global |
@@ -223,7 +245,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>]T</code> | :tlast | global |
 | <code>]a</code> | :next | global |
 | <code>]b</code> | :bnext | global |
-| <code>]c</code> | Gitsigns: Next Hunk | buffer |
+| <code>]c</code> | Next notebook cell | buffer |
 | <code>]d</code> | Next diagnostic | global |
 | <code>]e</code> | Next error | global |
 | <code>]l</code> | Next location | global |
@@ -242,12 +264,15 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>j</code> | Down | global |
 | <code>k</code> | Up | global |
 | <code>s</code> | Flash Jump | global |
+| <code>u</code> | Undo notebook edit | buffer |
 
 ## Mode `i`
 
 | Key | Description | Scope |
 | --- | --- | --- |
 | <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-J&gt;</code> | Jump back in snippet | global |
+| <code>&lt;C-K&gt;</code> | Expand or jump snippet | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
 | <code>&lt;C-S-Z&gt;</code> | Redo | global |
@@ -267,8 +292,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | Key | Description | Scope |
 | --- | --- | --- |
 | <code>&lt;leader&gt;/</code> | Toggle selection comment | global |
-| <code>&lt;leader&gt;ghr</code> | Gitsigns: Reset Selection | buffer |
-| <code>&lt;leader&gt;ghs</code> | Gitsigns: Stage Selection | buffer |
 | <code>&lt;leader&gt;rR</code> | Search and replace selection | global |
 | <code>&lt;leader&gt;sw</code> | Word / Selection | global |
 | <code>#</code> | :help v_#-default | global |
@@ -299,7 +322,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
-| <code>ih</code> | Gitsigns: GitSigns Hunk | buffer |
 | <code>in</code> | Select child (inner) node | global |
 | <code>j</code> | Down | global |
 | <code>k</code> | Up | global |
@@ -309,11 +331,11 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 
 | Key | Description | Scope |
 | --- | --- | --- |
-| <code>&lt;leader&gt;ghr</code> | Gitsigns: Reset Selection | buffer |
-| <code>&lt;leader&gt;ghs</code> | Gitsigns: Stage Selection | buffer |
 | <code>&lt;leader&gt;rR</code> | Search and replace selection | global |
 | <code>&lt;C-A&gt;</code> | Select all | global |
 | <code>&lt;C-C&gt;</code> | Copy selection | global |
+| <code>&lt;C-J&gt;</code> | Jump back in snippet | global |
+| <code>&lt;C-K&gt;</code> | Expand or jump snippet | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
 | <code>&lt;C-S&gt;</code> | Save file | global |
@@ -333,7 +355,6 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>gc</code> | Comment textobject | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
-| <code>ih</code> | Gitsigns: GitSigns Hunk | buffer |
 | <code>in</code> | Select child (inner) node | global |
 | <code>r</code> | Remote Flash | global |
 | <code>s</code> | Flash Jump | global |

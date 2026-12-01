@@ -25,6 +25,8 @@ return {
                 top_pad = 0,
                 bottom_pad = 0,
             },
+            -- Native notebook display math uses explicit Snacks image placements.
+            overrides = { filetype = { notebook = { latex = { block = false } } } },
             anti_conceal = {
                 enabled = true, -- reveal raw syntax on the cursor line while editing
             },

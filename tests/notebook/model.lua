@@ -65,6 +65,16 @@ assert(text:find("# Heading", 1, true) and text:find("$$x^2$$", 1, true))
 assert(text:find("````python", 1, true), "embedded fences cannot break the code cell")
 assert(text:find("![Notebook image]", 1, true) and #vim.fn.glob(temp .. "/images/*.png", false, true) == 1)
 assert(render.cell_at(spans, spans[2].source) == 2)
+local original_hash, hashes = vim.fn.sha256, 0
+vim.fn.sha256 = function(...)
+    hashes = hashes + 1
+    return original_hash(...)
+end
+output.apply(doc, 2, "stream", { name = "stdout", text = "more output after the image" })
+lines, spans = render.build(doc, {}, { cache = temp .. "/images" })
+vim.fn.sha256 = original_hash
+assert(hashes == 0, "new text after an existing image must not rehash its unchanged MIME data")
+
 local api = vim.api
 local buf = api.nvim_get_current_buf()
 render.apply(buf, lines)

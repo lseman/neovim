@@ -49,7 +49,12 @@ checks `:NotebookOpen`, direct `.ipynb` reads, and renderer attachment without e
 The image regression uses the real Snacks conversion/placement implementation,
 emulating only terminal capabilities and capturing graphics requests. It checks
 inline grids remain stable across status updates and that cleared outputs remove
-their placements. Set `NOTEBOOK_TEST_VENV=/path/to/.venv` for the kernel smoke
+their placements, and that cursor motion does not update unchanged images.
+Notebook checks also cover cell-cache invalidation, streaming controls and colors,
+and actual display-equation conversion when Tectonic/pdfLaTeX and ImageMagick are installed.
+Run `nvim --headless -u NONE -i NONE -l tests/benchmarks/notebook.lua` for the
+1,000-cell rendering benchmark; timings include projection assembly and exclude
+terminal drawing; the separate buffer-patch measurement includes diffing. Set `NOTEBOOK_TEST_VENV=/path/to/.venv` for the kernel smoke
 test to also check NumPy imports and Matplotlib PNG output in that environment.
 
 Refresh that Python lockfile with:
@@ -65,3 +70,32 @@ nvim --headless -u NONE -i NONE -l tests/integration/harpoon-root.lua
 ```
 
 StyLua uses the shared LuaJIT configuration. If installing it through Cargo, use `cargo install stylua --locked --version 2.3.1 --features luajit`.
+
+Notebook output/table checks also cover temporary collapse/expansion, preservation
+of data and cursors in multiple windows, independent output clearing and saving,
+full read-only table inspection, and inspector cleanup. HTML table fixtures
+include deterministic pandas 3.1.2 MultiIndex and Styler output; these tests do
+not require pandas. The kernel and startup checks exercise live HTML display,
+real image restoration after output expansion, and table inspection with the
+complete configuration loaded.
+
+Cell workflow regressions cover transaction history, stable editor identity after
+moves and undo, unique cell IDs, split/merge/type conversion, guarded dirty
+editors, contextual action selection, empty notebooks, and modified-state
+restoration across saves. Execution-status tests check timer cleanup, queue
+positions, cell decorations, and stale-result hints. The real-kernel smoke test
+also checks applying an unsaved editor with run-and-advance, focus preservation,
+structural guards during execution, and display-ID updates after moving a cell.
+Startup checks exercise the source Shift+Enter mapping, action picker, notebook
+undo, and editor rebinding after a native reload with the full config loaded.
+
+Recovery regressions spawn isolated Neovim processes, wait for automatic draft
+checkpoints, then kill the producer to simulate a crash. They verify model and
+unapplied-editor recovery, cursor/output/section preferences, no kernel startup,
+private permissions, exclusion of live writers, save/explicit-discard cleanup,
+immutable snapshot reuse while typing, external-change comparisons, and safe
+exports. All files and checkpoints stay under temporary test directories.
+Outline tests cover fenced/math examples, setext headings, saved errors, running
+filters, jumps into folded cells, per-window folds during output growth, and
+restoring ordinary-buffer fold options. Startup checks cover the actual config's
+fold policy alongside notebook-owned section folds.

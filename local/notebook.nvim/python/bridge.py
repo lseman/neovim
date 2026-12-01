@@ -10,10 +10,12 @@ import argparse
 import json
 import os
 import queue
+import shutil
 import signal
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +49,7 @@ def run(
     manager = KernelManager(kernel_name=kernel)
     client = None
     active: dict[str, Any] | None = None
+    query = None
     try:
         if "ipykernel_launcher" in manager.kernel_spec.argv:
             # Notebook figures must be MIME output, not separate GUI windows.
@@ -78,7 +81,11 @@ def run(
                 + os.environ.get("PATH", ""),
             )
             manager.kernel_spec.env = env
-        interpreter = manager.format_kernel_cmd()[0]
+        executable = manager.format_kernel_cmd()[0]
+        interpreter = (
+            shutil.which(executable, path=manager.kernel_spec.env.get("PATH"))
+            or executable
+        )
         manager.start_kernel(
             cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
@@ -118,12 +125,20 @@ def run(
                         )
                         active = {"id": request_id, "msg_id": msg_id}
                         emit("started", id=request_id)
+                elif op in {"complete", "inspect"}:
+                    request_id = command.get("id")
+                    if active or query or not isinstance(command.get("code"), str):
+                        emit("intelligence", id=request_id)
+                    else:
+                        msg_id = getattr(client, op)(command["code"], command["cursor"])
+                        query = (msg_id, request_id, time.monotonic() + 1)
                 elif op == "interrupt":
                     manager.interrupt_kernel()
                 elif op == "restart":
                     if active:
                         emit("cancelled", id=active["id"])
                     active = None
+                    query = None
                     manager.restart_kernel(now=True)
                     client.wait_for_ready(timeout=timeout)
                     emit(
@@ -139,6 +154,17 @@ def run(
                     emit("error", message=f"unknown operation: {op}")
             if not manager.is_alive():
                 raise RuntimeError("Jupyter kernel exited unexpectedly")
+            if query and time.monotonic() >= query[2]:
+                emit("intelligence", id=query[1])
+                query = None
+            for _ in range(16):
+                try:
+                    reply = client.get_shell_msg(timeout=0)
+                except queue.Empty:
+                    break
+                if query and reply.get("parent_header", {}).get("msg_id") == query[0]:
+                    emit("intelligence", id=query[1], content=reply["content"])
+                    query = None
             try:
                 message = client.get_iopub_msg(timeout=0.02)
             except queue.Empty:
@@ -163,11 +189,6 @@ def run(
                 "update_display_data",
             }:
                 emit("message", id=request_id, type=kind, content=content)
-            # Drain shell replies so long sessions do not accumulate them.
-            try:
-                client.get_shell_msg(timeout=0)
-            except queue.Empty:
-                pass
     finally:
         try:
             if manager.has_kernel:
@@ -180,7 +201,8 @@ def run(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--kernel", default="python3")
-    parser.add_argument("--cwd", required=True)
+    parser.add_argument("--cwd", default=os.getcwd())
+    parser.add_argument("--list-kernels", action="store_true")
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--kernel-python")
     args = parser.parse_args()
@@ -191,7 +213,21 @@ def main() -> int:
 
     signal.signal(signal.SIGTERM, terminate)
     try:
-        run(args.kernel, args.cwd, args.timeout, args.kernel_python)
+        if args.list_kernels:
+            from jupyter_client import KernelManager
+            from jupyter_client.kernelspec import KernelSpecManager
+
+            specs = KernelSpecManager().get_all_specs()
+            for name, entry in specs.items():
+                manager = KernelManager(kernel_name=name)
+                executable = manager.format_kernel_cmd()[0]
+                entry["interpreter"] = (
+                    shutil.which(executable, path=manager.kernel_spec.env.get("PATH"))
+                    or executable
+                )
+            print(json.dumps(specs))
+        else:
+            run(args.kernel, args.cwd, args.timeout, args.kernel_python)
     except KeyboardInterrupt:
         return 0
     except Exception as exc:  # noqa: BLE001 - process boundary reports failure to Lua.

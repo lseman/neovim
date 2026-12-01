@@ -77,6 +77,47 @@ kernels use the nearest project environment automatically; `:NotebookInfo`
 shows the selected interpreter. Markdown, math, and images use the native
 notebook view, render-markdown, and Snacks image placements.
 
+Notebook output controls are buffer-local: Space `moo` toggles the selected
+cell's output, Space `moe` toggles preview limits, Space `mot` opens a full saved
+HTML table in a read-only split, and Space `moc` clears cell output. The commands
+are `:NotebookOutputToggle[!]` (bang applies to all cells),
+`:NotebookOutputExpand`, `:NotebookOutputLimit`, `:NotebookTable [number]`, and
+`:NotebookOutputClear`. Visibility changes never alter notebook data. Clearing
+output marks the notebook as modified and requires saving. DataFrame table
+previews are bounded; the full table view includes all values in the saved HTML,
+including row labels and merged headers. Use `zH`/`zL` to scroll horizontally and
+`q` to close the table split. Kernels are not started to render or inspect tables.
+
+
+Enter edits the selected cell in the notebook view. Shift+Enter applies the
+current source editor, runs a code cell, and advances without stealing focus
+when execution finishes; Markdown cells simply advance. Space `m?` opens the
+notebook action picker. Space `mc` groups cell insertion, deletion, duplication,
+movement, split/merge, and type conversion. `u`/Ctrl-R in the rendered view (or
+Space `mu`/`mU`) undo/redo notebook edits, including source commits and output
+clearing; source editors retain native text undo. Structural operations require
+idle execution and applied source edits. Editors follow cell identity across
+moves, and undo does not rewind the kernel's namespace. Selected/running/error
+markers, elapsed time, queue positions, and conservative stale-result hints make
+execution state visible without changing saved metadata.
+
+Notebook recovery checkpoints model changes and unapplied source-editor text
+under `stdpath("state")/notebook.nvim`; it never writes the original file or
+starts a kernel. A single inactive draft restores automatically when the base
+notebook is unchanged. Concurrent live editors are excluded. Conflicts and
+multiple drafts are handled through `:NotebookRecover`,
+`:NotebookRecoveryDiff`, and `:NotebookRecoveryExport [path]`; exports refuse to
+overwrite existing files. `:NotebookRecoveryDiscard` removes a selected inactive
+draft. `:NotebookReload!` explicitly discards current changes and their
+checkpoint. Cursor/source-editor position, collapsed outputs, and logical section
+folds persist across reopenings.
+
+Space `mn` opens the notebook outline. `:NotebookOutline` accepts `headings`,
+`errors`, and `running` filters; error navigation reveals its output.
+`:NotebookFoldSection` / `:NotebookUnfoldSection` fold whole Markdown sections
+across following code cells. Folding stays window-local and its options are
+restored when leaving the notebook.
+
 ## LSP, selection, and navigation
 
 LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Neovim's `grn`, `gra`, `grr`, `gri`, `grt`, and `grx` defaults are removed so that `gr` (references) responds immediately; use `<leader>rn`, `<leader>ca`, `gr`, `gI`, `<leader>D`, and `<leader>cx` (code lens). Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.

@@ -48,31 +48,46 @@ local function place(buf)
     state.mode = "inline"
     local remaining = vim.tbl_extend("force", {}, state.placements)
     local counts = {}
-    for _, entry in ipairs(state.entries) do
-        counts[entry.src] = (counts[entry.src] or 0) + 1
-        local key = entry.src .. ":" .. counts[entry.src]
-        local placement = state.placements[key]
-        if placement and not placement.closed and not live_marks(buf, placement, image.placement.ns) then
-            placement:close()
+    for _, original in ipairs(state.entries) do
+        local entry = original
+        if entry.math then
+            local ok, src = pcall(require("notebook.math").source, buf, entry.math)
+            entry = ok and src and vim.tbl_extend("force", {}, entry, { src = src }) or nil
         end
-        if not placement or placement.closed then
-            placement = image.placement.new(buf, entry.src, {
-                pos = { entry.row, entry.col or 0 },
-                range = { entry.row, entry.col or 0, entry.row, entry.finish },
-                inline = true,
-                conceal = true,
-                auto_resize = true,
-                max_width = state.options.image_max_width or 80,
-                max_height = state.options.image_max_height or 30,
-            })
-            state.placements[key] = placement
-        else
-            placement.opts.pos = { entry.row, entry.col or 0 }
-            placement.opts.range = { entry.row, entry.col or 0, entry.row, entry.finish }
-            placement:show()
-            placement:update()
+        if entry then
+            counts[entry.src] = (counts[entry.src] or 0) + 1
+            local key = entry.src .. ":" .. counts[entry.src]
+            local placement = state.placements[key]
+            if placement and not placement.closed and not live_marks(buf, placement, image.placement.ns) then
+                placement:close()
+            end
+            if not placement or placement.closed then
+                placement = image.placement.new(buf, entry.src, {
+                    pos = { entry.row, entry.col or 0 },
+                    range = { entry.row, entry.col or 0, entry.end_row or entry.row, entry.finish },
+                    type = entry.math and "math" or "image",
+                    inline = true,
+                    conceal = true,
+                    auto_resize = true,
+                    max_width = state.options.image_max_width or 80,
+                    max_height = state.options.image_max_height or 30,
+                })
+                state.placements[key] = placement
+            elseif
+                placement.opts.pos[1] ~= entry.row
+                or placement.opts.pos[2] ~= (entry.col or 0)
+                or not vim.deep_equal(
+                    placement.opts.range,
+                    { entry.row, entry.col or 0, entry.end_row or entry.row, entry.finish }
+                )
+            then
+                placement.opts.pos = { entry.row, entry.col or 0 }
+                placement.opts.range = { entry.row, entry.col or 0, entry.end_row or entry.row, entry.finish }
+                placement:show()
+                placement:update()
+            end
+            remaining[key] = nil
         end
-        remaining[key] = nil
     end
     for key, placement in pairs(remaining) do
         placement:close()
@@ -90,9 +105,15 @@ function M.prepare(buf, options)
     vim.b[buf].snacks_image_attached = true
     buffers[buf] = { entries = {}, placements = {}, options = options or {}, mode = "no images", ready = false }
     local group = vim.api.nvim_create_augroup("NotebookImages" .. buf, { clear = true })
-    vim.api.nvim_create_autocmd({ "BufWinEnter", "WinScrolled", "CursorMoved" }, {
+    vim.api.nvim_create_autocmd("BufWinEnter", {
         group = group,
         buffer = buf,
+        callback = function()
+            place(buf)
+        end,
+    })
+    vim.api.nvim_create_autocmd("ColorScheme", {
+        group = group,
         callback = function()
             place(buf)
         end,
@@ -115,7 +136,10 @@ function M.update(buf, entries)
     end
     -- Incremental updates preserve image marks; place() only recreates invalid
     -- placements or replaces images whose source changed.
-    state.entries = entries
+    local math_enabled = state.options.math ~= false and require("notebook.math").available()
+    state.entries = vim.tbl_filter(function(entry)
+        return not entry.math or math_enabled
+    end, entries)
     if state.options.images == false then
         state.mode = "disabled"
         return
@@ -123,7 +147,7 @@ function M.update(buf, entries)
     if state.ready then
         return place(buf)
     end
-    if #entries == 0 or state.detecting then
+    if #state.entries == 0 or state.detecting then
         return
     end
     state.detecting, state.mode = true, "detecting terminal"
@@ -133,6 +157,10 @@ function M.update(buf, entries)
             place(buf)
         end
     end)
+end
+
+function M.has(buf)
+    return buffers[buf] and #buffers[buf].entries > 0 or false
 end
 
 function M.info(buf)
@@ -150,7 +178,13 @@ function M.open(buf, row)
     end
     assert(chosen, "This notebook has no image outputs")
     assert(snacks().supports_terminal(), "Terminal cannot display images; check :checkhealth snacks")
-    Snacks.win({ file = chosen.src, width = 0.8, height = 0.7 })
+    local src = chosen.src or require("notebook.math").source(buf, chosen.math)
+    if chosen.math then
+        local converted = snacks().image.new(src)
+        assert(converted:ready(), "Equation is still converting; try again once it appears")
+        src = converted.file
+    end
+    Snacks.win({ file = src, width = 0.8, height = 0.7 })
 end
 
 return M

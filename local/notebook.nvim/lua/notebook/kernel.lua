@@ -20,10 +20,33 @@ function M.send(worker, command)
     vim.fn.chansend(worker.job, vim.json.encode(command) .. "\n")
 end
 
+local function interpreter(option)
+    return (type(option) == "function" and option() or option) or vim.fn.exepath "python3"
+end
+
+function M.discover(option, cwd, callback)
+    local python = interpreter(option)
+    assert(
+        type(python) == "string" and vim.fn.executable(python) == 1,
+        "Configure a Python interpreter with jupyter-client"
+    )
+    vim.system(
+        { python, bridge, "--list-kernels" },
+        { cwd = cwd, text = true, timeout = 5000 },
+        vim.schedule_wrap(function(result)
+            local ok, specs = pcall(vim.json.decode, result.stdout or "")
+            if result.code == 0 and ok and type(specs) == "table" then
+                callback(specs)
+            else
+                callback(nil, vim.trim(result.stderr or ""))
+            end
+        end)
+    )
+end
+
 function M.start(options, receive, exited)
     local worker = { closed = false, stderr = {}, partial = "" }
-    local python = type(options.python) == "function" and options.python() or options.python
-    python = python or vim.fn.exepath "python3"
+    local python = interpreter(options.python)
     assert(python ~= "" and vim.fn.executable(python) == 1, "Configure a Python interpreter with jupyter-client")
     worker.python = python
     local command = {

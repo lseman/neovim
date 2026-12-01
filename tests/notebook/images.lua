@@ -33,8 +33,20 @@ local function update(row)
         { { src = source, row = row, col = 0, finish = #api.nvim_buf_get_lines(buf, row - 1, row, false)[1] } }
     )
 end
+local original_new = require("snacks.image.placement").new
+local updates = 0
+require("snacks.image.placement").new = function(...)
+    local placement = original_new(...)
+    local original_update = placement.update
+    placement.update = function(...)
+        updates = updates + 1
+        return original_update(...)
+    end
+    return placement
+end
 update(2)
-local ns = require("snacks.image.placement").ns
+local placement_module = require "snacks.image.placement"
+local ns = placement_module.ns
 local function grid()
     for _, mark in ipairs(api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })) do
         if mark[4].virt_lines or mark[4].virt_text then
@@ -51,6 +63,14 @@ for _, request in ipairs(requests) do
     placement = placement or request.a == "p"
 end
 assert(transfer and placement, "renderer must both transmit the PNG and place it in the terminal")
+vim.wait(100)
+local stable_updates = updates
+update(2)
+for _ = 1, 5 do
+    api.nvim_exec_autocmds("CursorMoved", { buffer = buf })
+end
+vim.wait(50)
+assert(updates == stable_updates, "unchanged entries and cursor movement must not update image placements")
 local stable_id = api.nvim_buf_get_extmarks(buf, ns, 0, -1, {})[1][1]
 local before_requests = #requests
 local changed_header = api.nvim_buf_get_lines(buf, 0, -1, false)
@@ -89,4 +109,5 @@ assert(vim.wait(1000, function()
     return #api.nvim_buf_get_extmarks(buf, ns, 0, -1, {}) == 0
 end))
 images.clear(buf)
+placement_module.new = original_new
 print "PASS: real PNG conversion, Kitty image transfer, inline grids, position updates, and cleared-output cleanup"

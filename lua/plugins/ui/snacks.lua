@@ -28,8 +28,8 @@ return {
                 max_width = 80,
                 max_height = 40,
             },
-            -- render-markdown.nvim (latex2text) handles $...$/$$...$$ instead;
-            -- keeps plot/image display working while avoiding double-rendering.
+            -- Regular Markdown uses text math. Native notebooks explicitly place
+            -- display equations through their own cached image adapter.
             math = {
                 enabled = false,
             },

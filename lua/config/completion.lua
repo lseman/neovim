@@ -124,7 +124,7 @@ return function()
         },
 
         sources = {
-            default = { "lsp", "snippets", "path", "buffer" },
+            default = { "lsp", "notebook_python", "notebook_runtime", "snippets", "path", "buffer" },
 
             transform_items = function(_, items)
                 for _, item in ipairs(items) do
@@ -138,6 +138,18 @@ return function()
             end,
 
             providers = {
+                notebook_runtime = {
+                    name = "Kernel",
+                    module = "editor.notebook_runtime_completion",
+                    async = true,
+                    max_items = 12,
+                },
+                notebook_python = {
+                    name = "Notebook",
+                    module = "editor.notebook_completion",
+                    async = true,
+                    max_items = 12,
+                },
                 lsp = {
                     max_items = 12,
                     score_offset = 4,

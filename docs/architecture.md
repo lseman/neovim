@@ -71,6 +71,16 @@ editors, preserving the original notebook object for explicit saves. This is the
 direct reader for `.ipynb` files. No Jupytext, Quarto, Molten, Otter, or Python
 remote-plugin host is used. `config/notebook.lua` selects the ordinary bridge
 interpreter; the plugin discovers project kernels independently.
+Cell transactions and bounded undo/redo live in `notebook/cells.lua`.
+`notebook/editing.lua` rebinds editors and transient display references by cell
+identity after structural changes; `notebook/status.lua` owns clocks and view-only
+execution indicators. `notebook/recovery.lua` owns private, atomic per-session
+checkpoints and immutable model snapshots; draft and view changes avoid rewriting
+unchanged output payloads. Recovery comparisons use isolated read-only buffers.
+`notebook/outline.lua` caches headings/previews, evaluates section folds through
+constant-time row lookups, and restores window options when leaving a notebook. `notebook/actions.lua` supplies the context-sensitive action
+picker. Document dirty checks use a canonical model hash, independent of JSON
+object key order. None of these modules need the configuration's helper modules.
 
 Keep plugin-specific bindings with their plugin spec or a focused `config/` helper (such as `config/snacks/keys.lua`), and global editor bindings in `config/keymaps/` through `config/keymaps/init.lua`. Which-key declares groups and discovers descriptions from the real mappings; it does not redefine actions. `<leader>q` is reserved for quitting (`qq` window, `qQ` all). grep and diagnostics fill the quickfix list from `<leader>xg` and `<leader>dq`. HTTP shortcuts belong to Kulala. Consult [KEYMAPS.md](../KEYMAPS.md) and the dashboard's shortcut cheatsheet for mappings; the Lua definitions are authoritative. Regenerate the reference with `:KeymapsExport KEYMAPS.md` from a running editor; it includes global and current-buffer mappings.
 

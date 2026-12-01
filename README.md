@@ -38,6 +38,12 @@ files directly, renders their cells and saved outputs, and executes code through
 its own Jupyter kernel bridge. Open a notebook normally or use
 `:NotebookOpen /path/to/notebook.ipynb`. Jupytext conversion has been removed; opening
 and running `.ipynb` files does not require Quarto, Molten, or Magma.
+In the notebook view, Enter edits a cell and Shift+Enter applies, runs, and advances.
+Space `m?` opens notebook actions, Space `mc` groups cell operations, and
+Space `mu`/`mU` undo/redo notebook edits. Space `mn` searches cells and headings.
+Notebook drafts, cursor position, and collapsed state recover locally without
+running code; changed files get a recovery comparison and separate export. F1–F12 and clipboard shortcuts keep
+their existing behavior.
 
 ## Everyday commands
 

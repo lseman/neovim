@@ -1,6 +1,48 @@
 -- Keep the original notebook object: unknown metadata and fields round-trip.
 local M = {}
 local uv = vim.uv
+local revisions = setmetatable({}, { __mode = "k" })
+
+-- JSON object key order is not stable across in-place undo/restoration.
+function M.model_hash(data)
+    local parts = {}
+    local function encode(value)
+        if type(value) ~= "table" then
+            parts[#parts + 1] = vim.json.encode(value)
+        elseif vim.islist(value) then
+            parts[#parts + 1] = "["
+            for i, entry in ipairs(value) do
+                if i > 1 then
+                    parts[#parts + 1] = ","
+                end
+                encode(entry)
+            end
+            parts[#parts + 1] = "]"
+        else
+            parts[#parts + 1] = "{"
+            local keys = vim.tbl_keys(value)
+            table.sort(keys)
+            for i, key in ipairs(keys) do
+                if i > 1 then
+                    parts[#parts + 1] = ","
+                end
+                parts[#parts + 1] = vim.json.encode(key) .. ":"
+                encode(value[key])
+            end
+            parts[#parts + 1] = "}"
+        end
+    end
+    encode(data)
+    return vim.fn.sha256(table.concat(parts))
+end
+
+function M.revision(cell)
+    return revisions[cell] or 0
+end
+
+function M.touch(cell)
+    revisions[cell] = M.revision(cell) + 1
+end
 
 function M.text(value)
     if type(value) == "string" then
@@ -27,14 +69,7 @@ local function read(path)
     return data, stat
 end
 
-function M.load(path, max_bytes)
-    path = vim.fn.fnamemodify(path, ":p")
-    path = uv.fs_realpath(path) or path
-    local stat = assert(uv.fs_stat(path), "Notebook file does not exist: " .. path)
-    assert(stat.type == "file", "Notebook path must be a file")
-    assert(stat.size <= (max_bytes or 32 * 1024 * 1024), "Notebook exceeds the configured file size limit")
-    local raw = read(path)
-    local data = vim.json.decode(raw)
+function M.validate(data)
     assert(type(data) == "table" and data.nbformat == 4, "Only Jupyter notebook format 4 is supported")
     assert(type(data.cells) == "table" and vim.islist(data.cells), "Notebook cells must be a list")
     assert(type(data.metadata) == "table", "Notebook metadata must be an object")
@@ -47,7 +82,25 @@ function M.load(path, max_bytes)
             assert(type(cell.outputs) == "table" and vim.islist(cell.outputs), "Invalid cell outputs at " .. index)
         end
     end
-    return { path = path, data = data, fingerprint = vim.fn.sha256(raw), dirty = false }
+    return data
+end
+
+function M.load(path, max_bytes)
+    path = vim.fn.fnamemodify(path, ":p")
+    path = uv.fs_realpath(path) or path
+    local stat = assert(uv.fs_stat(path), "Notebook file does not exist: " .. path)
+    assert(stat.type == "file", "Notebook path must be a file")
+    assert(stat.size <= (max_bytes or 32 * 1024 * 1024), "Notebook exceeds the configured file size limit")
+    local raw = read(path)
+    local data = vim.json.decode(raw)
+    M.validate(data)
+    return {
+        path = path,
+        data = data,
+        fingerprint = vim.fn.sha256(raw),
+        dirty = false,
+        saved_model = M.model_hash(data),
+    }
 end
 
 function M.language(doc)
@@ -67,8 +120,13 @@ function M.set_source(doc, index, source)
     if cell.cell_type == "code" then
         cell.outputs, cell.execution_count = {}, vim.NIL
     end
+    M.touch(cell)
     doc.dirty = true
     return true
+end
+
+function M.check_dirty(doc)
+    doc.dirty = M.model_hash(doc.data) ~= doc.saved_model
 end
 
 function M.save(doc)
@@ -101,6 +159,7 @@ function M.save(doc)
         error(failure)
     end
     doc.fingerprint, doc.dirty = vim.fn.sha256(encoded), false
+    doc.saved_model = M.model_hash(doc.data)
 end
 
 return M

@@ -1,9 +1,11 @@
 -- Jupyter IOPub messages update the notebook object, not the view buffer.
 local M = {}
 local document = require "notebook.document"
+local terminal = require "notebook.terminal"
 
 local function clear(doc, index)
     doc.data.cells[index].outputs = {}
+    document.touch(doc.data.cells[index])
     doc.clear = doc.clear or {}
     doc.clear[index] = nil
     for id, entries in pairs(doc.displays or {}) do
@@ -29,6 +31,7 @@ function M.apply(doc, index, kind, content)
         for _, entry in ipairs(id and (doc.displays or {})[id] or {}) do
             entry.output.data = vim.deepcopy(content.data)
             entry.output.metadata = vim.deepcopy(content.metadata or vim.empty_dict())
+            document.touch(doc.data.cells[entry.cell])
         end
     elseif vim.tbl_contains({ "stream", "display_data", "execute_result", "error" }, kind) then
         if doc.clear and doc.clear[index] then
@@ -38,7 +41,7 @@ function M.apply(doc, index, kind, content)
         if kind == "stream" then
             local previous = cell.outputs[#cell.outputs]
             if previous and previous.output_type == "stream" and previous.name == content.name then
-                previous.text = document.text(previous.text) .. content.text
+                terminal.append(previous, content.text)
             else
                 output = { output_type = kind, name = content.name, text = content.text }
             end
@@ -68,6 +71,7 @@ function M.apply(doc, index, kind, content)
     else
         return false
     end
+    document.touch(cell)
     doc.dirty = true
     return true
 end

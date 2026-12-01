@@ -50,7 +50,7 @@ vim.fn.writefile({
         },
     }),
 }, path)
-notebook.setup({ python = python })
+notebook.setup({ python = python, recovery = false })
 local buf = notebook.open(path)
 local state = notebook.state(buf)
 local function wait(check, message)
@@ -91,8 +91,75 @@ local ok, err = xpcall(function()
     assert(result(3) == "42", vim.inspect(state.doc.data.cells[3].outputs))
     assert(state.doc.data.cells[3].execution_count == 2)
     assert(state.kernel_python == selected_python, "the project venv, rather than the bridge interpreter, runs code")
+    local intelligence = require "notebook.intelligence"
+    local completion
+    for _ = 1, 4 do
+        local done = false
+        intelligence.request(state, "complete", "val", 3, function(content)
+            completion, done = content, true
+        end)
+        wait(function()
+            return done
+        end, "runtime completion did not return")
+        if completion then
+            break
+        end
+        vim.wait(300, function()
+            return false
+        end)
+    end
+    assert(completion and vim.tbl_contains(completion.matches, "value"), "completion sees live kernel variables")
+    local inspected, inspected_done
+    intelligence.request(state, "inspect", "value", 5, function(content)
+        inspected, inspected_done = content, true
+    end)
+    wait(function()
+        return inspected_done
+    end, "runtime inspection did not return")
+    assert(inspected and inspected.found and inspected.data["text/plain"], "inspection returns live object docs")
+    local listed
+    require("notebook.kernel").discover(python, temp, function(specs, failure)
+        listed = assert(specs, failure)
+    end)
+    wait(function()
+        return listed ~= nil
+    end, "kernel discovery did not return")
+    assert(listed.python3 and listed.python3.interpreter, "kernel picker lists launch executables")
     local pid = state.kernel_pid
     assert(type(pid) == "number", "kernel process identity is available")
+
+    select(2)
+    local advance_editor = notebook.edit()
+    api.nvim_buf_set_lines(advance_editor, 0, -1, false, {
+        "import time",
+        "value = 40",
+        "print('advanced', flush=True)",
+        "time.sleep(1.1)",
+    })
+    notebook.run_advance()
+    assert(
+        not vim.bo[advance_editor].modified and state.doc.data.cells[2].source:find("advanced", 1, true),
+        "run-and-advance applies the current unsaved cell editor"
+    )
+    assert(api.nvim_get_current_buf() == buf and api.nvim_win_get_cursor(0)[1] == state.spans[3].start + 1)
+    assert(not pcall(notebook.cell_action, "move", { direction = -1 }), "real running kernels prevent structural edits")
+    notebook.run()
+    assert(require("notebook.status").labels(state)[3] == "queued #1")
+    local skipped = false
+    intelligence.request(state, "complete", "val", 3, function(content)
+        skipped = content == nil
+    end)
+    assert(skipped, "busy kernel queries return immediately")
+    idle()
+    assert(state.execution[state.doc.data.cells[2]].elapsed >= 1 and not state.clock)
+    assert(
+        require("notebook.render").cell_at(state.spans, api.nvim_win_get_cursor(0)[1] - 1) == 3,
+        "finishing execution must not steal focus from the next cell"
+    )
+    local advance_window = vim.fn.bufwinid(advance_editor)
+    if advance_window > 0 then
+        api.nvim_win_close(advance_window, true)
+    end
 
     edit(3, "value + 3")
     select(3)
@@ -114,6 +181,29 @@ display(Markdown('**rich output**'))]]
 
     edit(
         3,
+        "from IPython.display import display, HTML\nfrom pathlib import Path\ndisplay(HTML(Path("
+            .. vim.json.encode(root .. "/tests/fixtures/dataframe-multiindex.html")
+            .. ").read_text()))"
+    )
+    select(3)
+    notebook.run()
+    idle()
+    wait(function()
+        return #state.tables == 1
+    end, "real kernel HTML output must become a rendered table")
+    assert(state.tables[1].data.rows[2][1] == "east", "MultiIndex row labels survive kernel display")
+    local before_toggle = vim.deepcopy(state.doc.data)
+    notebook.toggle_output()
+    assert(state.output_views[3].collapsed and #state.tables == 0)
+    local table_buffer = notebook.table_view(1)
+    assert(not vim.wo.wrap and not api.nvim_get_option_value("modifiable", { buf = table_buffer }))
+    vim.fn.maparg("q", "n", false, true).callback()
+    select(3)
+    notebook.toggle_output()
+    assert(vim.deep_equal(state.doc.data, before_toggle), "output and table views must preserve kernel results")
+
+    edit(
+        3,
         [[from IPython.display import display, Image
 import base64
 display(Image(data=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMwaLgAAAJkAYHZ8Z5+AAAAAElFTkSuQmCC')))
@@ -125,6 +215,46 @@ handle.update('after')]]
     idle()
     assert(state.doc.data.cells[3].outputs[1].data["image/png"], "image MIME output is retained")
     assert(state.doc.data.cells[3].outputs[2].data["text/plain"] == "'after'", "live display updates replace output")
+
+    select(3)
+    notebook.cell_action("move", { direction = -1 })
+    edit(3, "handle.update('moved')")
+    select(3)
+    notebook.run()
+    idle()
+    assert(state.doc.data.cells[2].outputs[2].data["text/plain"] == "'moved'", "display IDs follow moved cell identity")
+    notebook.undo() -- source edit in the other cell
+    notebook.undo() -- move, retaining the later display update
+    assert(
+        state.doc.data.cells[3].outputs[2].data["text/plain"] == "'moved'",
+        "undoing a move preserves later kernel display updates"
+    )
+
+    edit(
+        3,
+        [[import sys, time
+sys.stdout.write('progress 0%')
+sys.stdout.flush()
+time.sleep(0.08)
+sys.stdout.write('\r\x1b[32mprogress 100%\x1b[0m\n')
+sys.stdout.flush()]]
+    )
+    select(3)
+    notebook.run()
+    idle()
+    wait(function()
+        local projected = table.concat(api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+        return projected:find("\nprogress 100%\n", 1, true) and not projected:find("\nprogress 0%\n", 1, true)
+    end, "streamed progress must overwrite its previous line")
+    local raw_stream = state.doc.data.cells[3].outputs[1].text
+    assert(
+        raw_stream:find("\r", 1, true) and raw_stream:find("\27[32m", 1, true),
+        "saved output keeps original controls"
+    )
+    assert(
+        #api.nvim_buf_get_extmarks(buf, api.nvim_get_namespaces()["notebook.ansi"], 0, -1, {}) > 0,
+        "real kernel ANSI output receives color highlights"
+    )
 
     if vim.env.NOTEBOOK_TEST_VENV then
         edit(3, "import matplotlib.pyplot as plt\nplt.plot([0, 1, 2], [0, 1, 4])\nplt.show()")
@@ -186,6 +316,20 @@ handle.update('after')]]
     idle()
     assert(result(3) == "7", "execution recovers after errors and source changes")
 
+    local previous_worker = state.worker
+    notebook.stop()
+    local old_select = vim.ui.select
+    vim.ui.select = function(choices, opts, choose)
+        local project = assert(vim.iter(choices):find(function(item)
+            return item.python == selected_python
+        end))
+        assert(opts.format_item(project):find(selected_python, 1, true))
+        choose(project)
+    end
+    notebook.pick_kernel()
+    idle()
+    vim.ui.select = old_select
+    assert(state.worker ~= previous_worker and state.kernel_python == selected_python)
     local worker, kernel_pid = state.worker, state.kernel_pid
     api.nvim_buf_delete(buf, { force = true })
     wait(function()
