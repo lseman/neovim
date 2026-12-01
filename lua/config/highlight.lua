@@ -48,18 +48,6 @@ local function merge_style(group, style)
 end
 
 local function apply_highlights()
-    local ui = require "config.ui"
-    local semantic = {
-        MoltenOutputBorder = { fg = ui.color "accent", bold = false },
-        MoltenOutputBorderSuccess = { fg = ui.color "success" },
-        MoltenOutputBorderFail = { fg = ui.color "error" },
-        MoltenOutputWin = { bg = "NONE" },
-        MoltenOutputFooter = { fg = ui.color "muted", italic = true },
-        MoltenCell = { bg = ui.color "surface" },
-    }
-    for group, style in pairs(semantic) do
-        vim.api.nvim_set_hl(0, group, style)
-    end
     for group, style in pairs(highlight_styles) do
         merge_style(group, style)
     end

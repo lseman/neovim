@@ -10,7 +10,7 @@ function M.setup()
         clear_terminal = true,
     })
 
-    map("n", "<leader>py", runner.run_file, {
+    map("n", "<leader>pr", runner.run_file, {
         desc = "Run Python file",
     })
     map("n", "<leader>pa", runner.run_with_args, {
@@ -22,7 +22,7 @@ function M.setup()
     map("n", "<leader>pt", runner.toggle_terminal, {
         desc = "Toggle Python terminal",
     })
-    map("n", "<leader>pr", runner.repeat_last, {
+    map("n", "<leader>pR", runner.repeat_last, {
         desc = "Repeat last run",
     })
     map("n", "<leader>ph", runner.run_from_history, {

@@ -52,8 +52,8 @@ function M.resolve(source)
     local valid = buf > 0 and api.nvim_buf_is_valid(buf)
     local raw = type(source) == "string" and source or (valid and api.nvim_buf_get_name(buf) or "")
     local cwd = normalize(vim.fn.getcwd())
-    local path = raw ~= "" and not raw:match "^%w+://" and normalize(raw) or nil
-    local dir = path and vim.fs.dirname(path) or cwd
+    local path = raw ~= "" and not raw:match "^%w[%w+.-]*://" and normalize(raw) or nil
+    local dir = path and (vim.fn.isdirectory(path) == 1 and path or vim.fs.dirname(path)) or cwd
     local candidates = {}
     local function candidate(root, reason)
         if type(root) == "string" and root ~= "" then

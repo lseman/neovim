@@ -103,14 +103,7 @@ return {
                     return
                 end
 
-                -- Measure the buffer's own content, not the file on disk: a
-                -- jupytext-converted notebook keeps its buffer name pointing
-                -- at the original .ipynb (often multi-MB with embedded
-                -- output images) while the displayed qmd/markdown content is
-                -- tiny. Stat-ing the file name skipped treesitter entirely
-                -- for any such notebook, which looked like broken/missing
-                -- syntax highlighting with no relation to the actual size
-                -- of what's on screen.
+                -- Measure projected content, not an .ipynb file's embedded output data.
                 if require("editor.buffer").is_large(args.buf, require("editor.buffer").treesitter_bytes) then
                     return
                 end
@@ -135,7 +128,7 @@ return {
         local reparse_timers = {}
         vim.api.nvim_create_autocmd("FileType", {
             group = group,
-            pattern = { "markdown", "quarto" },
+            pattern = { "markdown", "notebook" },
             callback = function(args)
                 local bufnr = args.buf
                 if vim.b[bufnr].ts_reparse_attached then
@@ -196,7 +189,7 @@ return {
                     end,
                 })
             end,
-            desc = "Force full reparse+redraw so new markdown/quarto code-fence injections highlight immediately",
+            desc = "Force full reparse+redraw so new markdown/notebook code-fence injections highlight immediately",
         })
 
         -- Native Neovim 0.12 selection owns node traversal and shrinking.

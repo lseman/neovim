@@ -85,7 +85,7 @@ local function options(ssh)
     vim.g.clipboard = nil
     vim.env.SSH_TTY, vim.env.SSH_CONNECTION = ssh, nil
     package.loaded["config.options"] = nil
-    require "config.options"
+    require("config.options").setup()
     return vim.g.clipboard
 end
 assert(options(nil) == nil, "a local session uses Neovim's system clipboard provider")

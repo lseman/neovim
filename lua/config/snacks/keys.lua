@@ -36,42 +36,11 @@ local function lazygit()
 end
 
 return {
-    -- Scratch buffers and notifications
-    {
-        "<leader>.",
-        function()
-            Snacks.scratch()
-        end,
-        desc = "Toggle Scratch Buffer",
-    },
-    {
-        "<leader>S",
-        function()
-            Snacks.scratch.select()
-        end,
-        desc = "Select Scratch Buffer",
-    },
-    {
-        "<leader>n",
-        function()
-            Snacks.notifier.show_history()
-        end,
-        desc = "Notification History",
-    },
-    {
-        "<leader>un",
-        function()
-            Snacks.notifier.hide()
-        end,
-        desc = "Dismiss all notifications",
-    },
-
-    -- Files, buffers, and terminals
-    { "<leader><space>", picker_in("smart", root), desc = "Smart Find Files" },
+    -- Files and explorer
     { "<leader>ff", picker_in("files", root), desc = "Find Files" },
     { "<leader>fF", picker_in("files", cwd), desc = "Find Files (cwd)" },
     {
-        "<leader>fC",
+        "<leader>fc",
         picker_in("files", function()
             return vim.fn.stdpath "config"
         end),
@@ -80,9 +49,46 @@ return {
     { "<leader>fG", picker_in("git_files", root), desc = "Git Files" },
     { "<leader>fp", picker "projects", desc = "Projects" },
     { "<leader>fr", picker "recent", desc = "Recent Files" },
-    { "<leader>fb", picker "buffers", desc = "Buffers" },
     {
-        "<leader>fB",
+        "<leader>e",
+        function()
+            Snacks.explorer({ cwd = root() })
+        end,
+        desc = "File Explorer",
+    },
+    {
+        "<leader>fe",
+        function()
+            Snacks.explorer.reveal()
+        end,
+        desc = "Reveal File",
+    },
+    {
+        "<leader>fR",
+        function()
+            Snacks.rename.rename_file()
+        end,
+        desc = "Rename File",
+    },
+
+    -- Buffers and scratch
+    {
+        "<leader>.",
+        function()
+            Snacks.scratch()
+        end,
+        desc = "Toggle Scratch Buffer",
+    },
+    {
+        "<leader>bS",
+        function()
+            Snacks.scratch.select()
+        end,
+        desc = "Select Scratch Buffer",
+    },
+    { "<leader>bb", picker "buffers", desc = "Buffers" },
+    {
+        "<leader>bB",
         function()
             Snacks.picker.buffers({
                 title = "All buffers",
@@ -96,29 +102,6 @@ return {
         end,
         desc = "All Buffers",
     },
-    {
-        "<leader>e",
-        function()
-            Snacks.explorer({ cwd = root() })
-        end,
-        desc = "File Explorer",
-    },
-    {
-        "<leader>nf",
-        function()
-            Snacks.explorer.reveal()
-        end,
-        desc = "Reveal File",
-    },
-    {
-        "<leader>cR",
-        function()
-            Snacks.rename.rename_file()
-        end,
-        desc = "Rename File",
-    },
-    { "<leader>ft", terminal_in(root), desc = "Terminal (project)" },
-    { "<leader>fT", terminal_in(cwd), desc = "Terminal (cwd)" },
 
     -- Search
     { "<leader>sg", picker_in("grep", root), desc = "Grep (project)" },
@@ -133,39 +116,70 @@ return {
         desc = "Frecency (cwd)",
     },
     { "<leader>sF", picker "smart", desc = "Frecency (global)" },
-    { "<leader>:", picker "command_history", desc = "Command History" },
     { '<leader>s"', picker "registers", desc = "Registers" },
     { "<leader>s/", picker "search_history", desc = "Search History" },
-    { "<leader>sC", picker "commands", desc = "Commands" },
-    { "<leader>sD", picker "diagnostics_buffer", desc = "Buffer Diagnostics" },
     { "<leader>sj", picker "jumps", desc = "Jumps" },
-    { "<leader>sl", picker "loclist", desc = "Location List" },
     { "<leader>sm", picker "marks", desc = "Marks" },
-    { "<leader>sp", picker "lazy", desc = "Plugin Spec Search" },
-    { "<leader>sq", picker "qflist", desc = "Quickfix List" },
     { "<leader>sR", picker "resume", desc = "Resume Picker" },
     { "<leader>su", picker "undo", desc = "Undo History" },
-    { "<leader>fd", picker "diagnostics", desc = "Diagnostics" },
-    { "<leader>fh", picker "help", desc = "Help Pages" },
-    { "<leader>fk", picker "keymaps", desc = "Keymaps" },
-    { "<leader>fn", picker "notifications", desc = "Notifications" },
-    { "<leader>fs", picker "lsp_symbols", desc = "Document Symbols" },
-    { "<leader>fS", picker "lsp_workspace_symbols", desc = "Workspace Symbols" },
+
+    -- Code
+    { "<leader>cs", picker "lsp_symbols", desc = "Document Symbols" },
+    { "<leader>cS", picker "lsp_workspace_symbols", desc = "Workspace Symbols" },
+
+    -- Diagnostics
+    { "<leader>dD", picker "diagnostics_buffer", desc = "Buffer Diagnostics" },
+    { "<leader>dd", picker "diagnostics", desc = "Diagnostics" },
+
+    -- Lists
+    { "<leader>xL", picker "loclist", desc = "Location List" },
+    { "<leader>xQ", picker "qflist", desc = "Quickfix List" },
 
     -- Git
-    { "<leader>gk", picker "git_branches", desc = "Git Branches" },
+    { "<leader>gb", picker "git_branches", desc = "Git Branches" },
     { "<leader>gl", picker "git_log", desc = "Git Log" },
     { "<leader>gL", picker "git_log_line", desc = "Git Log Line" },
     { "<leader>gf", picker "git_log_file", desc = "Git Log File" },
     { "<leader>gd", picker "git_diff", desc = "Git Diff (Hunks)" },
     { "<leader>gs", picker "git_status", desc = "Git Status" },
     {
-        "<leader>gb",
+        "<leader>go",
         function()
             Snacks.gitbrowse()
         end,
         desc = "Git Browse (line/repo)",
     },
+    { "<leader>gg", lazygit, desc = "Lazygit" },
+
+    -- Terminals
+    { "<leader>Tt", terminal_in(root), desc = "Terminal (project)" },
+    { "<leader>TT", terminal_in(cwd), desc = "Terminal (cwd)" },
+
+    -- Notifications
+    {
+        "<leader>nh",
+        function()
+            Snacks.notifier.show_history()
+        end,
+        desc = "Notification History",
+    },
+    {
+        "<leader>nd",
+        function()
+            Snacks.notifier.hide()
+        end,
+        desc = "Dismiss all notifications",
+    },
+    { "<leader>nn", picker "notifications", desc = "Notifications" },
+
+    -- Help and configuration
+    { "<leader>?c", picker "commands", desc = "Commands" },
+    { "<leader>?p", picker "lazy", desc = "Plugin Spec Search" },
+    { "<leader>?h", picker "help", desc = "Help Pages" },
+    { "<leader>?k", picker "keymaps", desc = "Keymaps" },
+
+    -- Direct shortcuts
+    { "<leader><space>", picker_in("smart", root), desc = "Smart Find Files" },
+    { "<leader>:", picker "command_history", desc = "Command History" },
     { "<C-g>", lazygit, desc = "Lazygit" },
-    { "<leader>lg", lazygit, desc = "Lazygit" },
 }

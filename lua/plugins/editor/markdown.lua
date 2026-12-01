@@ -1,23 +1,22 @@
 return {
     {
         "MeanderingProgrammer/render-markdown.nvim",
-        ft = { "markdown", "quarto", "qmd", "python", "ipynb" },
+        ft = { "markdown", "notebook" },
         cmd = { "RenderMarkdown", "RenderMarkdownToggle" },
         dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
 
         keys = {
             {
-                "<leader>mp",
+                "<leader>uR",
                 "<cmd>RenderMarkdown toggle<CR>",
                 desc = "Toggle Markdown render",
             },
         },
 
         opts = {
-            -- Normal notes/docs render automatically. Notebook-flavoured markdown
-            -- can also be rendered in markdown/quarto/qmd/python/ipynb buffers.
+            -- Render regular Markdown and native notebook projections.
             enabled = true,
-            file_types = { "markdown", "quarto", "qmd", "python", "ipynb" },
+            file_types = { "markdown", "notebook" },
             render_modes = { "n", "c" }, -- render in normal + command mode only (not insert)
             latex = {
                 enabled = true,
@@ -25,44 +24,6 @@ return {
                 position = "center", -- or "above" / "below" / "center"
                 top_pad = 0,
                 bottom_pad = 0,
-            },
-            ignore = function(bufnr)
-                local ft = vim.bo[bufnr].filetype
-                if ft ~= "python" then
-                    return false
-                end
-
-                local name = vim.api.nvim_buf_get_name(bufnr)
-                if name:match "%.ipynb$" or name:match "%.py$" then
-                    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 80, false)
-                    for _, line in ipairs(lines) do
-                        if line:match "^# %%%%" then
-                            return false
-                        end
-                    end
-                end
-
-                return true
-            end,
-            injections = {
-                gitcommit = {
-                    enabled = true,
-                    query = [[
-                    ((message) @injection.content
-                        (#set! injection.combined)
-                        (#set! injection.include-children)
-                        (#set! injection.language "markdown"))
-                ]],
-                },
-                python = {
-                    enabled = true,
-                    query = [[
-                    ((comment) @injection.content
-                        (#set! injection.combined)
-                        (#set! injection.include-children)
-                        (#set! injection.language "markdown"))
-                ]],
-                },
             },
             anti_conceal = {
                 enabled = true, -- reveal raw syntax on the cursor line while editing
@@ -208,7 +169,7 @@ return {
                 group = vim.api.nvim_create_augroup("RenderMarkdownBufferOpts", {
                     clear = true,
                 }),
-                pattern = { "markdown", "quarto", "qmd" },
+                pattern = { "markdown", "notebook" },
                 -- Wrapping and spelling come from the prose autocommand in config.autocmds.
                 callback = function()
                     local set = vim.opt_local

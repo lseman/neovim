@@ -38,7 +38,7 @@ expect(Snacks.picker.buffers(), { c })
 api.nvim_set_current_tabpage(first)
 expect(Snacks.picker.buffers(), { a, b })
 for _, key in ipairs(source.keys) do
-    if key[1] == "<leader>fB" then
+    if key[1] == "<leader>bB" then
         key[2]()
     end
 end

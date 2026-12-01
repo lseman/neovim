@@ -41,39 +41,10 @@ function M.setup()
         desc = "Set cursor back to beam when leaving Neovim",
     })
 
-    -- Kitty terminal configuration
-    local kitty = {
-        set_spacing = function(padding, margin)
-            if vim.fn.executable "kitty" == 1 and vim.env.KITTY_PID then
-                vim.system({
-                    "kitty",
-                    "@",
-                    "set-spacing",
-                    string.format("padding=%d", padding),
-                    string.format("margin=%d", margin),
-                }, {
-                    text = true,
-                })
-            end
-        end,
-    }
-
-    local kitty_group = group "KittyConfig"
-    autocmd("VimEnter", {
-        group = kitty_group,
-        callback = function()
-            kitty.set_spacing(0, 0)
-        end,
-        desc = "Remove Kitty padding/margin on enter",
-    })
-
-    autocmd("VimLeavePre", {
-        group = kitty_group,
-        callback = function()
-            kitty.set_spacing(20, 10)
-        end,
-        desc = "Restore Kitty padding/margin on leave",
-    })
+    -- Clear legacy hooks on reload. Kitty owns its spacing; Neovim handles
+    -- terminal resizing without equalizing user-arranged splits.
+    group "KittyConfig"
+    group "AutoResize"
 
     -- Each commit or rebase message is new, so an old position is meaningless there.
     local fresh_filetypes = { gitcommit = true, gitrebase = true, hgcommit = true, svn = true }
@@ -183,12 +154,6 @@ function M.setup()
         group = group "CheckTime",
         command = "checktime",
         desc = "Check if file changed externally",
-    })
-
-    autocmd("VimResized", {
-        group = group "AutoResize",
-        command = "wincmd =",
-        desc = "Auto-resize windows",
     })
 end
 

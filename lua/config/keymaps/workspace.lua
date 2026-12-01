@@ -4,16 +4,19 @@ function M.setup(map)
     local buffers = require "editor.tab_buffers"
     local default_opts = { noremap = true, silent = true }
 
-    map("n", "<leader>ss", function()
+    map("n", "<leader>Ss", function()
+        require("editor.sessions").save({ explicit = true })
+    end, { desc = "Save workspace" })
+    map("n", "<leader>Sl", function()
         require("editor.sessions").load()
     end, { desc = "Restore workspace" })
-    map("n", "<leader>sS", function()
+    map("n", "<leader>Sf", function()
         require("editor.sessions").select()
     end, { desc = "Select saved workspace" })
-    map("n", "<leader>sL", function()
+    map("n", "<leader>SL", function()
         require("editor.sessions").load({ last = true })
     end, { desc = "Restore last workspace" })
-    map("n", "<leader>sX", function()
+    map("n", "<leader>Sx", function()
         require("editor.sessions").stop()
     end, { desc = "Disable session autosave" })
 
@@ -38,8 +41,18 @@ function M.setup(map)
     end
 
     map("n", "<leader>tn", "<cmd>tabnew<CR>", { desc = "New tab", silent = true })
-    map("n", "<leader>tc", "<cmd>tabclose<CR>", default_opts)
-    map("n", "<leader>to", "<cmd>tabonly<CR>", default_opts)
+    map("n", "<leader>tc", "<cmd>tabclose<CR>", { desc = "Close tab", silent = true })
+    map("n", "<leader>to", "<cmd>tabonly<CR>", { desc = "Close other tabs", silent = true })
+
+    map("n", "<leader>th", "<cmd>tabprevious<CR>", { desc = "Previous tab", silent = true })
+    map("n", "<leader>tl", "<cmd>tabnext<CR>", { desc = "Next tab", silent = true })
+    map("n", "<leader>bn", "<cmd>enew<CR>", { desc = "New buffer", silent = true })
+    map("n", "<leader>bh", function()
+        buffers.cycle(-1)
+    end, { desc = "Previous buffer" })
+    map("n", "<leader>bl", function()
+        buffers.cycle(1)
+    end, { desc = "Next buffer" })
 
     -- ── Buffer Navigation ────────────────────────────────────────────────
 

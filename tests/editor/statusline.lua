@@ -29,26 +29,20 @@ vim.cmd.vnew(temp .. "/b/main.py")
 local b = api.nvim_get_current_buf()
 vim.wait(30)
 assert(status.environment(a) == " .venv" and status.environment(b) == " env")
-assert(
-    status.kernel(a) == "" and not package.loaded["molten.status"],
-    "status rendering must not start the Python host"
-)
-
-assert(vim.fn.exists "*MoltenStatusLineKernels" == 0, "remote functions may be registered lazily")
-local kernels, initialized = { [a] = "python-a" }, true
-package.loaded["molten.status"] = {
-    kernels = function()
+assert(status.kernel(a) == "" and not package.loaded.notebook, "status rendering must not load the notebook runtime")
+local states = {
+    [a] = { kernel_name = "python-a", worker = {}, ready = true },
+    [b] = { kernel_name = "python-b", worker = {}, ready = true },
+}
+package.loaded.notebook = {
+    state = function(buf)
         queries = queries + 1
-        return kernels[api.nvim_get_current_buf()] or ""
-    end,
-    initialized = function()
-        queries = queries + 1
-        return initialized and "Molten" or ""
+        return states[buf]
     end,
 }
-api.nvim_exec_autocmds("User", { pattern = "MoltenKernelReady", data = { kernel_id = "python-a" } })
+api.nvim_exec_autocmds("User", { pattern = "NotebookKernelChanged", data = { buf = a } })
 vim.wait(30)
-assert(status.kernel(a) == "󱓞 python-a" and status.kernel(b) == "󱓞 Molten")
+assert(status.kernel(a) == "󱓞 python-a" and status.kernel(b) == "󱓞 python-b")
 assert(api.nvim_get_current_buf() == b, "cache updates preserve the active buffer")
 local reads, rpcs = discoveries, queries
 for _ = 1, 500 do
@@ -59,7 +53,7 @@ for _ = 1, 500 do
 end
 assert(
     discoveries == reads and queries == rpcs and copies == 0,
-    "redraws must do no discovery, environment copying, or Python RPC"
+    "redraws must do no discovery, environment copying, or notebook module lookups"
 )
 vim.g.statusline_winid = win_a
 assert(status.environment() == " .venv", "inactive windows use their own cached environment")
@@ -72,10 +66,10 @@ end
 vim.wait(30)
 assert(discoveries == before + 1, "duplicate refresh requests are coalesced")
 assert(queries == rpcs)
-kernels[b] = "shared-python"
-api.nvim_exec_autocmds("User", { pattern = "MoltenBufferAttached", data = { kernel_id = "shared-python" } })
+states[b].kernel_name = "updated-python"
+api.nvim_exec_autocmds("User", { pattern = "NotebookKernelChanged", data = { buf = b } })
 vim.wait(30)
-assert(status.kernel(b) == "󱓞 shared-python", "sharing a kernel refreshes the attached buffer")
+assert(status.kernel(b) == "󱓞 updated-python", "kernel changes refresh the corresponding labels")
 vim.fn.delete(temp .. "/a/.venv", "rf")
 api.nvim_exec_autocmds("FocusGained", {})
 vim.wait(30)
@@ -83,8 +77,8 @@ assert(status.environment(a) == "", "returning from an external tool refreshes c
 api.nvim_buf_set_name(b, temp .. "/a/renamed.py")
 vim.wait(30)
 assert(status.environment(b) == "", "renaming a buffer refreshes project discovery")
-kernels, initialized = {}, false
-api.nvim_exec_autocmds("User", { pattern = "MoltenDeinitPost" })
+states = {}
+api.nvim_exec_autocmds("User", { pattern = "NotebookKernelChanged" })
 vim.wait(30)
 assert(status.kernel(a) == "" and status.kernel(b) == "", "deinitialization clears visible and inactive kernel labels")
 

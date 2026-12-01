@@ -30,7 +30,7 @@ for _, name in ipairs({
     "snacks.nvim",
     "oil.nvim",
     "gitsigns.nvim",
-    "quarto-nvim",
+    "notebook.nvim",
 }) do
     assert(spec.plugins[name], name .. " was not imported from its category directory")
 end
@@ -42,11 +42,20 @@ end
 for name, kind in vim.fs.dir(root .. "/lua/plugins") do
     assert(kind == "directory", name .. " belongs in a category directory under lua/plugins")
     assert(imported["plugins." .. name], "config.lazy does not import plugins." .. name)
+    for file, entry_kind in vim.fs.dir(root .. "/lua/plugins/" .. name) do
+        assert(
+            entry_kind == "file" and file:match "%.lua$",
+            "plugins/" .. name .. "/" .. file .. ": keep categories flat and place helpers under config/ or features/"
+        )
+    end
 end
 for _, name in ipairs({ "neotest", "neotest-python", "nvim-nio" }) do
     assert(not spec.plugins[name], name .. " must not be registered")
 end
 assert(not spec.plugins["claudecode.nvim"], "Claude Code must not be registered")
+for _, name in ipairs({ "molten-nvim", "quarto-nvim", "otter.nvim", "jupytext.nvim", "vim-snippets" }) do
+    assert(not spec.plugins[name], name .. " was replaced or removed and must not be registered")
+end
 assert(vim.tbl_contains(spec.plugins["nvim-treesitter"].opts.ensure_installed, "rust"))
 assert(spec.plugins["theme-picker"] and vim.fn.isdirectory(spec.plugins["theme-picker"].dir) == 1)
 assert(spec.plugins["theme-picker"].priority > spec.plugins["snacks.nvim"].priority)

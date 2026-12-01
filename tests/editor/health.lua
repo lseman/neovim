@@ -6,7 +6,7 @@ local function executable(path)
     vim.fn.writefile({ "#!/bin/sh", "exit 0" }, path)
     vim.fn.setfperm(path, "rwx------")
 end
-for _, name in ipairs({ "python", "python3", "ruff", "jupyter", "jupytext" }) do
+for _, name in ipairs({ "python", "python3", "ruff", "jupyter" }) do
     executable(dir .. "/project/.venv/bin/" .. name)
 end
 executable(dir .. "/project/node_modules/.bin/biome")
@@ -51,7 +51,7 @@ for _, tool in ipairs(inventory) do
         assert(not has("warn", tool.command .. ": missing"))
     end
 end
-assert(has("ok", "jupyter: " .. dir .. "/project/.venv/bin/jupyter"))
+assert(has("ok", "Jupyter kernelspec management: " .. dir .. "/project/.venv/bin/jupyter"))
 assert(has("info", "Project Python: " .. dir .. "/project/.venv/bin/python3"))
 assert(has("warn", "gofmt: install its system toolchain"))
 assert(has("info", "prettier: optional fallback is not installed"))

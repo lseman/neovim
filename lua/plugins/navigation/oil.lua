@@ -52,7 +52,7 @@ return {
                 desc = "Open oil file explorer",
             },
             {
-                "<leader>cw",
+                "<leader>fo",
                 function()
                     require("oil").open(vim.fn.getcwd())
                 end,

@@ -112,15 +112,11 @@ function M.math_popup()
 end
 
 function M.line_code_action()
-    local bufnr = 0
-    local line = vim.api.nvim_win_get_cursor(0)[1] - 1
-    local diagnostics = vim.diagnostic.get(bufnr, {
-        lnum = line,
-    })
+    local line = vim.api.nvim_win_get_cursor(0)[1]
+    -- Native code_action selects each client's diagnostics and converts them to
+    -- protocol objects. An explicit range keeps F9 scoped to the whole line.
     vim.lsp.buf.code_action({
-        context = {
-            diagnostics = diagnostics,
-        },
+        range = { start = { line, 0 }, ["end"] = { line, #vim.api.nvim_get_current_line() } },
     })
 end
 

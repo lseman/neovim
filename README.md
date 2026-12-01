@@ -1,24 +1,23 @@
 # Neovim configuration
 
-Personal Neovim setup for code, Markdown, and Quarto/Jupyter notebooks. Space is the leader; comma is the local leader. The default colorscheme is `ayu-mirage`.
+Personal Neovim setup for code, Markdown, and Jupyter notebooks. Space is the leader; comma is the local leader. The default colorscheme is `ayu-mirage`.
 
 ## Requirements
 
 - Neovim 0.12+ (the completion setup uses native LSP inline completion).
 - Git for plugin installation; a Nerd Font for icons.
 - Language servers and formatters for the languages you use. See `lua/config/tools.lua`, `after/lsp/`, and `lua/plugins/lsp/conform.lua` for the configured tools.
-- Notebook workflows additionally need Python with `pynvim`, Jupyter kernels, and Jupytext; rendering Quarto documents needs the Quarto CLI.
+- Direct notebook execution needs Python with `jupyter-client` and an installed Jupyter kernel. No Neovim Python provider, Jupytext conversion, or Quarto CLI is required.
 - Optional: `lazygit` for the Git interface.
 
 Start `nvim` to bootstrap lazy.nvim and install missing plugins. The committed `lazy-lock.json` records plugin revisions. Updates are not checked automatically; run `:Lazy check`. Use `:Lazy` to inspect plugins and `:checkhealth` to diagnose missing dependencies.
 
-For notebooks, create the dedicated Python host from the configuration root:
+For notebooks, create the dedicated notebook Python environment from the configuration root:
 
 ```sh
-host=~/.local/share/nvim/python-host
-uv venv "$host"
-uv pip install --python "$host/bin/python" -r tests/integration/requirements.in
-rm -f ~/.local/state/nvim/python-host.txt   # forget a previously selected host
+bridge=~/.local/share/nvim/notebook-python
+uv venv "$bridge"
+uv pip install --python "$bridge/bin/python" -r tests/integration/requirements.in
 ```
 
 ## Configured stack
@@ -27,12 +26,18 @@ rm -f ~/.local/state/nvim/python-host.txt   # forget a previously selected host
 | --- | --- |
 | UI and search | Snacks dashboard, pickers, explorer and terminal; Which-key; Lualine; Ayu |
 | Navigation | Oil, Harpoon, Flash |
-| Editing | Treesitter, mini.map, Grug Far, TODO comments, render-markdown, Nabla, Kulala |
+| Editing | Treesitter, mini.surround, mini.map, Grug Far, TODO comments, render-markdown, Nabla, Kulala |
 | Completion | blink.cmp, LuaSnip, nvim-autopairs |
 | Language tooling | nvim-lspconfig, Mason, lazydev, Conform; local rename/signature helpers |
 | AI | Copilot through native LSP inline completion |
 | Git | Gitsigns and Snacks Git/Lazygit integrations |
-| Notebooks | Molten, Jupytext, Quarto, Otter |
+| Notebooks | Local notebook.nvim: direct `.ipynb` rendering, cell editing, and Jupyter execution |
+
+The local [notebook.nvim](local/notebook.nvim/README.md) plugin opens `.ipynb`
+files directly, renders their cells and saved outputs, and executes code through
+its own Jupyter kernel bridge. Open a notebook normally or use
+`:NotebookOpen /path/to/notebook.ipynb`. Jupytext conversion has been removed; opening
+and running `.ipynb` files does not require Quarto, Molten, or Magma.
 
 ## Everyday commands
 
@@ -45,7 +50,12 @@ rm -f ~/.local/state/nvim/python-host.txt   # forget a previously selected host
 | `:BufferInfo` | Explain large-buffer limits |
 | `:SessionLoad` / `:SessionSelect` | Restore a saved workspace |
 | `:reload` | Reload preferences, mappings, and commands |
-| `<leader>fc` | Open the shortcut cheatsheet |
+| `<leader>?s` | Open the shortcut cheatsheet |
+
+Surround editing: `gsaiw"` quotes a word, `gsr"'` changes quotes, and `gsd'` removes them.
+Leader groups: `f` files, `b` buffers, `c` code, `d` diagnostics, `s` search, `r` replace, `g` Git, `t` tabs, `T` terminals, `S` sessions, `?` help.
+F1–F12 and familiar editing/clipboard shortcuts retain their existing behavior.
+See the [shortcut migration table](docs/architecture.md#shortcut-organization) for moved bindings.
 
 ## Documentation
 

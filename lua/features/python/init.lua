@@ -244,7 +244,7 @@ function M.setup(opts)
             vim.keymap.set("n", "<leader>pl", M.run_line, { buffer = true, silent = true, desc = "Run Python line" })
             vim.keymap.set(
                 "x",
-                "<leader>ps",
+                "<leader>pv",
                 M.run_selection,
                 { buffer = true, silent = true, desc = "Run Python selection" }
             )

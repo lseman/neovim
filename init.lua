@@ -14,7 +14,8 @@ end
 vim.g.mapleader = " "
 vim.g.maplocalleader = ","
 
-require "config.providers"
+-- No remote plugins remain; ignore stale manifests from the former notebook stack.
+vim.g.loaded_remote_plugins = 1
 if not require("config.bootstrap").setup() then
     return
 end

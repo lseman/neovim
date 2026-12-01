@@ -52,22 +52,18 @@ function M.check()
 
     vim.health.start "Python and notebooks"
     executable("python3", "Python runner", false, source, "python")
-    for _, name in ipairs({ "jupyter", "jupytext", "quarto", "magick" }) do
-        executable(name, name, false, source, (name == "jupyter" or name == "jupytext") and "python" or nil)
-    end
-    local host = vim.g.python3_host_prog or vim.fn.exepath "python3"
-    if host and host ~= "" and vim.fn.executable(host) == 1 then
-        local result = vim.system(
-            { host, "-c", "import pynvim, jupyter_client, nbformat, PIL, requests, websocket" },
-            { text = true }
-        ):wait(5000)
+    executable("jupyter", "Jupyter kernelspec management", false, source, "python")
+    executable("magick", "Notebook image conversion", false, source)
+    local bridge = require("config.notebook").python()
+    if bridge and bridge ~= "" and vim.fn.executable(bridge) == 1 then
+        local result = vim.system({ bridge, "-c", "import jupyter_client" }, { text = true, timeout = 5000 }):wait()
         if result.code == 0 then
-            vim.health.ok("Python remote host and Molten dependencies: " .. host)
+            vim.health.ok("Notebook bridge (jupyter-client): " .. bridge)
         else
-            vim.health.warn("Python host dependencies unavailable: " .. host, { vim.trim(result.stderr or "") })
+            vim.health.warn("Notebook bridge needs jupyter-client: " .. bridge, { vim.trim(result.stderr or "") })
         end
     else
-        vim.health.warn "No Python remote host configured"
+        vim.health.warn "No Python interpreter available for the notebook bridge"
     end
     local context = require("features.python.context").resolve(source)
     vim.health.info("Project Python: " .. context.executable)

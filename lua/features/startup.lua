@@ -1,5 +1,5 @@
 -- What a new editor instance shows, and whether it owns a workspace session.
--- Preferences: vim.g.explorer_on_startup and vim.g.workspace_session_autorestore.
+-- Preference: vim.g.workspace_session_autorestore.
 local M = {}
 local api = vim.api
 local borrowed_filetypes = { gitcommit = true, gitrebase = true, man = true }
@@ -65,8 +65,7 @@ function M.enter(from_stdin)
     if directory then
         vim.cmd.cd(vim.fn.fnameescape(directory))
     end
-    -- Resolve from inside the folder: a directory buffer would resolve to its parent.
-    local root = require("editor.root").get(vim.fs.joinpath(vim.fn.getcwd(), "__workspace__"))
+    local root = require("editor.root").get(vim.fn.getcwd())
     local restored
     if vim.g.workspace_session_autorestore ~= false then
         if directory and sessions.exists(root) then
@@ -84,7 +83,7 @@ end
 
 function M.setup()
     local group = api.nvim_create_augroup("ConfigStartup", { clear = true })
-    local from_stdin, kind, restored = false, nil, nil
+    local from_stdin = false
     api.nvim_create_autocmd("StdinReadPre", {
         group = group,
         callback = function()
@@ -98,23 +97,8 @@ function M.setup()
         nested = true, -- Restored files need their usual read and filetype events.
         callback = function()
             if #api.nvim_list_uis() > 0 then
-                kind, restored = M.enter(from_stdin)
+                M.enter(from_stdin)
             end
-        end,
-    })
-    api.nvim_create_autocmd("UIEnter", {
-        group = group,
-        once = true,
-        callback = function()
-            -- Scheduled so the dashboard and the first buffer settle beforehand.
-            vim.schedule(function()
-                kind = kind or M.kind(from_stdin)
-                -- A restored session decides for itself whether the sidebar is open.
-                local decided = restored and restored.state and restored.state.explorer
-                if kind ~= "borrowed" and not decided and vim.g.explorer_on_startup ~= false then
-                    require("features.explorer.sidebar").open(directory_argument())
-                end
-            end)
         end,
     })
 end

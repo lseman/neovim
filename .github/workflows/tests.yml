@@ -31,14 +31,14 @@ jobs:
       - run: tests/run
       - name: Check startup, reload, and lazy completion
         run: tests/run --startup
-      - name: Install Python host and kernel
+      - name: Install notebook bridge and kernel
         run: |
-          python3 -m venv "$RUNNER_TEMP/molten-python"
-          "$RUNNER_TEMP/molten-python/bin/python" -m pip install --require-hashes -r tests/integration/requirements.txt
-          "$RUNNER_TEMP/molten-python/bin/python" -m ipykernel install --prefix "$RUNNER_TEMP/molten-python" --name nvim-smoke
-      - name: Run Molten smoke test
+          python3 -m venv "$RUNNER_TEMP/notebook-python"
+          "$RUNNER_TEMP/notebook-python/bin/python" -m pip install --require-hashes -r tests/integration/requirements.txt
+          "$RUNNER_TEMP/notebook-python/bin/python" -m ipykernel install --prefix "$RUNNER_TEMP/notebook-python" --name nvim-smoke
+      - name: Run independent notebook kernel smoke test
         env:
-          MOLTEN_PYTHON: ${{ runner.temp }}/molten-python/bin/python
-          MOLTEN_KERNEL: nvim-smoke
-          JUPYTER_PATH: ${{ runner.temp }}/molten-python/share/jupyter
-        run: tests/run --molten
+          NOTEBOOK_PYTHON: ${{ runner.temp }}/notebook-python/bin/python
+          NOTEBOOK_KERNEL: nvim-smoke
+          JUPYTER_PATH: ${{ runner.temp }}/notebook-python/share/jupyter
+        run: tests/run --notebook

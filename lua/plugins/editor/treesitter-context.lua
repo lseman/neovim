@@ -32,9 +32,6 @@ return {
                 return false
             end
 
-            -- Better context visibility when scrolling
-            vim.opt_local.scrolloff = 8
-
             return true
         end,
     },
@@ -80,11 +77,11 @@ return {
             })
         end
 
-        map("[c", function()
+        map("[C", function()
             ctx.go_to_context(vim.v.count1)
         end, "Jump to Treesitter Context")
 
-        map("<leader>tg", function()
+        map("<leader>uo", function()
             ctx.toggle()
             local enabled = ctx.enabled()
             vim.notify(
@@ -93,7 +90,7 @@ return {
             )
         end, "Toggle Treesitter Context")
 
-        map("<leader>tG", function()
+        map("<leader>co", function()
             if ctx.enabled() then
                 ctx.go_to_context(vim.v.count1)
                 vim.cmd "normal! zz"
@@ -104,7 +101,12 @@ return {
 
         -- Commands
         vim.api.nvim_create_user_command("TSContextRefresh", function()
-            ctx.invalidate()
+            if not ctx.enabled() then
+                vim.notify("Treesitter Context is disabled", vim.log.levels.INFO)
+                return
+            end
+            -- enable() rebuilds contexts and replaces its own autocommands.
+            ctx.enable()
             vim.notify("Treesitter Context refreshed", vim.log.levels.INFO)
         end, {
             desc = "Refresh Treesitter Context display",

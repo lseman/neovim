@@ -14,13 +14,13 @@ end
 local specs = {
     { "n", "gd", picker "lsp_definitions", "Definition", "textDocument/definition" },
     { "n", "gD", picker "lsp_declarations", "Declaration", "textDocument/declaration" },
-    { "n", "<leader>D", picker "lsp_type_definitions", "Type definition", "textDocument/typeDefinition" },
+    { "n", "<leader>cd", picker "lsp_type_definitions", "Type definition", "textDocument/typeDefinition" },
     { "n", "gr", picker "lsp_references", "References", "textDocument/references" },
     { "n", "gI", picker "lsp_implementations", "Implementation", "textDocument/implementation" },
     { "n", "K", vim.lsp.buf.hover, "Hover", "textDocument/hover" },
-    { "n", "<leader>rn", interactive_rename, "Interactive Rename", "textDocument/rename" },
+    { "n", "<leader>cr", interactive_rename, "Interactive Rename", "textDocument/rename" },
     { { "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action", "textDocument/codeAction" },
-    { "n", "<leader>sh", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp" },
+    { "n", "<leader>ck", vim.lsp.buf.signature_help, "Signature Help", "textDocument/signatureHelp" },
     { "n", "<leader>cx", vim.lsp.codelens.run, "Run code lens", "textDocument/codeLens" },
 }
 

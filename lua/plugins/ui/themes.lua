@@ -8,13 +8,6 @@ return {
     dependencies = { "Shatur/neovim-ayu" },
     keys = {
         {
-            "<leader>T",
-            function()
-                require("theme_picker").toggle()
-            end,
-            desc = "Theme Picker",
-        },
-        {
             "<leader>uC",
             function()
                 require("theme_picker").toggle()

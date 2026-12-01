@@ -64,7 +64,6 @@ end
 
 function M.setup()
     local group = api.nvim_create_augroup("ConfigExplorerSidebar", { clear = true })
-    local reopen = false
     require("editor.sessions").register("explorer", session.snapshot)
     api.nvim_create_autocmd("QuitPre", { group = group, nested = true, callback = before_quit })
     api.nvim_create_autocmd("TabEnter", { group = group, callback = vim.schedule_wrap(session.show) })
@@ -74,7 +73,6 @@ function M.setup()
         pattern = "WorkspaceLoadPre",
         callback = function()
             local open = explorers(true)
-            reopen = #open > 0
             close(open)
         end,
     })
@@ -84,10 +82,9 @@ function M.setup()
         callback = function(args)
             local saved = args.data and args.data.state and args.data.state.explorer
             vim.schedule(function()
-                -- Sessions saved without explorer state keep the previous visibility.
-                if not session.restore(saved) and reopen then
-                    M.open()
-                end
+                -- Only the restored workspace decides whether a sidebar opens.
+                -- Older sessions without explorer state default to closed.
+                session.restore(saved)
             end)
         end,
     })

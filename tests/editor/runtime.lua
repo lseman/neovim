@@ -56,6 +56,10 @@ assert(
     "central setup preserves stateful editor and feature module instances"
 )
 assert(require "features.python" == runner and runner.state.last_command == "preserved")
+vim.bo.shiftwidth = 2
+vim.wo.wrap = true
+require("config.reload").reload()
+assert(vim.bo.shiftwidth == 2 and vim.wo.wrap, "runtime reload preserves local indentation and prose wrapping")
 -- FormatEnable! changes only the buffer override; global enable leaves it alone.
 local spec = require "plugins.lsp.conform"
 spec.init()

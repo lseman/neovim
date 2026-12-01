@@ -25,14 +25,4 @@ function M.setup()
     })
 end
 
-M.toggle = function()
-    local enabled = vim.diagnostic.is_enabled({ bufnr = 0 })
-    vim.diagnostic.enable(not enabled, { bufnr = 0 })
-    vim.notify(enabled and "Diagnostics disabled" or "Diagnostics enabled", vim.log.levels.INFO)
-end
-
-M.status = function()
-    return vim.diagnostic.is_enabled({ bufnr = 0 })
-end
-
 return M

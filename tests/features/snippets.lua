@@ -34,4 +34,38 @@ assert(unlinked == 1)
 package.loaded.luasnip.session.jump_active = true
 api.nvim_exec_autocmds("InsertLeave", { buffer = buf })
 assert(unlinked == 1, "active snippet jumps retain their nodes")
-print "PASS: explicit snippet setup, all loader formats, custom paths, idempotence, and cleanup"
+
+local warnings = {}
+vim.notify = function(message, level)
+    assert(level == vim.log.levels.WARN)
+    warnings[#warnings + 1] = message
+end
+package.loaded["luasnip.loaders.from_lua"].lazy_load = function(opts)
+    if opts then
+        error("broken custom snippets", 0)
+    end
+end
+snippets.setup()
+snippets.setup()
+assert(#warnings == 1, "repeated loader failures are reported once")
+assert(warnings[1]:find("from_lua", 1, true) and warnings[1]:find("/custom/snippets", 1, true))
+assert(warnings[1]:find("broken custom snippets", 1, true), "include the underlying error")
+
+-- A missing optional loader is quiet, but an explicitly requested one is not.
+package.loaded["luasnip.loaders.from_snipmate"] = nil
+package.preload["luasnip.loaders.from_snipmate"] = nil
+snippets.setup()
+assert(#warnings == 1, "missing unconfigured loaders remain optional")
+vim.g.snipmate_snippets_path = "/requested/snippets"
+snippets.setup()
+assert(#warnings == 2 and warnings[2]:find("from_snipmate", 1, true))
+
+-- A module's internal failure is not mistaken for an optional missing module.
+package.preload["luasnip.loaders.from_snipmate"] = function()
+    error("broken loader dependency", 0)
+end
+vim.g.snipmate_snippets_path = nil
+snippets.setup()
+assert(#warnings == 3 and warnings[3]:find("broken loader dependency", 1, true))
+assert(#api.nvim_get_autocmds({ group = "LuaSnipCleanup" }) == 1)
+print "PASS: snippet loaders, custom paths, cleanup, actionable errors, optional loaders, and warning deduplication"

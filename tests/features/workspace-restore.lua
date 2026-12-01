@@ -91,11 +91,13 @@ local function expanded()
     )
 end
 
--- A first start has nothing to restore: it opens the sidebar and records the session.
+-- A first start has no saved visibility: keep the tree closed until opened manually.
 start()
+assert(explorers() == 0, "a new workspace must not open the sidebar")
+lua [[require("features.explorer.sidebar").open()]]
 eventually(function()
     return explorers() == 1
-end, "the sidebar opens on a first start")
+end, "the sidebar opens manually")
 lua(
     [[
     local project = ...
@@ -259,11 +261,13 @@ for _, options in ipairs({
     { args = { project .. "/.git/COMMIT_EDITMSG" } },
 }) do
     start(options)
+    assert(explorers() == 0, "file and borrowed starts must not open the sidebar")
     assert(#layout() == 1 and #layout()[1] == 1, vim.inspect(layout()))
     quit()
     assert(saved() == before, "only folder starts may overwrite the session")
 end
 start({ args = { "--cmd", "let g:workspace_session_autorestore = v:false" } })
+assert(explorers() == 0, "disabling session restore must not open the sidebar")
 assert(#layout() == 1, "automatic restore can be disabled")
 vim.fn.jobstop(child)
 

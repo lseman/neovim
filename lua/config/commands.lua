@@ -30,7 +30,7 @@ function M.setup()
     -- command, so searches, substitutions, and command arguments stay literal.
     vim.cmd [[cnoreabbrev <expr> reload getcmdtype() == ':' && getcmdline() ==# 'reload' && getcmdpos() == 7 ? 'Reload' : 'reload']]
 
-    map("n", "<leader>ch", "<cmd>ConfigHealth<CR>", {
+    map("n", "<leader>?H", "<cmd>ConfigHealth<CR>", {
         desc = "Config health",
     })
 end

@@ -17,6 +17,10 @@ local clients = {}
 vim.lsp.get_clients = function()
     return clients
 end
+assert(project.get(temp .. "/repo/pkg") == temp .. "/repo/pkg", "directory markers are searched inside the directory")
+assert(project.get(temp .. "/other") == temp .. "/other", "an unmarked directory resolves to itself")
+assert(project.get(temp .. "/alias-missing") == temp, "a nonexistent filename still resolves from its parent")
+assert(project.get "git+custom://remote/path" == temp .. "/other", "URI buffers are not treated as local paths")
 clients = { { name = "typescript", root_dir = temp .. "/repo" } }
 assert(project.get() == temp .. "/repo/pkg", "a broad LSP root must not hide a more specific project")
 clients[1].workspace_folders = { { uri = vim.uri_from_fname(temp .. "/repo/pkg/src") } }
@@ -66,13 +70,13 @@ Snacks = {
 }
 local spec = require "plugins.ui.snacks"
 for _, key in ipairs(spec.keys) do
-    if key[1] == "<leader>ff" or key[1] == "<leader>sg" or key[1] == "<leader>ft" then
+    if key[1] == "<leader>ff" or key[1] == "<leader>sg" or key[1] == "<leader>Tt" then
         key[2]()
     end
 end
 assert(captured.files == project.get() and captured.grep == project.get() and captured.terminal == project.get())
 for _, key in ipairs(spec.keys) do
-    if key[1] == "<leader>fF" or key[1] == "<leader>sG" or key[1] == "<leader>fT" then
+    if key[1] == "<leader>fF" or key[1] == "<leader>sG" or key[1] == "<leader>TT" then
         key[2]()
     end
 end

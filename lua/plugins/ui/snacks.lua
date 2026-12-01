@@ -64,7 +64,7 @@ return {
                 height = 0,
             },
         },
-        picker = require "plugins.ui.snacks.picker",
+        picker = require "config.snacks.picker",
         quickfile = {
             enabled = true,
         },
@@ -102,7 +102,7 @@ return {
         },
     },
 
-    keys = require "plugins.ui.snacks.keys",
+    keys = require "config.snacks.keys",
     init = function()
         require("features.explorer.drag").setup()
         require("features.explorer.sidebar").setup()

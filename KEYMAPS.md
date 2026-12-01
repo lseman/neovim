@@ -2,7 +2,7 @@
 
 Generated from live Neovim mappings with `:KeymapsExport KEYMAPS.md`.
 
-This snapshot includes global mappings and the current buffer's mappings (filetype: `none`).
+This snapshot includes global mappings and the current buffer's mappings (filetype: `lua`).
 Lazy plugin shortcuts appear before loading; filetype-specific mappings appear when their buffer is open.
 
 ## Mode `n`
@@ -14,130 +14,138 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;.</code> | Toggle Scratch Buffer | global |
 | <code>&lt;leader&gt;/</code> | Toggle line comment | global |
 | <code>&lt;leader&gt;:</code> | Command History | global |
-| <code>&lt;leader&gt;QE</code> | Quarto: Update preview | global |
-| <code>&lt;leader&gt;QN</code> | Quarto: Previous Python code block | global |
-| <code>&lt;leader&gt;QP</code> | Quarto: Preview no watch | global |
-| <code>&lt;leader&gt;QR</code> | Quarto: Run above | global |
-| <code>&lt;leader&gt;Q[</code> | Quarto: Previous code block | global |
-| <code>&lt;leader&gt;Q]</code> | Quarto: Next code block | global |
-| <code>&lt;leader&gt;Qa</code> | Quarto: Activate LSP | global |
-| <code>&lt;leader&gt;Qal</code> | Quarto: Run all | global |
-| <code>&lt;leader&gt;Qc</code> | Quarto: Cell picker | global |
-| <code>&lt;leader&gt;Qe</code> | Quarto: Render | global |
-| <code>&lt;leader&gt;Ql</code> | Quarto: Run line | global |
-| <code>&lt;leader&gt;Qn</code> | Quarto: Next Python code block | global |
-| <code>&lt;leader&gt;Qp</code> | Quarto: Preview | global |
-| <code>&lt;leader&gt;Qr</code> | Quarto: Run cell | global |
-| <code>&lt;leader&gt;S</code> | Select Scratch Buffer | global |
-| <code>&lt;leader&gt;T</code> | Theme Picker | global |
+| <code>&lt;leader&gt;?H</code> | Config health | global |
+| <code>&lt;leader&gt;?c</code> | Commands | global |
+| <code>&lt;leader&gt;?h</code> | Help Pages | global |
+| <code>&lt;leader&gt;?k</code> | Keymaps | global |
+| <code>&lt;leader&gt;?p</code> | Plugin Spec Search | global |
+| <code>&lt;leader&gt;?s</code> | Open keymap cheatsheet | global |
+| <code>&lt;leader&gt;SL</code> | Restore last workspace | global |
+| <code>&lt;leader&gt;Sf</code> | Select saved workspace | global |
+| <code>&lt;leader&gt;Sl</code> | Restore workspace | global |
+| <code>&lt;leader&gt;Ss</code> | Save workspace | global |
+| <code>&lt;leader&gt;Sx</code> | Disable session autosave | global |
+| <code>&lt;leader&gt;TT</code> | Terminal (cwd) | global |
+| <code>&lt;leader&gt;Tt</code> | Terminal (project) | global |
+| <code>&lt;leader&gt;bB</code> | All Buffers | global |
 | <code>&lt;leader&gt;bD</code> | Close other buffers in tab | global |
+| <code>&lt;leader&gt;bS</code> | Select Scratch Buffer | global |
+| <code>&lt;leader&gt;bb</code> | Buffers | global |
 | <code>&lt;leader&gt;bd</code> | Close buffer | global |
-| <code>&lt;leader&gt;cR</code> | Rename File | global |
-| <code>&lt;leader&gt;ch</code> | Config health | global |
+| <code>&lt;leader&gt;bh</code> | Previous buffer | global |
+| <code>&lt;leader&gt;bl</code> | Next buffer | global |
+| <code>&lt;leader&gt;bn</code> | New buffer | global |
+| <code>&lt;leader&gt;cS</code> | Workspace Symbols | global |
+| <code>&lt;leader&gt;cf</code> | Format buffer (Conform) | global |
 | <code>&lt;leader&gt;cl</code> | LSP Definitions / references / ... (Trouble) | global |
-| <code>&lt;leader&gt;cs</code> | Symbols (Trouble) | global |
-| <code>&lt;leader&gt;cw</code> | Open oil in nvim's working directory | global |
+| <code>&lt;leader&gt;co</code> | Jump to Context & Center | global |
+| <code>&lt;leader&gt;cs</code> | Document Symbols | global |
+| <code>&lt;leader&gt;ct</code> | Symbols (Trouble) | global |
+| <code>&lt;leader&gt;dD</code> | Buffer Diagnostics | global |
+| <code>&lt;leader&gt;dT</code> | Buffer Diagnostics (Trouble) | global |
+| <code>&lt;leader&gt;dd</code> | Diagnostics | global |
 | <code>&lt;leader&gt;dl</code> | Line diagnostics | global |
+| <code>&lt;leader&gt;dq</code> | Diagnostics to quickfix | global |
+| <code>&lt;leader&gt;dt</code> | Diagnostics (Trouble) | global |
 | <code>&lt;leader&gt;e</code> | File Explorer | global |
-| <code>&lt;leader&gt;fB</code> | All Buffers | global |
-| <code>&lt;leader&gt;fC</code> | Config Files | global |
 | <code>&lt;leader&gt;fF</code> | Find Files (cwd) | global |
 | <code>&lt;leader&gt;fG</code> | Git Files | global |
-| <code>&lt;leader&gt;fS</code> | Workspace Symbols | global |
-| <code>&lt;leader&gt;fT</code> | Terminal (cwd) | global |
-| <code>&lt;leader&gt;fb</code> | Buffers | global |
-| <code>&lt;leader&gt;fc</code> | Open keymap cheatsheet | global |
-| <code>&lt;leader&gt;fd</code> | Diagnostics | global |
+| <code>&lt;leader&gt;fR</code> | Rename File | global |
+| <code>&lt;leader&gt;fc</code> | Config Files | global |
+| <code>&lt;leader&gt;fe</code> | Reveal File | global |
 | <code>&lt;leader&gt;ff</code> | Find Files | global |
-| <code>&lt;leader&gt;fh</code> | Help Pages | global |
-| <code>&lt;leader&gt;fk</code> | Keymaps | global |
-| <code>&lt;leader&gt;fm</code> | Format buffer (Conform) | global |
-| <code>&lt;leader&gt;fn</code> | Notifications | global |
+| <code>&lt;leader&gt;fo</code> | Open oil in nvim's working directory | global |
 | <code>&lt;leader&gt;fp</code> | Projects | global |
 | <code>&lt;leader&gt;fr</code> | Recent Files | global |
-| <code>&lt;leader&gt;fs</code> | Document Symbols | global |
-| <code>&lt;leader&gt;ft</code> | Terminal (project) | global |
 | <code>&lt;leader&gt;gL</code> | Git Log Line | global |
-| <code>&lt;leader&gt;gb</code> | Git Browse (line/repo) | global |
+| <code>&lt;leader&gt;gb</code> | Git Branches | global |
 | <code>&lt;leader&gt;gd</code> | Git Diff (Hunks) | global |
 | <code>&lt;leader&gt;gf</code> | Git Log File | global |
-| <code>&lt;leader&gt;gk</code> | Git Branches | global |
+| <code>&lt;leader&gt;gg</code> | Lazygit | global |
+| <code>&lt;leader&gt;ghD</code> | Gitsigns: Diff This ~ | buffer |
+| <code>&lt;leader&gt;ghR</code> | Gitsigns: Reset Buffer | buffer |
+| <code>&lt;leader&gt;ghS</code> | Gitsigns: Stage Buffer | buffer |
+| <code>&lt;leader&gt;ghb</code> | Gitsigns: Blame Line (full) | buffer |
+| <code>&lt;leader&gt;ghd</code> | Gitsigns: Diff This | buffer |
+| <code>&lt;leader&gt;ghp</code> | Gitsigns: Preview Hunk Inline | buffer |
+| <code>&lt;leader&gt;ghr</code> | Gitsigns: Reset Hunk | buffer |
+| <code>&lt;leader&gt;ghs</code> | Gitsigns: Stage Hunk | buffer |
+| <code>&lt;leader&gt;ghu</code> | Gitsigns: Undo Stage Hunk | buffer |
 | <code>&lt;leader&gt;gl</code> | Git Log | global |
+| <code>&lt;leader&gt;go</code> | Git Browse (line/repo) | global |
 | <code>&lt;leader&gt;gs</code> | Git Status | global |
+| <code>&lt;leader&gt;ha</code> | Harpoon: Add file | global |
+| <code>&lt;leader&gt;hc</code> | Harpoon: Clear all | global |
+| <code>&lt;leader&gt;hd</code> | Harpoon: Remove current | global |
+| <code>&lt;leader&gt;hm</code> | Harpoon: List | global |
 | <code>&lt;leader&gt;kR</code> | HTTP scratchpad | global |
 | <code>&lt;leader&gt;ka</code> | HTTP run all | global |
 | <code>&lt;leader&gt;kr</code> | HTTP request | global |
 | <code>&lt;leader&gt;lH</code> | Clear Fidget History | global |
 | <code>&lt;leader&gt;lc</code> | Clear Active Progress | global |
-| <code>&lt;leader&gt;lg</code> | Lazygit | global |
 | <code>&lt;leader&gt;lh</code> | Fidget History | global |
 | <code>&lt;leader&gt;lp</code> | Toggle LSP Progress HUD | global |
-| <code>&lt;leader&gt;mA</code> | Restart kernel & run all cells | global |
-| <code>&lt;leader&gt;mI</code> | Interrupt kernel | global |
-| <code>&lt;leader&gt;mL</code> | Load Molten state | global |
-| <code>&lt;leader&gt;mR</code> | Restart kernel (clear outputs) | global |
-| <code>&lt;leader&gt;md</code> | Delete current cell output | global |
-| <code>&lt;leader&gt;mh</code> | Hide output window | global |
-| <code>&lt;leader&gt;mi</code> | Molten Init (select kernel) | global |
-| <code>&lt;leader&gt;ml</code> | Evaluate current line | global |
-| <code>&lt;leader&gt;mm</code> | Run current %% cell | global |
-| <code>&lt;leader&gt;mn</code> | Notebook mode | global |
-| <code>&lt;leader&gt;mo</code> | Show/enter output window | global |
-| <code>&lt;leader&gt;mp</code> | Toggle Markdown render | global |
-| <code>&lt;leader&gt;mr</code> | Re-evaluate cell | global |
-| <code>&lt;leader&gt;ms</code> | Save Molten state | global |
-| <code>&lt;leader&gt;n</code> | Notification History | global |
-| <code>&lt;leader&gt;nf</code> | Reveal File | global |
+| <code>&lt;leader&gt;nd</code> | Dismiss all notifications | global |
+| <code>&lt;leader&gt;nh</code> | Notification History | global |
+| <code>&lt;leader&gt;nn</code> | Notifications | global |
+| <code>&lt;leader&gt;pR</code> | Repeat last run | global |
 | <code>&lt;leader&gt;pa</code> | Run with args | global |
 | <code>&lt;leader&gt;ph</code> | Run from history | global |
 | <code>&lt;leader&gt;pi</code> | Python interactive | global |
-| <code>&lt;leader&gt;pr</code> | Repeat last run | global |
+| <code>&lt;leader&gt;pr</code> | Run Python file | global |
 | <code>&lt;leader&gt;pt</code> | Toggle Python terminal | global |
-| <code>&lt;leader&gt;py</code> | Run Python file | global |
 | <code>&lt;leader&gt;qQ</code> | Quit All | global |
 | <code>&lt;leader&gt;qq</code> | Quit | global |
-| <code>&lt;leader&gt;rF</code> | Search and replace scratch | global |
+| <code>&lt;leader&gt;rr</code> | Search and replace | global |
+| <code>&lt;leader&gt;rs</code> | Search and replace scratch | global |
 | <code>&lt;leader&gt;rw</code> | Replace word | global |
 | <code>&lt;leader&gt;s"</code> | Registers | global |
 | <code>&lt;leader&gt;s/</code> | Search History | global |
 | <code>&lt;leader&gt;sB</code> | Grep Open Buffers | global |
-| <code>&lt;leader&gt;sC</code> | Commands | global |
-| <code>&lt;leader&gt;sD</code> | Buffer Diagnostics | global |
 | <code>&lt;leader&gt;sF</code> | Frecency (global) | global |
 | <code>&lt;leader&gt;sG</code> | Grep (cwd) | global |
-| <code>&lt;leader&gt;sL</code> | Restore last workspace | global |
 | <code>&lt;leader&gt;sR</code> | Resume Picker | global |
-| <code>&lt;leader&gt;sS</code> | Select saved workspace | global |
 | <code>&lt;leader&gt;sT</code> | Todo/Fix/Fixme Quickfix | global |
-| <code>&lt;leader&gt;sX</code> | Disable session autosave | global |
 | <code>&lt;leader&gt;sf</code> | Frecency (cwd) | global |
 | <code>&lt;leader&gt;sg</code> | Grep (project) | global |
 | <code>&lt;leader&gt;sj</code> | Jumps | global |
-| <code>&lt;leader&gt;sl</code> | Location List | global |
 | <code>&lt;leader&gt;sm</code> | Marks | global |
-| <code>&lt;leader&gt;sp</code> | Plugin Spec Search | global |
-| <code>&lt;leader&gt;sq</code> | Quickfix List | global |
-| <code>&lt;leader&gt;sr</code> | Search and replace | global |
-| <code>&lt;leader&gt;ss</code> | Restore workspace | global |
 | <code>&lt;leader&gt;st</code> | Todo Quickfix | global |
 | <code>&lt;leader&gt;su</code> | Undo History | global |
 | <code>&lt;leader&gt;sw</code> | Word / Selection | global |
+| <code>&lt;leader&gt;tc</code> | Close tab | global |
+| <code>&lt;leader&gt;th</code> | Previous tab | global |
+| <code>&lt;leader&gt;tl</code> | Next tab | global |
 | <code>&lt;leader&gt;tn</code> | New tab | global |
+| <code>&lt;leader&gt;to</code> | Close other tabs | global |
 | <code>&lt;leader&gt;u/</code> | Clear Search Highlight | global |
+| <code>&lt;leader&gt;uB</code> | Gitsigns: Toggle Line Blame | buffer |
 | <code>&lt;leader&gt;uC</code> | Colorschemes | global |
+| <code>&lt;leader&gt;uD</code> | Gitsigns: Toggle Show Deleted | buffer |
+| <code>&lt;leader&gt;uL</code> | Toggle Relative Number | global |
 | <code>&lt;leader&gt;uM</code> | Refresh Mini Map | global |
+| <code>&lt;leader&gt;uP</code> | Toggle Profiler | global |
+| <code>&lt;leader&gt;uR</code> | Toggle Markdown render | global |
+| <code>&lt;leader&gt;uT</code> | Toggle Treesitter Highlight | global |
+| <code>&lt;leader&gt;uW</code> | Toggle LSP Words | global |
+| <code>&lt;leader&gt;uc</code> | Toggle Conceal | global |
+| <code>&lt;leader&gt;ud</code> | Toggle Diagnostics | global |
+| <code>&lt;leader&gt;ug</code> | Toggle Indent Guides | global |
+| <code>&lt;leader&gt;uh</code> | Toggle Inlay Hints | global |
+| <code>&lt;leader&gt;ul</code> | Toggle Line Numbers | global |
 | <code>&lt;leader&gt;um</code> | Toggle Mini Map | global |
-| <code>&lt;leader&gt;un</code> | Dismiss all notifications | global |
+| <code>&lt;leader&gt;uo</code> | Toggle Treesitter Context | global |
+| <code>&lt;leader&gt;us</code> | Toggle Spelling | global |
+| <code>&lt;leader&gt;uw</code> | Toggle Wrap | global |
 | <code>&lt;leader&gt;wW</code> | Save All | global |
 | <code>&lt;leader&gt;ww</code> | Save | global |
-| <code>&lt;leader&gt;xL</code> | Location List (Trouble) | global |
-| <code>&lt;leader&gt;xQ</code> | Quickfix List (Trouble) | global |
+| <code>&lt;leader&gt;xL</code> | Location List | global |
+| <code>&lt;leader&gt;xQ</code> | Quickfix List | global |
 | <code>&lt;leader&gt;xT</code> | Todo/Fix/Fixme (Trouble) | global |
-| <code>&lt;leader&gt;xX</code> | Buffer Diagnostics (Trouble) | global |
-| <code>&lt;leader&gt;xd</code> | Diagnostics to quickfix | global |
 | <code>&lt;leader&gt;xg</code> | Grep to quickfix | global |
+| <code>&lt;leader&gt;xl</code> | Location List (Trouble) | global |
+| <code>&lt;leader&gt;xq</code> | Quickfix List (Trouble) | global |
 | <code>&lt;leader&gt;xt</code> | Todo (Trouble) | global |
-| <code>&lt;leader&gt;xx</code> | Diagnostics (Trouble) | global |
 | <code>&amp;</code> | :help &-default | global |
 | <code>,</code> | Buffers | global |
 | <code>.</code> | Live grep | global |
@@ -159,11 +167,20 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;C-L&gt;</code> | :help CTRL-L-default | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
+| <code>&lt;C-S-N&gt;</code> | Harpoon: Next | global |
+| <code>&lt;C-S-P&gt;</code> | Harpoon: Previous | global |
+| <code>&lt;C-S-V&gt;</code> | Paste before cursor | global |
+| <code>&lt;C-S-Z&gt;</code> | Redo | global |
 | <code>&lt;C-S&gt;</code> | Save file | global |
 | <code>&lt;C-T&gt;</code> | Toggle terminal | global |
+| <code>&lt;C-V&gt;</code> | Paste after cursor | global |
 | <code>&lt;C-W&gt;&lt;C-D&gt;</code> | Show diagnostics under the cursor | global |
 | <code>&lt;C-W&gt;d</code> | Show diagnostics under the cursor | global |
+| <code>&lt;C-Z&gt;</code> | Undo | global |
 | <code>&lt;Down&gt;</code> | Down | global |
+| <code>&lt;F2&gt;</code> | Harpoon: Add file | global |
+| <code>&lt;F3&gt;</code> | Harpoon: Remove current | global |
+| <code>&lt;F4&gt;</code> | Harpoon: List | global |
 | <code>&lt;F5&gt;</code> | Run current cell (F5) | global |
 | <code>&lt;F6&gt;</code> | Run all cells (F6) | global |
 | <code>&lt;F7&gt;</code> | Next cell (F7) | global |
@@ -180,12 +197,14 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>[&lt;C-T&gt;</code> | :ptprevious | global |
 | <code>[A</code> | :rewind | global |
 | <code>[B</code> | :brewind | global |
+| <code>[C</code> | Jump to Treesitter Context | global |
 | <code>[D</code> | Jump to the first diagnostic in the current buffer | global |
 | <code>[L</code> | :lrewind | global |
 | <code>[Q</code> | :crewind | global |
 | <code>[T</code> | :trewind | global |
 | <code>[a</code> | :previous | global |
 | <code>[b</code> | :bprevious | global |
+| <code>[c</code> | Gitsigns: Prev Hunk | buffer |
 | <code>[d</code> | Previous diagnostic | global |
 | <code>[e</code> | Previous error | global |
 | <code>[l</code> | Previous location | global |
@@ -204,6 +223,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>]T</code> | :tlast | global |
 | <code>]a</code> | :next | global |
 | <code>]b</code> | :bnext | global |
+| <code>]c</code> | Gitsigns: Next Hunk | buffer |
 | <code>]d</code> | Next diagnostic | global |
 | <code>]e</code> | Next error | global |
 | <code>]l</code> | Next location | global |
@@ -212,6 +232,12 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>gO</code> | vim.lsp.buf.document_symbol() | global |
 | <code>gc</code> | Toggle comment | global |
 | <code>gcc</code> | Toggle comment line | global |
+| <code>gsF</code> | Find surrounding (left) | global |
+| <code>gsa</code> | Add surrounding | global |
+| <code>gsd</code> | Delete surrounding | global |
+| <code>gsf</code> | Find surrounding (right) | global |
+| <code>gsh</code> | Highlight surrounding | global |
+| <code>gsr</code> | Replace surrounding | global |
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
 | <code>j</code> | Down | global |
 | <code>k</code> | Up | global |
@@ -224,10 +250,13 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;C-A&gt;</code> | Select all | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
+| <code>&lt;C-S-Z&gt;</code> | Redo | global |
 | <code>&lt;C-S&gt;</code> | Save file | global |
 | <code>&lt;C-T&gt;</code> | Toggle terminal | global |
 | <code>&lt;C-U&gt;</code> | :help i_CTRL-U-default | global |
+| <code>&lt;C-V&gt;</code> | Paste | global |
 | <code>&lt;C-W&gt;</code> | :help i_CTRL-W-default | global |
+| <code>&lt;C-Z&gt;</code> | Undo | global |
 | <code>&lt;Left&gt;</code> | Smart left – jump to previous line if at start | global |
 | <code>&lt;Right&gt;</code> | Smart right – jump to next line if at end | global |
 | <code>&lt;S-Tab&gt;</code> | vim.snippet.jump if active, otherwise <S-Tab> | global |
@@ -238,18 +267,22 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | Key | Description | Scope |
 | --- | --- | --- |
 | <code>&lt;leader&gt;/</code> | Toggle selection comment | global |
-| <code>&lt;leader&gt;Qv</code> | Quarto: Run selection | global |
-| <code>&lt;leader&gt;mc</code> | Evaluate visual selection | global |
-| <code>&lt;leader&gt;sR</code> | Search and replace selection | global |
+| <code>&lt;leader&gt;ghr</code> | Gitsigns: Reset Selection | buffer |
+| <code>&lt;leader&gt;ghs</code> | Gitsigns: Stage Selection | buffer |
+| <code>&lt;leader&gt;rR</code> | Search and replace selection | global |
 | <code>&lt;leader&gt;sw</code> | Word / Selection | global |
 | <code>#</code> | :help v_#-default | global |
 | <code>*</code> | :help v_star-default | global |
 | <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-C&gt;</code> | Copy selection | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
 | <code>&lt;C-S&gt;</code> | Save file | global |
 | <code>&lt;C-Space&gt;</code> | Expand syntax selection | global |
+| <code>&lt;C-V&gt;</code> | Paste over selection | global |
 | <code>&lt;Down&gt;</code> | Down | global |
+| <code>&lt;S-Tab&gt;</code> | Unindent selection | global |
+| <code>&lt;Tab&gt;</code> | Indent selection | global |
 | <code>&lt;Up&gt;</code> | Up | global |
 | <code>@</code> | :help v_@-default | global |
 | <code>R</code> | Treesitter Search | global |
@@ -262,9 +295,11 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>af</code> | Around function | global |
 | <code>an</code> | Select parent (outer) node | global |
 | <code>gc</code> | Toggle comment | global |
+| <code>gsa</code> | Add surrounding | global |
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
+| <code>ih</code> | Gitsigns: GitSigns Hunk | buffer |
 | <code>in</code> | Select child (inner) node | global |
 | <code>j</code> | Down | global |
 | <code>k</code> | Up | global |
@@ -274,13 +309,17 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 
 | Key | Description | Scope |
 | --- | --- | --- |
-| <code>&lt;leader&gt;Qv</code> | Quarto: Run selection | global |
-| <code>&lt;leader&gt;mc</code> | Evaluate visual selection | global |
-| <code>&lt;leader&gt;sR</code> | Search and replace selection | global |
+| <code>&lt;leader&gt;ghr</code> | Gitsigns: Reset Selection | buffer |
+| <code>&lt;leader&gt;ghs</code> | Gitsigns: Stage Selection | buffer |
+| <code>&lt;leader&gt;rR</code> | Search and replace selection | global |
 | <code>&lt;C-A&gt;</code> | Select all | global |
+| <code>&lt;C-C&gt;</code> | Copy selection | global |
 | <code>&lt;C-Q&gt;</code> | Quit (confirm if modified) | global |
 | <code>&lt;C-S-F&gt;</code> | Find in files | global |
 | <code>&lt;C-S&gt;</code> | Save file | global |
+| <code>&lt;C-V&gt;</code> | Paste over selection | global |
+| <code>&lt;S-Tab&gt;</code> | Unindent selection | global |
+| <code>&lt;Tab&gt;</code> | Indent selection | global |
 
 ## Mode `o`
 
@@ -294,6 +333,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>gc</code> | Comment textobject | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
+| <code>ih</code> | Gitsigns: GitSigns Hunk | buffer |
 | <code>in</code> | Select child (inner) node | global |
 | <code>r</code> | Remote Flash | global |
 | <code>s</code> | Flash Jump | global |

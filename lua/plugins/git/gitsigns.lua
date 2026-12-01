@@ -82,80 +82,77 @@ return {
         on_attach = function(bufnr)
             local gs = require "gitsigns"
 
-            local function is_notebook_buffer(bufnr)
-                local ft = vim.bo[bufnr].filetype
-                if ft == "quarto" or ft == "markdown" then
-                    return true
-                end
-
-                if ft == "python" or ft == "julia" or ft == "r" then
-                    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, 20, false)
-                    for _, line in ipairs(lines) do
-                        if line:match "^%s*# %%%%" or line:match "^%s*%-%- %%%%" then
-                            return true
-                        end
-                    end
-                end
-
-                return false
+            if vim.b[bufnr].notebook_view then
+                return false -- The projection is not the notebook's JSON text.
             end
 
-            local function map(mode, lhs, rhs, desc)
-                vim.keymap.set(mode, lhs, rhs, {
-                    buffer = bufnr,
-                    desc = "Gitsigns: " .. desc,
-                })
+            local function map(mode, lhs, rhs, desc, opts)
+                vim.keymap.set(
+                    mode,
+                    lhs,
+                    rhs,
+                    vim.tbl_extend("force", {
+                        buffer = bufnr,
+                        desc = "Gitsigns: " .. desc,
+                    }, opts or {})
+                )
             end
 
             -- Navigation (smart: skips when in diff mode)
-            if not is_notebook_buffer(bufnr) then
+            if not vim.b[bufnr].notebook_view then
                 map("n", "]c", function()
                     if vim.wo.diff then
                         return "]c"
                     end
-                    vim.schedule(gs.next_hunk)
+                    local count = vim.v.count1
+                    vim.schedule(function()
+                        gs.nav_hunk("next", { count = count })
+                    end)
                     return "<Ignore>"
-                end, "Next Hunk")
+                end, "Next Hunk", { expr = true })
 
                 map("n", "[c", function()
                     if vim.wo.diff then
                         return "[c"
                     end
-                    vim.schedule(gs.prev_hunk)
+                    local count = vim.v.count1
+                    vim.schedule(function()
+                        gs.nav_hunk("prev", { count = count })
+                    end)
                     return "<Ignore>"
-                end, "Prev Hunk")
+                end, "Prev Hunk", { expr = true })
             end
 
             -- Actions
-            map("n", "<leader>hs", gs.stage_hunk, "Stage Hunk")
-            map("n", "<leader>hr", gs.reset_hunk, "Reset Hunk")
-            map("v", "<leader>hs", function()
+            map("n", "<leader>ghs", gs.stage_hunk, "Stage Hunk")
+            map("n", "<leader>ghr", gs.reset_hunk, "Reset Hunk")
+            map("v", "<leader>ghs", function()
                 gs.stage_hunk({ vim.fn.line ".", vim.fn.line "v" })
             end, "Stage Selection")
-            map("v", "<leader>hr", function()
+            map("v", "<leader>ghr", function()
                 gs.reset_hunk({ vim.fn.line ".", vim.fn.line "v" })
             end, "Reset Selection")
 
-            map("n", "<leader>hS", gs.stage_buffer, "Stage Buffer")
-            map("n", "<leader>hu", gs.undo_stage_hunk, "Undo Stage Hunk")
-            map("n", "<leader>hR", gs.reset_buffer, "Reset Buffer")
+            map("n", "<leader>ghS", gs.stage_buffer, "Stage Buffer")
+            map("n", "<leader>ghu", gs.undo_stage_hunk, "Undo Stage Hunk")
+            map("n", "<leader>ghR", gs.reset_buffer, "Reset Buffer")
 
-            map("n", "<leader>hp", gs.preview_hunk_inline, "Preview Hunk Inline") -- ← many prefer inline in 2025+
+            map("n", "<leader>ghp", gs.preview_hunk_inline, "Preview Hunk Inline") -- ← many prefer inline in 2025+
             -- or gs.preview_hunk() for classic popup
 
-            map("n", "<leader>hb", function()
+            map("n", "<leader>ghb", function()
                 gs.blame_line({
                     full = true,
                 })
             end, "Blame Line (full)")
-            map("n", "<leader>tb", gs.toggle_current_line_blame, "Toggle Line Blame")
+            map("n", "<leader>uB", gs.toggle_current_line_blame, "Toggle Line Blame")
 
-            map("n", "<leader>hd", gs.diffthis, "Diff This")
-            map("n", "<leader>hD", function()
+            map("n", "<leader>ghd", gs.diffthis, "Diff This")
+            map("n", "<leader>ghD", function()
                 gs.diffthis "~"
             end, "Diff This ~")
 
-            map("n", "<leader>td", gs.toggle_deleted, "Toggle Show Deleted")
+            map("n", "<leader>uD", gs.toggle_deleted, "Toggle Show Deleted")
 
             -- Text object (very useful)
             map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "GitSigns Hunk")

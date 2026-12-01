@@ -15,12 +15,7 @@ vim.wait(100)
 assert(count == 0, "FilePost must not replay FileType after the first file has loaded")
 assert(vim.g.config_file_post and vim.bo.filetype == "lua")
 assert(package.loaded.flash, "FilePost must load its plugins for the first file")
-assert(
-    vim.wait(2000, function()
-        return #Snacks.picker.get({ source = "explorer" }) == 1
-    end),
-    "the explorer opens at startup"
-)
+assert(#Snacks.picker.get({ source = "explorer" }) == 0, "file startup must not open the explorer")
 assert(vim.api.nvim_get_current_buf() == first, "the explorer must not take focus")
 assert(vim.lsp.config.clangd.offset_encoding == "utf-16")
 for _, server in ipairs({ "basedpyright", "ruff", "clangd", "lua_ls", "biome", "vhdl_ls", "copilot" }) do
@@ -28,6 +23,22 @@ for _, server in ipairs({ "basedpyright", "ruff", "clangd", "lua_ls", "biome", "
         type(vim.lsp.config[server].cmd) == "function",
         server .. " must resolve its executable per project at launch"
     )
+end
+-- Function keys retain their established actions through this keymap pass.
+for key, desc in pairs({
+    ["<F2>"] = "Harpoon: Add file",
+    ["<F3>"] = "Harpoon: Remove current",
+    ["<F4>"] = "Harpoon: List",
+    ["<F5>"] = "Run current cell (F5)",
+    ["<F6>"] = "Run all cells (F6)",
+    ["<F7>"] = "Next cell (F7)",
+    ["<F8>"] = "Previous cell (F8)",
+    ["<F9>"] = "Show code actions",
+}) do
+    assert(vim.fn.maparg(key, "n", false, true).desc == desc, key .. " changed")
+end
+for _, key in ipairs({ "<F10>", "<F11>", "<F12>" }) do
+    assert(vim.fn.maparg(key, "n") == "", key .. " must stay unassigned")
 end
 local sessions, buffers = require "editor.sessions", require "editor.tab_buffers"
 vim.o.number = false
@@ -50,5 +61,26 @@ assert(vim.bo.filetype == "oil", "directories open in Oil, got " .. vim.bo.filet
 vim.cmd.bwipeout()
 assert(not require("lazy.core.config").plugins.neotest)
 assert(vim.fn.maparg(" tn", "n") == "<Cmd>tabnew<CR>")
+-- Exercise the first surround shortcut through Lazy's real key loader.
+assert(not package.loaded["mini.surround"], "surround should load on first use")
+local flash_jump = vim.fn.maparg("s", "n", false, true)
+vim.cmd "enew"
+vim.bo.buftype = "nofile"
+vim.bo.bufhidden = "hide"
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "word" })
+local function keys(input)
+    vim.api.nvim_feedkeys(vim.keycode(input), "xt", false)
+end
+keys 'gsaiw"'
+assert(vim.api.nvim_get_current_line() == '"word"', "first-use surround adds quotes")
+keys [[gsr"']]
+assert(vim.api.nvim_get_current_line() == "'word'", "surround replaces quotes")
+keys "gsd'"
+assert(vim.api.nvim_get_current_line() == "word", "surround deletes quotes")
+keys "viwgsa)"
+assert(vim.api.nvim_get_current_line() == "(word)", "surround wraps a visual selection")
+assert(vim.deep_equal(flash_jump, vim.fn.maparg("s", "n", false, true)), "surround preserves Flash")
+vim.bo.modified = false
+vim.cmd.buffer(first)
 vim.api.nvim_del_augroup_by_id(group)
 print "PASS: real startup/reload, FilePost loading, native LSP overrides, commands, and preserved state"

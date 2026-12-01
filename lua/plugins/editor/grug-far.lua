@@ -3,7 +3,7 @@ return {
     cmd = { "GrugFar", "GrugFarWithin" },
     keys = {
         {
-            "<leader>sr",
+            "<leader>rr",
             function()
                 require("grug-far").open()
             end,
@@ -21,7 +21,7 @@ return {
             desc = "Replace word",
         },
         {
-            "<leader>rF",
+            "<leader>rs",
             function()
                 require("grug-far").open({
                     transient = true,
@@ -30,7 +30,7 @@ return {
             desc = "Search and replace scratch",
         },
         {
-            "<leader>sR",
+            "<leader>rR",
             function()
                 require("grug-far").with_visual_selection()
             end,

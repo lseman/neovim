@@ -25,7 +25,11 @@ local function load(name, reload)
     end
     local module = require(name)
     if type(module) == "table" and type(module.setup) == "function" then
-        module.setup()
+        if name == "config.options" then
+            module.setup(reload)
+        else
+            module.setup()
+        end
     end
 end
 

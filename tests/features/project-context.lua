@@ -11,11 +11,6 @@ for _, name in ipairs({ "a", "b" }) do
     vim.fn.mkdir(dir .. "/.venv/bin", "p")
     vim.fn.writefile({ "#!/bin/sh", "exec " .. vim.fn.shellescape(python) .. ' "$@"' }, dir .. "/.venv/bin/python")
     vim.fn.setfperm(dir .. "/.venv/bin/python", "rwx------")
-    vim.fn.writefile(
-        { "#!/bin/sh", [[printf '%s\n' "$VIRTUAL_ENV" "$PWD" "$@" > "$VIRTUAL_ENV/../conversion.txt"]] },
-        dir .. "/.venv/bin/jupytext"
-    )
-    vim.fn.setfperm(dir .. "/.venv/bin/jupytext", "rwx------")
     vim.fn.writefile({
         "import os, json",
         "with open('result.json', 'w') as f: json.dump([os.getcwd(), os.environ.get('VIRTUAL_ENV')], f)",
@@ -72,42 +67,6 @@ api.nvim_set_current_buf(buffers.b)
 runner.toggle_terminal()
 runner.close_terminal()
 api.nvim_set_current_buf(buffers.a)
-package.loaded["jupytext.commands"] = {}
-require("features.notebooks.jupytext").setup()
-require("jupytext.commands").run_jupytext_command(vim.fn.shellescape "input ' $literal.ipynb", {
-    ["--to"] = "quarto",
-    ["--output"] = vim.fn.shellescape "out ' $literal.qmd",
-})
-local converted = vim.fn.readfile(temp .. "/a/conversion.txt")
-assert(converted[1] == temp .. "/a/.venv" and converted[2] == temp .. "/a")
-assert(converted[3] == "input ' $literal.ipynb", "adapter preserves literal shell-escaped plugin arguments")
-assert(vim.tbl_contains(converted, "--output=out ' $literal.qmd"))
-
-vim.fn.writefile({ "editor:", "  render-on-save: false" }, temp .. "/a/_quarto.yaml")
-vim.fn.writefile(
-    { "#!/bin/sh", [[printf '%s\n' "$VIRTUAL_ENV" "$PWD" "$@" > "$VIRTUAL_ENV/../preview.txt"]] },
-    temp .. "/a/.venv/bin/quarto"
-)
-vim.fn.setfperm(temp .. "/a/.venv/bin/quarto", "rwx------")
-QuartoConfig = { closePreviewOnExit = true }
-local tab = api.nvim_get_current_tabpage()
-require("features.notebooks.preview").open()
-assert(api.nvim_get_current_tabpage() == tab, "preview restores the source tab")
-assert(vim.wait(3000, function()
-    return vim.fn.filereadable(temp .. "/a/preview.txt") == 1
-end))
-local preview = vim.fn.readfile(temp .. "/a/preview.txt")
-assert(preview[1] == temp .. "/a/.venv" and preview[2] == temp .. "/a")
-assert(preview[3] == "preview" and vim.tbl_contains(preview, "--no-watch-inputs"))
-local output = vim.b[buffers.a].quartoOutputBuf
-api.nvim_buf_delete(buffers.a, { force = true })
-assert(
-    vim.wait(100, function()
-        return not api.nvim_buf_is_valid(output)
-    end),
-    "deleting a notebook closes its preview"
-)
-
 local config = { root_dir = temp .. "/a", settings = { basedpyright = { existing = true } } }
 local override = dofile(root .. "/after/lsp/basedpyright.lua")
 override.before_init({}, config)
@@ -116,4 +75,4 @@ assert(config.settings.basedpyright.existing, "interpreter injection preserves e
 assert(vim.lsp.config.clangd.offset_encoding == "utf-16", "native LSP discovers after/lsp overrides")
 assert(vim.env.PATH == inherited.path and vim.env.VIRTUAL_ENV == inherited.venv)
 vim.fn.delete(temp, "rf")
-print "PASS: project-specific Python jobs, shell reuse, repeat context, Jupytext arguments, native LSP overrides"
+print "PASS: project-specific Python jobs, shell reuse, repeat context, native LSP overrides"

@@ -45,10 +45,10 @@ function M.setup(map)
     )
 
     -- Undo / Redo
-    map("n", "<C-z>", "u", default_opts)
-    map("n", "<C-S-z>", "<C-r>", default_opts)
-    map("i", "<C-z>", "<C-o>u", default_opts)
-    map("i", "<C-S-z>", "<C-o><C-r>", default_opts)
+    map("n", "<C-z>", "u", { silent = true, desc = "Undo" })
+    map("n", "<C-S-z>", "<C-r>", { silent = true, desc = "Redo" })
+    map("i", "<C-z>", "<C-o>u", { silent = true, desc = "Undo" })
+    map("i", "<C-S-z>", "<C-o><C-r>", { silent = true, desc = "Redo" })
 
     -- ── Smart arrows in insert mode ───────────────────────
 
@@ -65,11 +65,11 @@ function M.setup(map)
 
     -- ── Text & Clipboard ────────────────────────────────────────────────
 
-    map("v", "<C-c>", '"+y', default_opts)
-    map("n", "<C-v>", '"+p', default_opts)
-    map("n", "<C-S-v>", '"+P', default_opts)
-    map("i", "<C-v>", "<C-r>+", default_opts)
-    map("v", "<C-v>", '"_dP', default_opts)
+    map("v", "<C-c>", '"+y', { silent = true, desc = "Copy selection" })
+    map("n", "<C-v>", '"+p', { silent = true, desc = "Paste after cursor" })
+    map("n", "<C-S-v>", '"+P', { silent = true, desc = "Paste before cursor" })
+    map("i", "<C-v>", "<C-r>+", { silent = true, desc = "Paste" })
+    map("v", "<C-v>", '"_dP', { silent = true, desc = "Paste over selection" })
 
     map(
         { "n", "v", "i" },
@@ -80,8 +80,8 @@ function M.setup(map)
         })
     )
 
-    map("v", "<Tab>", ">gv", default_opts)
-    map("v", "<S-Tab>", "<gv", default_opts)
+    map("v", "<Tab>", ">gv", { silent = true, desc = "Indent selection" })
+    map("v", "<S-Tab>", "<gv", { silent = true, desc = "Unindent selection" })
 
     -- ── Plugins & Utilities ─────────────────────────────────────────────
 
@@ -106,7 +106,7 @@ function M.setup(map)
     -- ── Cheatsheet ──────────────────────────────────────────────────────────────
     map(
         "n",
-        "<leader>fc",
+        "<leader>?s",
         function()
             require("features.cheatsheet").open()
         end,

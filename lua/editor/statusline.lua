@@ -1,8 +1,7 @@
--- Renderers read strings; filesystem discovery and Python RPC run on events.
+-- Renderers read strings; environment discovery and notebook queries run on events.
 local M = {}
 local api = vim.api
 local cache, pending = {}, {}
-local molten_started = false
 
 local function target(buf)
     if buf and buf ~= 0 then
@@ -19,8 +18,10 @@ end
 local function environment(buf)
     local saved = vim.b[buf].python_project_context
     local venv = saved and saved.venv
-    local name = api.nvim_buf_get_name(buf)
-    if not venv and vim.bo[buf].buftype == "" and not name:match "^%w+://" then
+    local notebook = vim.b[buf].notebook_view and package.loaded.notebook
+    local session = notebook and notebook.state(buf)
+    local name = session and session.doc and session.doc.path or api.nvim_buf_get_name(buf)
+    if not venv and (session or vim.bo[buf].buftype == "") and not name:match "^%w[%w+.-]*://" then
         local dir = name ~= "" and vim.fs.dirname(name) or vim.fn.getcwd()
         venv = require("features.python.environment").find(dir)
     end
@@ -29,20 +30,12 @@ local function environment(buf)
 end
 
 local function kernel(buf)
-    -- Remote functions can be registered through FuncUndefined, so exists()
-    -- is not a reliable readiness check. Lifecycle events gate the first RPC.
-    if not molten_started then
+    local notebook = package.loaded.notebook
+    local state = notebook and notebook.state(buf)
+    if not state or not state.worker or state.worker.closed then
         return ""
     end
-    local ok, result = pcall(api.nvim_buf_call, buf, function()
-        local status = require "molten.status"
-        local kernels = status.kernels()
-        if kernels and kernels ~= "" then
-            return "󱓞 " .. kernels
-        end
-        return status.initialized() == "Molten" and "󱓞 Molten" or ""
-    end)
-    return ok and result or ""
+    return "󱓞 " .. (state.kernel_name or "kernel")
 end
 
 function M.refresh(buf, fields)
@@ -114,9 +107,8 @@ function M.setup()
     })
     api.nvim_create_autocmd("User", {
         group = group,
-        pattern = { "MoltenInitPost", "MoltenKernelReady", "MoltenBufferAttached", "MoltenDeinitPost" },
+        pattern = "NotebookKernelChanged",
         callback = function()
-            molten_started = true
             refresh_all({ kernel = true })
         end,
     })

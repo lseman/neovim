@@ -8,7 +8,7 @@ export XDG_STATE_HOME="$scratch/state"
 export XDG_CACHE_HOME="$scratch/cache"
 case ${1:-} in
     '')
-        for group in editor features plugins theme-picker; do
+        for group in editor features plugins theme-picker notebook; do
             for test in tests/"$group"/*.lua; do
                 "$nvim_bin" --headless -u NONE -i NONE -l "$test"
             done
@@ -25,15 +25,11 @@ case ${1:-} in
         export STARTUP_CHECK="tests/integration/completion.lua"
         "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
         COMPLETION_EVENT=CmdlineEnter "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
+        export STARTUP_CHECK="tests/integration/notebook-config.lua"
+        "$nvim_bin" --headless -i NONE -u tests/integration/startup-init.lua lua/features/python/environment.lua '+luafile tests/integration/check.lua' +qa
         ;;
-    --molten)
-        export MOLTEN_SMOKE_DIR="$scratch"
-        export NVIM_RPLUGIN_MANIFEST="$scratch/rplugin.vim"
-        export JUPYTER_RUNTIME_DIR="$scratch/runtime"
-        export JUPYTER_DATA_DIR="$scratch/jupyter"
-        mkdir -p "$JUPYTER_RUNTIME_DIR" "$JUPYTER_DATA_DIR/runtime"
-        "$nvim_bin" --headless -i NONE -u tests/integration/molten-init.lua '+UpdateRemotePlugins' +qa
-        "$nvim_bin" --headless -i NONE -u tests/integration/molten-init.lua -l tests/integration/molten.lua
+    --notebook)
+        "$nvim_bin" --headless -u NONE -i NONE -l tests/integration/notebook.lua
         ;;
-    *) echo "Usage: tests/run [--startup|--molten]" >&2; exit 2 ;;
+    *) echo "Usage: tests/run [--startup|--notebook]" >&2; exit 2 ;;
 esac

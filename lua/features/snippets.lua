@@ -1,4 +1,13 @@
 local M = {}
+local reported = {}
+
+local function report(name, stage, err)
+    local message = "Snippet loader " .. name .. " (" .. stage .. "): " .. tostring(err)
+    if not reported[message] then
+        reported[message] = true
+        vim.notify(message, vim.log.levels.WARN, { title = "Snippets" })
+    end
+end
 
 function M.setup()
     local config = {
@@ -14,11 +23,6 @@ function M.setup()
         },
     }
 
-    local function init_loader(name)
-        local ok, loader = pcall(require, "luasnip.loaders." .. name)
-        return ok and loader or nil
-    end
-
     local loaders = {
         { name = "from_vscode", config = config.vscode },
         { name = "from_snipmate", config = config.snipmate },
@@ -26,14 +30,27 @@ function M.setup()
     }
 
     for _, entry in ipairs(loaders) do
-        local loader = init_loader(entry.name)
-        if loader then
-            pcall(loader.lazy_load)
-            if entry.config.paths ~= "" or #(entry.config.exclude or {}) > 0 then
-                pcall(loader.lazy_load, {
+        local module = "luasnip.loaders." .. entry.name
+        local configured = entry.config.paths ~= "" or #(entry.config.exclude or {}) > 0
+        local ok, loader = pcall(require, module)
+        if not ok then
+            local missing = tostring(loader):find("module '" .. module .. "' not found:", 1, true)
+            if configured or not missing then
+                report(entry.name, "require", loader)
+            end
+        else
+            local loaded, err = pcall(loader.lazy_load)
+            if not loaded then
+                report(entry.name, "default paths", err)
+            end
+            if configured then
+                loaded, err = pcall(loader.lazy_load, {
                     paths = entry.config.paths ~= "" and entry.config.paths or nil,
                     exclude = entry.config.exclude,
                 })
+                if not loaded then
+                    report(entry.name, "configured paths: " .. vim.inspect(entry.config.paths), err)
+                end
             end
         end
     end

@@ -4,3 +4,4 @@ old_current/
 legacy/
 nvim.log
 backups/
+.venv/

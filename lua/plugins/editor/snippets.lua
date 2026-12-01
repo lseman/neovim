@@ -2,7 +2,7 @@ return {
     "L3MON4D3/LuaSnip",
     event = "InsertEnter",
     build = "make install_jsregexp",
-    dependencies = { "rafamadriz/friendly-snippets", "honza/vim-snippets" },
+    dependencies = { "rafamadriz/friendly-snippets" },
     opts = {
         history = true,
         updateevents = "TextChanged,TextChangedI",

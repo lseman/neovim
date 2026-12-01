@@ -1,0 +1,2 @@
+jupyter-client>=8,<9
+ipykernel>=6,<8

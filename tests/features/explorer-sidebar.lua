@@ -102,11 +102,35 @@ lua [[
 ]]
 assert(settled(1), "the sidebar returns when unsaved changes stop the quit")
 
--- Session restore replaces the windows, then the sidebar returns.
-lua [[vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPre" })]]
+-- Session restore uses saved visibility, never the outgoing workspace's tree.
+lua [[
+    _G.saved_explorer = require("features.explorer.session").snapshot(vim.fn.getcwd())
+    vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPre" })
+]]
 assert(settled(0))
-lua [[vim.cmd "silent! only!"; vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPost" })]]
-assert(settled(1))
+lua [[
+    vim.cmd "silent! only!"
+    vim.api.nvim_exec_autocmds("User", {
+        pattern = "WorkspaceLoadPost",
+        data = { state = { explorer = _G.saved_explorer } },
+    })
+]]
+assert(settled(1), "a saved open sidebar returns")
+lua [[
+    vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPre" })
+    vim.api.nvim_exec_autocmds("User", {
+        pattern = "WorkspaceLoadPost",
+        data = { state = { explorer = { sidebars = {}, expanded = {} } } },
+    })
+]]
+assert(settled(0), "a saved closed sidebar stays closed")
+lua [[
+    startup.open()
+    assert(vim.wait(1000, function() return #Snacks.picker.get({ source = "explorer" }) == 1 end))
+    vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPre" })
+    vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPost" })
+]]
+assert(settled(0), "sessions without saved tree state default to closed")
 lua "vim.bo.modified = false"
 assert(exits(child, "quit"))
 
@@ -118,7 +142,7 @@ for _, window in ipairs({ "list", "input" }) do
         local window = ...
         Snacks.picker.get({ source = "explorer" })[1]:close()
         assert(vim.wait(1000, function() return #Snacks.picker.get({ source = "explorer" }) == 0 end))
-        local options = require("plugins.ui.snacks.picker").sources.explorer
+        local options = require("config.snacks.picker").sources.explorer
         Snacks.explorer(vim.tbl_deep_extend("force", { cwd = vim.fn.getcwd() }, options))
     ]],
         window

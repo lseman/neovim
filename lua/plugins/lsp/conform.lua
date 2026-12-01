@@ -9,7 +9,7 @@ return {
 
     keys = {
         {
-            "<leader>fm",
+            "<leader>cf",
             function()
                 require("editor.format").format()
             end,

@@ -113,7 +113,7 @@ function M.setup(map)
 
     map(
         "n",
-        "<leader>xd",
+        "<leader>dq",
         function()
             vim.diagnostic.setqflist({
                 open = true,
