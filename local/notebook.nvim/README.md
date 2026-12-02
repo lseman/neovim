@@ -239,10 +239,24 @@ is Jupyter's per-kernel execution count and increases on each run.
 
 Each notebook owns one kernel. Its cwd is the notebook's directory. Matplotlib uses an inline backend so figures arrive as notebook MIME outputs.
 Streams, results, errors, display updates, and deferred output clearing update the
-notebook model. Editing a running cell discards subsequent results for its old
+notebook model. Completion waits for both the execution reply and IOPub idle;
+errors reported only in the reply also stop queued execution. Output bursts are
+drained in bounded batches so command polling does not throttle each message.
+Editing a running cell discards subsequent results for its old
 source. Closing the notebook buffer or leaving Neovim shuts down its kernel.
-Interactive `input()` prompts are disabled; remote kernel attachment and
-background output arriving after a cell finishes are not supported yet.
+Output from background threads and asynchronous tasks continues to update the
+originating cell after execution finishes, including while another cell runs.
+This requires the kernel to retain the originating request ID. Messages with no
+known execution parent are ignored. A kernel may instead label plain-thread
+output with its latest request; the frontend cannot infer the original cell in
+that case. On modern IPykernel, preserve the execution context when starting a
+thread with `threading.Thread(target=contextvars.copy_context().run,
+args=(worker,), daemon=True).start()` (after importing `contextvars`).
+Moving a cell preserves this association;
+rerunning, applying source edits, clearing output, deleting the cell, reloading,
+or restarting/stopping its kernel invalidates it. Late output is saved and
+checkpointed normally, and never changes which cell has focus.
+Interactive `input()` prompts and remote kernel attachment are not supported yet.
 
 ## Buffer-local shortcuts
 
@@ -328,6 +342,7 @@ From this configuration's root:
 
 ```sh
 nvim --headless -u NONE -i NONE -l tests/notebook/model.lua
+nvim --headless -u NONE -i NONE -l tests/notebook/bridge.lua
 nvim --headless -u NONE -i NONE -l tests/notebook/streaming.lua
 nvim --headless -u NONE -i NONE -l tests/notebook/recovery.lua
 nvim --headless -u NONE -i NONE -l tests/notebook/outline.lua

@@ -86,6 +86,10 @@ restoration across saves. Execution-status tests check timer cleanup, queue
 positions, cell decorations, and stale-result hints. The real-kernel smoke test
 also checks applying an unsaved editor with run-and-advance, focus preservation,
 structural guards during execution, and display-ID updates after moving a cell.
+It also releases a real background thread after its cell finishes, verifies
+stream/rich output routing while another cell runs, and saves the late output.
+Bridge regressions cover late-output invalidation on rerun, edit, clear, and
+delete, and verify that forgetting stale output cannot stall active execution.
 Startup checks exercise the source Shift+Enter mapping, action picker, notebook
 undo, and editor rebinding after a native reload with the full config loaded.
 

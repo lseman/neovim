@@ -50,6 +50,7 @@ def run(
     client = None
     active: dict[str, Any] | None = None
     query = None
+    executions: dict[str, str] = {}
     try:
         if "ipykernel_launcher" in manager.kernel_spec.argv:
             # Notebook figures must be MIME output, not separate GUI windows.
@@ -123,8 +124,16 @@ def run(
                         msg_id = client.execute(
                             code, allow_stdin=False, stop_on_error=True
                         )
-                        active = {"id": request_id, "msg_id": msg_id}
+                        active = {"id": request_id, "msg_id": msg_id, "idle": False}
+                        executions[msg_id] = request_id
                         emit("started", id=request_id)
+                elif op == "forget":
+                    forgotten = set(command.get("ids", []))
+                    executions = {
+                        msg: request
+                        for msg, request in executions.items()
+                        if request not in forgotten
+                    }
                 elif op in {"complete", "inspect"}:
                     request_id = command.get("id")
                     if active or query or not isinstance(command.get("code"), str):
@@ -139,6 +148,7 @@ def run(
                         emit("cancelled", id=active["id"])
                     active = None
                     query = None
+                    executions.clear()
                     manager.restart_kernel(now=True)
                     client.wait_for_ready(timeout=timeout)
                     emit(
@@ -165,30 +175,46 @@ def run(
                 if query and reply.get("parent_header", {}).get("msg_id") == query[0]:
                     emit("intelligence", id=query[1], content=reply["content"])
                     query = None
-            try:
-                message = client.get_iopub_msg(timeout=0.02)
-            except queue.Empty:
-                continue
-            if (
-                not active
-                or message.get("parent_header", {}).get("msg_id") != active["msg_id"]
-            ):
-                continue
-            kind, content = message["msg_type"], message["content"]
-            request_id = active["id"]
-            if kind == "status" and content.get("execution_state") == "idle":
-                emit("done", id=request_id)
+                if (
+                    active
+                    and reply.get("parent_header", {}).get("msg_id") == active["msg_id"]
+                    and reply["msg_type"] == "execute_reply"
+                ):
+                    active["reply"] = reply["content"]
+            # Drain bursts without imposing a command-poll delay on every output.
+            # Bound each batch so interrupt/shutdown commands still get serviced.
+            for index in range(64):
+                try:
+                    message = client.get_iopub_msg(timeout=0.02 if index == 0 else 0)
+                except queue.Empty:
+                    break
+                parent = message.get("parent_header", {}).get("msg_id")
+                kind, content = message["msg_type"], message["content"]
+                # Forgetting stale output must not lose the active completion.
+                if (
+                    kind == "status"
+                    and content.get("execution_state") == "idle"
+                    and active
+                    and parent == active["msg_id"]
+                ):
+                    active["idle"] = True
+                request_id = executions.get(parent)
+                if request_id is None:
+                    continue
+                if kind in {
+                    "execute_input",
+                    "stream",
+                    "display_data",
+                    "execute_result",
+                    "error",
+                    "clear_output",
+                    "update_display_data",
+                }:
+                    emit("message", id=request_id, type=kind, content=content)
+            # Shell and IOPub use separate sockets and may arrive in either order.
+            if active and active["idle"] and "reply" in active:
+                emit("done", id=active["id"], content=active["reply"])
                 active = None
-            elif kind in {
-                "execute_input",
-                "stream",
-                "display_data",
-                "execute_result",
-                "error",
-                "clear_output",
-                "update_display_data",
-            }:
-                emit("message", id=request_id, type=kind, content=content)
     finally:
         try:
             if manager.has_kernel:

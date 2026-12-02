@@ -46,6 +46,23 @@ local function refresh(state)
     if sessions[state.buf] ~= state or not api.nvim_buf_is_valid(state.buf) then
         return
     end
+    local present, forgotten = {}, {}
+    for _, cell in ipairs(state.doc.data.cells) do
+        present[cell] = true
+    end
+    for id, route in pairs(state.output_routes or {}) do
+        if
+            not present[route.cell]
+            or route.cell.outputs ~= route.outputs
+            or document.text(route.cell.source) ~= route.code
+        then
+            state.output_routes[id] = nil
+            forgotten[#forgotten + 1] = id
+        end
+    end
+    if #forgotten > 0 and state.worker and not state.worker.closed then
+        kernel.send(state.worker, { op = "forget", ids = forgotten })
+    end
     local closed_sections = outline.capture_windows(state)
     local positions = {}
     for _, win in ipairs(vim.fn.win_findbuf(state.buf)) do
@@ -143,6 +160,7 @@ local function start(state, name)
         return
     end
     state.ready, state.failed = false, false
+    state.output_routes = {}
     if state.worker and state.worker.closed then
         status.invalidate(state, "previous kernel · rerun")
     end
@@ -183,6 +201,20 @@ local function start(state, name)
         elseif event.event == "error" then
             fail(state, event.message)
             kernel.stop(worker)
+        elseif event.event == "message" and (not state.active or event.id ~= state.active.id) then
+            local route = (state.output_routes or {})[event.id]
+            local index = route and cells.index(state.doc, route.cell)
+            if index and route.cell.outputs == route.outputs and document.text(route.cell.source) == route.code then
+                if output.apply(state.doc, index, event.type, event.content) then
+                    route.outputs = route.cell.outputs
+                    if event.type == "error" then
+                        state.states[index] = "error"
+                    end
+                    if state.recovery then
+                        state.recovery:changed()
+                    end
+                end
+            end
         elseif state.active and event.id == state.active.id then
             local item = state.active
             local unchanged = document.text(state.doc.data.cells[item.cell].source) == item.code
@@ -191,10 +223,31 @@ local function start(state, name)
                     item.error = true
                 end
                 output.apply(state.doc, item.cell, event.type, event.content)
+                local route = state.output_routes[item.id]
+                if route then
+                    route.outputs = route.cell.outputs
+                end
                 if state.recovery then
                     state.recovery:changed()
                 end
             elseif event.event == "done" or event.event == "cancelled" then
+                local reply = event.content or {}
+                if reply.status == "error" or reply.status == "aborted" then
+                    if unchanged and not item.error then
+                        output.apply(state.doc, item.cell, "error", {
+                            ename = reply.ename or "ExecutionAborted",
+                            evalue = reply.evalue or "Kernel aborted execution",
+                            traceback = reply.traceback or {},
+                        })
+                    end
+                    item.error = true
+                end
+                if unchanged and reply.execution_count ~= nil then
+                    output.apply(state.doc, item.cell, "execute_input", { execution_count = reply.execution_count })
+                end
+                if unchanged and state.recovery then
+                    state.recovery:changed()
+                end
                 status.finish(state, item.cell)
                 state.states[item.cell] = unchanged and (item.error and "error" or nil) or "source changed"
                 state.active = nil
@@ -233,6 +286,12 @@ dispatch = function(state)
     state.states[item.cell] = "running"
     status.begin(state, item.cell, redraw)
     output.clear(state.doc, item.cell)
+    state.output_routes = state.output_routes or {}
+    state.output_routes[item.id] = {
+        cell = state.doc.data.cells[item.cell],
+        code = item.code,
+        outputs = state.doc.data.cells[item.cell].outputs,
+    }
     if state.recovery then
         state.recovery:changed()
     end
@@ -404,6 +463,7 @@ end
 
 function M.restart()
     local state = current()
+    state.output_routes = {}
     status.invalidate(state, "kernel restarted · rerun")
     cancel_queue(state)
     if not state.worker or state.worker.closed then
@@ -421,6 +481,7 @@ end
 
 function M.stop()
     local state = current()
+    state.output_routes = {}
     cancel_queue(state)
     if state.active then
         status.finish(state, state.active.cell)

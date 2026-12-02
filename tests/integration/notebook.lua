@@ -316,6 +316,39 @@ sys.stdout.flush()]]
     idle()
     assert(result(3) == "7", "execution recovers after errors and source changes")
 
+    edit(
+        3,
+        [[import threading, contextvars
+from IPython.display import display
+late_gate = threading.Event()
+late_finished = threading.Event()
+def later():
+    late_gate.wait()
+    print('background stream', flush=True)
+    display({'background': True})
+    late_finished.set()
+threading.Thread(target=contextvars.copy_context().run, args=(later,), daemon=True).start()]]
+    )
+    select(3)
+    notebook.run()
+    idle()
+    local background_cell = state.doc.data.cells[3]
+    assert(#background_cell.outputs == 0, "thread is waiting after cell completion")
+    notebook.cell_action("move", { direction = -1 })
+    edit(3, "late_gate.set()\nassert late_finished.wait(5)\nimport time\ntime.sleep(0.1)")
+    select(3)
+    notebook.run()
+    idle()
+    wait(function()
+        return #background_cell.outputs >= 2
+    end, "background stream and rich display must reach their originating moved cell")
+    assert(background_cell.outputs[1].text:find("background stream", 1, true))
+    assert(background_cell.outputs[2].data["text/plain"]:find("background", 1, true))
+    assert(#state.doc.data.cells[3].outputs == 0, "late output must not leak into the executing cell")
+    notebook.save()
+    local late_saved = require("notebook.document").load(path)
+    assert(late_saved.data.cells[2].outputs[1].text:find("background stream", 1, true))
+
     local previous_worker = state.worker
     notebook.stop()
     local old_select = vim.ui.select
