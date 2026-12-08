@@ -6,6 +6,7 @@ Personal Neovim setup for code, Markdown, and Jupyter notebooks. Space is the le
 
 - Neovim 0.12+ (the completion setup uses native LSP inline completion).
 - Git for plugin installation; a Nerd Font for icons.
+- Tree-sitter CLI and a C compiler for parsers; Cargo for Blink's native completion library.
 - Language servers and formatters for the languages you use. See `lua/config/tools.lua`, `after/lsp/`, and `lua/plugins/lsp/conform.lua` for the configured tools.
 - Direct notebook execution needs Python with `jupyter-client` and an installed Jupyter kernel. No Neovim Python provider, Jupytext conversion, or Quarto CLI is required.
 - Optional: `lazygit` for the Git interface.

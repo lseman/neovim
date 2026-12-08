@@ -36,6 +36,7 @@ local excluded_filetypes = {
 
 return {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
     lazy = false,
     opts = { ensure_installed = ensure_installed },
     init = function()
