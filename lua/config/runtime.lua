@@ -12,6 +12,7 @@ local editor_modules = {
     "editor.root",
     "editor.sessions",
     "editor.tools",
+    "editor.tasks",
     "editor.statusline",
     "features.cheatsheet",
     "config.keymaps",

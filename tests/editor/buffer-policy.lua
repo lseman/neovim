@@ -17,6 +17,7 @@ vim.treesitter.stop = function(b)
 end
 vim.b[buf].ts_highlight = true
 vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+vim.bo.swapfile = true
 policy.setup()
 local attached, running, restarted = true, true, 0
 local client = {
@@ -73,6 +74,7 @@ assert(
     end),
     "long lines suspend LSP"
 )
+assert(not vim.bo.swapfile, "large buffers must disable swap")
 assert(vim.bo.filetype == "python" and vim.wo.foldmethod == "manual" and not vim.bo.undofile)
 assert(require "config.completion"().enabled() == false)
 assert(require("editor.format").decision(buf, "manual").allowed == false)
@@ -80,6 +82,7 @@ policy.setup()
 api.nvim_buf_set_lines(buf, 0, -1, false, { "small" })
 policy.refresh(buf)
 assert(attached and not policy.is_large(buf) and not vim.b[buf].large_file)
+assert(vim.bo.swapfile, "small buffers must restore swap")
 assert(vim.bo.undofile and vim.wo.foldmethod == "expr" and vim.bo.indentexpr:find("treesitter", 1, true))
 assert(started == 1 and stopped > 0)
 assert(require "config.completion"().enabled() and require("editor.format").decision(buf, "manual").allowed)

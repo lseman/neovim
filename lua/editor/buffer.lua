@@ -65,6 +65,10 @@ function M.refresh(buf)
         if state.undo == nil then
             state.undo = vim.bo[buf].undofile
         end
+        if state.swap == nil then
+            state.swap = vim.bo[buf].swapfile
+        end
+        vim.bo[buf].swapfile = false
         vim.bo[buf].undofile = false
         for _, win in ipairs(vim.fn.win_findbuf(buf)) do
             if not state.windows[win] then
@@ -86,6 +90,10 @@ function M.refresh(buf)
         if state.undo ~= nil and not vim.bo[buf].undofile then
             vim.bo[buf].undofile = state.undo
         end
+        if state.swap ~= nil and not vim.bo[buf].swapfile then
+            vim.bo[buf].swapfile = state.swap
+        end
+        state.swap = nil
         state.undo = nil
         for win in pairs(state.windows) do
             if not api.nvim_win_is_valid(win) or api.nvim_win_get_buf(win) == buf then

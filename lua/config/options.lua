@@ -57,7 +57,7 @@ local completion_options = {
 
 local file_options = {
     backup = false,
-    swapfile = false,
+    swapfile = true,
     undofile = true,
     writebackup = true, -- Keep a temporary backup until a write completes successfully.
 }
@@ -87,6 +87,7 @@ local local_preferences = {
     smartindent = true,
     shiftround = true,
     undofile = true,
+    swapfile = true,
     synmaxcol = true,
 }
 
@@ -122,6 +123,10 @@ function M.setup(reload)
     }) do
         apply_options(opts)
     end
+
+    local swapdir = vim.fs.joinpath(vim.fn.stdpath "state", "swap")
+    vim.fn.mkdir(swapdir, "p", 448)
+    vim.opt.directory = { swapdir .. "//" }
 
     local undodir = vim.fs.joinpath(vim.fn.stdpath "state", "undo")
     vim.fn.mkdir(undodir, "p")

@@ -81,6 +81,7 @@ return {
             { "<leader>g", group = "󰊢 git" },
             { "<leader>gh", group = "hunks" },
             { "<leader>h", group = "󰞇 harpoon" },
+            { "<leader>j", group = "project tasks" },
             { "<leader>k", group = "󰌠 kulala" },
             { "<leader>l", group = "󰗊 lsp progress" },
             { "<leader>m", group = "󰌠 notebooks" },
