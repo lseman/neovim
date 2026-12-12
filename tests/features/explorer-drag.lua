@@ -198,7 +198,11 @@ assert(not asking() and exists "dirty.txt", "dropping in the same folder must be
 -- A selection moves together when one of its entries is dragged.
 write "three.txt"
 write "four.txt"
-lua [[require("snacks.explorer.actions").update(Snacks.picker.get({ source = "explorer" })[1], { refresh = true })]]
+lua [[
+    local picker = Snacks.picker.get({ source = "explorer" })[1]
+    require("snacks.explorer.tree"):refresh(picker:cwd())
+    require("snacks.explorer.actions").update(picker, { refresh = true })
+]]
 cell "three.txt"
 cell "four.txt"
 lua(
