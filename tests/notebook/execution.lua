@@ -1,0 +1,79 @@
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
+vim.opt.rtp:prepend(root .. "/local/notebook.nvim")
+local api = vim.api
+local kernel = require "notebook.kernel"
+local starts, sent, receive = 0, {}, nil
+kernel.start = function(_, callback)
+    starts, receive = starts + 1, callback
+    return { closed = false, python = "test" }
+end
+kernel.send = function(_, command)
+    sent[#sent + 1] = command
+end
+kernel.stop = function(worker)
+    if worker then
+        worker.closed = true
+    end
+end
+kernel.discover = function()
+    error "kernel discovery must wait for dependency setup"
+end
+local ready = false
+local notebook = require "notebook"
+notebook.setup({
+    recovery = false,
+    images = false,
+    math = false,
+    before_start = function(context)
+        assert(context.path)
+        return ready
+    end,
+})
+local path = vim.fn.tempname() .. ".ipynb"
+local cells = {}
+for index = 1, 2 do
+    cells[index] = {
+        cell_type = "code",
+        source = "print(" .. index .. ")",
+        metadata = {},
+        outputs = {},
+        execution_count = vim.NIL,
+    }
+end
+vim.fn.writefile({ vim.json.encode({ nbformat = 4, metadata = {}, cells = cells }) }, path)
+local buf = notebook.open(path)
+local state = notebook.state(buf)
+notebook.run_all()
+assert(starts == 0 and #state.queue == 0 and not state.worker, "deferred setup must leave no queued executions")
+api.nvim_win_set_cursor(0, { state.spans[1].source + 1, 0 })
+notebook.run_advance()
+assert(
+    api.nvim_win_get_cursor(0)[1] == state.spans[1].source + 1,
+    "setup prompts must not advance past an unexecuted cell"
+)
+notebook.pick_kernel()
+ready = true
+notebook.run_all()
+assert(starts == 1 and #state.queue == 2)
+receive({ event = "ready" })
+assert(state.active.cell == 1 and #state.queue == 1)
+notebook.run_all()
+notebook.run_all()
+assert(
+    #state.queue == 2 and state.states[1] == "running",
+    "repeated run commands must not duplicate pending work or hide running state"
+)
+local first = state.active.id
+receive({ event = "done", id = first, content = { status = "ok" } })
+assert(state.active.cell == 2)
+notebook.interrupt()
+assert(#state.queue == 0 and sent[#sent].op == "interrupt")
+receive({ event = "fatal", message = "kernel disappeared" })
+assert(state.failed and state.last_error == "kernel disappeared")
+assert(notebook.info():find("State: failed", 1, true) and notebook.info():find("kernel disappeared", 1, true))
+notebook.run()
+assert(starts == 2 and not state.last_error, "a new kernel clears the previous failure")
+notebook.stop()
+api.nvim_buf_delete(buf, { force = true })
+vim.fn.delete(path)
+print "PASS: setup gating, run-and-advance focus, queue deduplication, interrupts, failure diagnostics, and retry"

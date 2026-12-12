@@ -1,5 +1,10 @@
 -- Exercise real conversion, terminal image requests, and inline placeholder grids.
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
+vim.opt.rtp:prepend(root)
+require("config.compat").setup()
+vim.deprecate = function(name)
+    error("unexpected deprecated call during image rendering: " .. name)
+end
 vim.opt.rtp:prepend(root .. "/local/notebook.nvim")
 vim.opt.rtp:prepend(vim.fn.stdpath "data" .. "/lazy/snacks.nvim")
 if vim.fn.executable "magick" == 0 and vim.fn.executable "convert" == 0 then

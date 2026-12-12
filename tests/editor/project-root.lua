@@ -4,6 +4,8 @@ vim.o.hidden = true
 local api = vim.api
 local project = require "editor.root"
 local temp = vim.fn.tempname() .. " roots with spaces"
+vim.fn.mkdir(temp, "p")
+temp = assert(vim.uv.fs_realpath(temp))
 for _, path in ipairs({ "/repo/.git", "/repo/pkg/src", "/other", "/repo-other", "/manual" }) do
     vim.fn.mkdir(temp .. path, "p")
 end

@@ -9,6 +9,7 @@ local buffers = require "editor.tab_buffers"
 buffers.setup()
 local first = api.nvim_get_current_tabpage()
 api.nvim_buf_set_name(0, "/tmp/tabline-first.lua")
+local first_name = api.nvim_buf_get_name(0)
 vim.cmd "tabnew /tmp/tabline-second.lua"
 local second = api.nvim_get_current_tabpage()
 require("plugins.ui.lualine").config()
@@ -31,6 +32,6 @@ vim.cmd "enew"
 api.nvim_buf_set_name(0, "/tmp/tabline-another.lua")
 component:buffers()
 vim.cmd "LualineBuffersJump 1"
-assert(api.nvim_buf_get_name(0) == "/tmp/tabline-first.lua", "Lualine positional jumps use tab-local order")
+assert(api.nvim_buf_get_name(0) == first_name, "Lualine positional jumps use tab-local order")
 assert(api.nvim_tabpage_is_valid(second))
 print "PASS: real Lualine rendering, tab-local lists, clickable buffer IDs, and positional jumps"

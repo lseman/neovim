@@ -1,6 +1,8 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
 local dir = vim.fn.tempname()
+vim.fn.mkdir(dir, "p")
+dir = assert(vim.uv.fs_realpath(dir))
 local function executable(path)
     vim.fn.mkdir(vim.fs.dirname(path), "p")
     vim.fn.writefile({ "#!/bin/sh", "exit 0" }, path)
@@ -51,7 +53,7 @@ for _, tool in ipairs(inventory) do
         assert(not has("warn", tool.command .. ": missing"))
     end
 end
-assert(has("ok", "Jupyter kernelspec management: " .. dir .. "/project/.venv/bin/jupyter"))
+assert(has("ok", "Jupyter kernelspec management: " .. dir .. "/project/.venv/bin/jupyter"), vim.inspect(rows))
 assert(has("info", "Project Python: " .. dir .. "/project/.venv/bin/python3"))
 assert(has("warn", "gofmt: install its system toolchain"))
 assert(has("info", "prettier: optional fallback is not installed"))

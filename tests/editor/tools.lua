@@ -2,6 +2,8 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
 local dir = vim.fn.tempname()
+vim.fn.mkdir(dir, "p")
+dir = assert(vim.uv.fs_realpath(dir))
 local function executable(path)
     vim.fn.mkdir(vim.fs.dirname(path), "p")
     vim.fn.writefile({ "#!/bin/sh", "exit 0" }, path)

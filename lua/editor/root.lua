@@ -82,7 +82,10 @@ function M.resolve(source)
             if not vim.tbl_contains(ignored, client.name) then
                 candidate(client.root_dir or (client.config or {}).root_dir, "LSP: " .. (client.name or "client"))
                 for _, folder in ipairs(client.workspace_folders or (client.config or {}).workspace_folders or {}) do
-                    candidate(vim.uri_to_fname(folder.uri), "workspace: " .. (client.name or "client"))
+                    candidate(
+                        require("config.compat").uri.to_fname(folder.uri),
+                        "workspace: " .. (client.name or "client")
+                    )
                 end
             end
         end

@@ -369,5 +369,4 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 
 | Key | Description | Scope |
 | --- | --- | --- |
-| <code>&lt;C-S&gt;</code> | Toggle Flash (cmdline) | global |
 

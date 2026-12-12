@@ -13,7 +13,13 @@ Personal Neovim setup for code, Markdown, and Jupyter notebooks. Space is the le
 
 Start `nvim` to bootstrap lazy.nvim and install missing plugins. The committed `lazy-lock.json` records plugin revisions. Updates are not checked automatically; run `:Lazy check`. Use `:Lazy` to inspect plugins and `:checkhealth` to diagnose missing dependencies.
 
-For notebooks, create the dedicated notebook Python environment from the configuration root:
+For notebooks, run `:NotebookSetup` and accept the install prompt. The first
+execution also offers setup when Jupyter dependencies are missing. Setup uses
+a dedicated environment under Neovim's data directory; project kernels get a
+separate prompt if their Python environment needs `ipykernel`. Run the cell again
+after installation. Opening a notebook does not install packages or execute code.
+
+To create the notebook environment manually from the configuration root:
 
 ```sh
 bridge=~/.local/share/nvim/notebook-python
@@ -51,6 +57,7 @@ their existing behavior.
 | Command | Purpose |
 | --- | --- |
 | `:ConfigHealth` | Check configuration dependencies |
+| `:NotebookSetup` | Check and install the Jupyter notebook runtime with confirmation |
 | `:ToolsInfo` / `:ToolsInstall` | Inspect or install language servers and formatters |
 | `:RootInfo` / `:ProjectRoot` | Explain or override the project root |
 | `:FormatInfo`, `:FormatDisable`, `:FormatEnable` | Inspect or toggle formatting |

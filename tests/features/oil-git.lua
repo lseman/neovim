@@ -4,6 +4,7 @@ vim.opt.rtp:prepend(root)
 local api = vim.api
 local temp = vim.fn.tempname() .. " oil space"
 vim.fn.mkdir(temp .. "/sub", "p")
+temp = assert(vim.uv.fs_realpath(temp))
 local function git(args)
     local command = { "git", "-C", temp }
     vim.list_extend(command, args)

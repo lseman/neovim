@@ -10,6 +10,7 @@ if not python then
 end
 local temp = vim.fn.tempname()
 vim.fn.mkdir(temp, "p")
+temp = assert(vim.uv.fs_realpath(temp))
 local environment = vim.env.NOTEBOOK_TEST_VENV or vim.fn.fnamemodify(python, ":p:h:h")
 assert(vim.uv.fs_symlink(environment, temp .. "/.venv", { dir = true }))
 local selected_python = temp .. "/.venv/bin/python"
@@ -39,8 +40,11 @@ vim.fn.writefile({
             { id = "prose", cell_type = "markdown", source = "# Notebook\n\n$$x^2$$", metadata = vim.empty_dict() },
             cell(
                 "setup",
-                "import sys, os\nassert sys.executable == "
+                "import sys, os\nassert os.path.samefile(sys.executable, "
                     .. vim.json.encode(selected_python)
+                    .. "), sys.executable\nassert os.path.samefile(sys.prefix, "
+                    .. vim.json.encode(environment)
+                    .. "), sys.prefix"
                     .. "\nassert os.environ['VIRTUAL_ENV'] == "
                     .. vim.json.encode(temp .. "/.venv")
                     .. (vim.env.NOTEBOOK_TEST_VENV and "\nimport numpy as np\nassert np.arange(3).sum() == 3" or "")
@@ -87,7 +91,10 @@ local ok, err = xpcall(function()
     assert(not state.worker and not package.loaded.molten and vim.fn.exists "*MoltenInit" == 0)
     notebook.run_all()
     idle()
-    assert(state.doc.data.cells[2].outputs[1].text:find("hello from kernel", 1, true))
+    assert(
+        (state.doc.data.cells[2].outputs[1].text or ""):find("hello from kernel", 1, true),
+        vim.inspect(state.doc.data.cells[2].outputs)
+    )
     assert(result(3) == "42", vim.inspect(state.doc.data.cells[3].outputs))
     assert(state.doc.data.cells[3].execution_count == 2)
     assert(state.kernel_python == selected_python, "the project venv, rather than the bridge interpreter, runs code")

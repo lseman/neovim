@@ -1,7 +1,9 @@
 if vim.fn.has "nvim-0.12" == 0 then
-    vim.api.nvim_err_writeln "This configuration requires Neovim 0.12 or newer"
+    vim.api.nvim_echo({ { "This configuration requires Neovim 0.12 or newer", "ErrorMsg" } }, true, { err = true })
     return
 end
+
+require("config.compat").setup()
 
 -- oil.nvim owns directory buffers: disable Neovim's directory plugin and netrw.
 vim.g.loaded_nvim_dir_plugin = 1

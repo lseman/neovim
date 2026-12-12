@@ -3,6 +3,7 @@ local ensure_installed = {
     "cpp",
     "rust",
     "lua",
+    "vim",
     "vimdoc",
     "query",
     "markdown",

@@ -68,10 +68,20 @@ function M.setup(map)
     map("n", "<leader>bD", buffers.close_others, { desc = "Close other buffers in tab" })
 
     map("n", "]d", function()
-        vim.diagnostic.jump({ count = vim.v.count1, float = true })
+        vim.diagnostic.jump({
+            count = vim.v.count1,
+            on_jump = function(_, buf)
+                vim.diagnostic.open_float({ bufnr = buf, scope = "cursor", focus = false })
+            end,
+        })
     end, { desc = "Next diagnostic" })
     map("n", "[d", function()
-        vim.diagnostic.jump({ count = -vim.v.count1, float = true })
+        vim.diagnostic.jump({
+            count = -vim.v.count1,
+            on_jump = function(_, buf)
+                vim.diagnostic.open_float({ bufnr = buf, scope = "cursor", focus = false })
+            end,
+        })
     end, { desc = "Previous diagnostic" })
     map("n", "<leader>dl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 end
