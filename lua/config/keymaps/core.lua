@@ -17,7 +17,9 @@ function M.setup(map)
             vim.diagnostic.jump({
                 count = (key == "]e" and 1 or -1) * vim.v.count1,
                 severity = vim.diagnostic.severity.ERROR,
-                float = true,
+                on_jump = function(_, buf)
+                    vim.diagnostic.open_float({ bufnr = buf, scope = "cursor", focus = false })
+                end,
             })
         end, { desc = key == "]e" and "Next error" or "Previous error" })
     end

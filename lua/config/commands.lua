@@ -2,6 +2,9 @@ local M = {}
 
 function M.setup()
     local map = require("editor.mappings").reset "config.commands"
+    vim.api.nvim_create_user_command("NotebookSetup", function()
+        require("config.notebook").install()
+    end, { desc = "Set up the Jupyter notebook runtime" })
     vim.api.nvim_create_user_command("KeymapsExport", function(args)
         require("editor.keymap_export").write(args.args ~= "" and args.args or "KEYMAPS.md")
     end, { nargs = "?", complete = "file", desc = "Export live global and current-buffer mappings" })

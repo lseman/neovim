@@ -52,18 +52,30 @@ function M.check()
 
     vim.health.start "Python and notebooks"
     executable("python3", "Python runner", false, source, "python")
-    executable("jupyter", "Jupyter kernelspec management", false, source, "python")
-    executable("magick", "Notebook image conversion", false, source)
     local bridge = require("config.notebook").python()
+    local jupyter = require("editor.tools").executable({ command = "jupyter", project = "python" }, source)
+    local bridge_jupyter = bridge and vim.fs.joinpath(vim.fs.dirname(bridge), "jupyter")
+    if not jupyter and bridge_jupyter and vim.fn.executable(bridge_jupyter) == 1 then
+        jupyter = bridge_jupyter
+    end
+    if jupyter then
+        vim.health.ok("Jupyter kernelspec management: " .. jupyter)
+    else
+        vim.health.warn "Jupyter is unavailable; run :NotebookSetup to install the notebook runtime"
+    end
+    executable("magick", "Notebook image conversion", false, source)
     if bridge and bridge ~= "" and vim.fn.executable(bridge) == 1 then
         local result = vim.system({ bridge, "-c", "import jupyter_client" }, { text = true, timeout = 5000 }):wait()
         if result.code == 0 then
             vim.health.ok("Notebook bridge (jupyter-client): " .. bridge)
         else
-            vim.health.warn("Notebook bridge needs jupyter-client: " .. bridge, { vim.trim(result.stderr or "") })
+            vim.health.warn(
+                "Notebook bridge needs jupyter-client; run :NotebookSetup: " .. bridge,
+                { vim.trim(result.stderr or "") }
+            )
         end
     else
-        vim.health.warn "No Python interpreter available for the notebook bridge"
+        vim.health.warn "No Python interpreter available for the notebook bridge; run :NotebookSetup"
     end
     local context = require("features.python.context").resolve(source)
     vim.health.info("Project Python: " .. context.executable)

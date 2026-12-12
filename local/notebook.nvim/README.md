@@ -182,6 +182,13 @@ The bundled config uses the dedicated `notebook-python` interpreter when
 available. Standalone use accepts any interpreter through `setup({ python =
 "/path/to/python" })`; that interpreter only needs `jupyter-client`.
 
+In the bundled configuration, `:NotebookSetup` checks the dedicated runtime and
+offers to install missing dependencies. The first run or kernel selection also
+checks dependencies and prompts when setup is needed. Installation uses uv when
+available, with Python venv/pip as a fallback. Project environments get a separate
+prompt before installing `ipykernel`. Declining leaves the notebook unexecuted;
+after setup, run the cell again. No packages are installed just by opening a file.
+
 The bridge interpreter and execution interpreter are separate. For Python
 notebooks, the nearest project `.venv`, `venv`, `.env`, or `env` is selected
 automatically and must contain `ipykernel` plus the packages used by the
@@ -238,6 +245,11 @@ The fixed cell number identifies its position. The separate “execution #” la
 is Jupyter's per-kernel execution count and increases on each run.
 
 Each notebook owns one kernel. Its cwd is the notebook's directory. Matplotlib uses an inline backend so figures arrive as notebook MIME outputs.
+
+Repeated run commands keep at most one pending execution per cell. A running cell
+may have one rerun queued without losing its running indicator. If dependency
+setup defers execution, Shift+Enter stays on the current cell. `:NotebookInfo`
+shows failed startup/runtime state and the last kernel error until a new kernel starts.
 Streams, results, errors, display updates, and deferred output clearing update the
 notebook model. Completion waits for both the execution reply and IOPub idle;
 errors reported only in the reply also stop queued execution. Output bursts are

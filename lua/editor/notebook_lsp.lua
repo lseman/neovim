@@ -1,6 +1,7 @@
 -- Analyze Python cells as one document in notebook order.
 local M = {}
 local api = vim.api
+local uri_api = require("config.compat").uri
 local sessions = {}
 local ns = api.nvim_create_namespace "notebook.python"
 local empty = { items = {}, is_incomplete_forward = false, is_incomplete_backward = false }
@@ -151,7 +152,7 @@ function M.request(buf, cursor, method, callback)
     local tick = api.nvim_buf_get_changedtick(buf)
     local version = api.nvim_buf_get_changedtick(session.buf)
     local ok, id = client:request(method, {
-        textDocument = { uri = vim.uri_from_bufnr(session.buf) },
+        textDocument = { uri = uri_api.from_buf(session.buf) },
         position = {
             line = span.first + cursor[1] - 1,
             character = vim.str_utfindex(line, client.offset_encoding, cursor[2], false),
@@ -191,7 +192,7 @@ function M.definition()
             return
         end
         local uri = location.targetUri or location.uri
-        if uri == vim.uri_from_bufnr(session.buf) then
+        if uri == uri_api.from_buf(session.buf) then
             local position = (location.targetSelectionRange or location.range).start
             for index, span in pairs(session.spans) do
                 if position.line >= span.first and position.line < span.last then

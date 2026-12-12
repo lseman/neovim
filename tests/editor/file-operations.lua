@@ -65,6 +65,7 @@ vim.lsp.get_clients = function(opts)
     return (not opts or not opts.method or client.supports_method(opts.method)) and { client } or {}
 end
 local oil = require "oil.lsp.workspace"
+require "snacks"
 local snacks = require "snacks.rename"
 for _, kind in ipairs({ "oil", "snacks", "unsupported" }) do
     order = {}

@@ -55,6 +55,7 @@ runner.close_terminal()
 
 local temp = vim.fn.tempname() .. " project ' $literal"
 vim.fn.mkdir(temp, "p")
+temp = assert(vim.uv.fs_realpath(temp))
 local path = temp .. "/script ' $literal.py"
 vim.fn.writefile({ "print('file ok')" }, path)
 runner.run_file(path)
@@ -92,3 +93,13 @@ api.nvim_buf_set_lines(b, 0, -1, false, { "print('small')" })
 assert(opts.format_on_save(b) ~= nil)
 vim.fn.delete(temp, "rf")
 print "PASS: runner quoting, terminal reuse/restart, project environment switching, large-file formatting"
+
+-- Project switching intentionally keeps hidden shells; release them before -l exits.
+local terminal_jobs = {}
+for _, channel in ipairs(vim.api.nvim_list_chans()) do
+    if channel.mode == "terminal" then
+        terminal_jobs[#terminal_jobs + 1] = channel.id
+        vim.fn.jobstop(channel.id)
+    end
+end
+vim.fn.jobwait(terminal_jobs, 5000)

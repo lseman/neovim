@@ -15,6 +15,20 @@ vim.wait(100)
 assert(count == 0, "FilePost must not replay FileType after the first file has loaded")
 assert(vim.g.config_file_post and vim.bo.filetype == "lua")
 assert(package.loaded.flash, "FilePost must load its plugins for the first file")
+-- Vimscript is also injected into help/Markdown; stale parsers can fail only
+-- during redraw, long after startup. Compile and exercise the real query here.
+if pcall(vim.treesitter.language.add, "vim") then
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "tabnew", "let g:smoke = 1" })
+    local tree = vim.treesitter.get_parser(buf, "vim"):parse()[1]
+    local query = assert(vim.treesitter.query.get("vim", "highlights"))
+    local captures = 0
+    for _ in query:iter_captures(tree:root(), buf, 0, -1) do
+        captures = captures + 1
+    end
+    assert(captures > 0, "the installed Vimscript parser and highlight query must agree")
+    vim.api.nvim_buf_delete(buf, { force = true })
+end
 assert(#Snacks.picker.get({ source = "explorer" }) == 0, "file startup must not open the explorer")
 assert(vim.api.nvim_get_current_buf() == first, "the explorer must not take focus")
 assert(vim.lsp.config.clangd.offset_encoding == "utf-16")

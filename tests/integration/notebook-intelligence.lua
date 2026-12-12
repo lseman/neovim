@@ -16,19 +16,16 @@ local path = temp .. "/test.ipynb"
 local function cell(source)
     return { cell_type = "code", source = source, metadata = vim.empty_dict(), outputs = {} }
 end
-vim.fn.writefile(
-    {
-        vim.json.encode({
-            nbformat = 4,
-            metadata = vim.empty_dict(),
-            cells = {
-                cell "class Model:\n    def notebook_method(self) -> int:\n        return 1\nmodel = Model()",
-                cell "result = model.notebook_method()\nbad: str = result",
-            },
-        }),
-    },
-    path
-)
+vim.fn.writefile({
+    vim.json.encode({
+        nbformat = 4,
+        metadata = vim.empty_dict(),
+        cells = {
+            cell "class Model:\n    def notebook_method(self) -> int:\n        return 1\nmodel = Model()",
+            cell "result = model.notebook_method()\nbad: str = result",
+        },
+    }),
+}, path)
 local nb = require "notebook"
 nb.setup({ recovery = false, images = false, on_refresh = require("editor.notebook_lsp").refresh })
 local lsp = require "editor.notebook_lsp"

@@ -143,6 +143,7 @@ local function fail(state, message)
         return
     end
     state.failed = true
+    state.last_error = tostring(message)
     cancel_queue(state)
     if state.active then
         status.finish(state, state.active.cell)
@@ -159,7 +160,30 @@ local function start(state, name)
     if state.worker and not state.worker.closed then
         return
     end
+    local kernel_name = name or state.kernel_name or document.kernel(state.doc)
+    local explicit = name or state.explicit_kernel
+    local interpreter = state.selected_python
+    if not interpreter and not explicit and options.kernel_python ~= false then
+        if type(options.kernel_python) == "function" then
+            interpreter = options.kernel_python(state.doc.path)
+        else
+            interpreter = options.kernel_python or kernel.project_python(state.doc.path)
+        end
+    end
+    if
+        options.before_start
+        and options.before_start({
+                path = state.doc.path,
+                kernel = kernel_name,
+                language = document.language(state.doc),
+                kernel_python = interpreter,
+            })
+            == false
+    then
+        return false
+    end
     state.ready, state.failed = false, false
+    state.last_error = nil
     state.output_routes = {}
     if state.worker and state.worker.closed then
         status.invalidate(state, "previous kernel · rerun")
@@ -167,15 +191,7 @@ local function start(state, name)
     if name then
         state.explicit_kernel = true
     end
-    state.kernel_name = name or state.kernel_name or document.kernel(state.doc)
-    local interpreter = state.selected_python
-    if not interpreter and not state.explicit_kernel and options.kernel_python ~= false then
-        if type(options.kernel_python) == "function" then
-            interpreter = options.kernel_python(state.doc.path)
-        else
-            interpreter = options.kernel_python or kernel.project_python(state.doc.path)
-        end
-    end
+    state.kernel_name = kernel_name
     local worker
     worker = kernel.start({
         python = options.python,
@@ -309,20 +325,34 @@ end
 
 local function enqueue(state, indexes)
     edits_saved(state)
-    local added = false
+    local added, queued = false, {}
+    for _, item in ipairs(state.queue) do
+        queued[item.cell] = true
+    end
+    local already_queued = false
     for _, index in ipairs(indexes) do
         local cell = state.doc.data.cells[index]
-        if cell and cell.cell_type == "code" and document.text(cell.source):match "%S" then
+        if queued[index] then
+            already_queued = true
+        elseif cell and cell.cell_type == "code" and document.text(cell.source):match "%S" then
             sequence = sequence + 1
             state.queue[#state.queue + 1] = { id = tostring(sequence), cell = index, code = document.text(cell.source) }
-            state.states[index] = "queued"
+            queued[index] = true
+            if not state.active or state.active.cell ~= index then
+                state.states[index] = "queued"
+            end
             added = true
         end
     end
     if not added then
-        return notify "Select a nonempty code cell to execute"
+        return notify(already_queued and "Cell is already queued" or "Select a nonempty code cell to execute")
     end
     local ok, err = pcall(start, state)
+    if ok and err == false then
+        cancel_queue(state)
+        refresh(state)
+        return false
+    end
     if not ok then
         cancel_queue(state)
         error(err)
@@ -361,6 +391,9 @@ function M.pick_kernel()
     local state = current()
     local doc, original_worker = state.doc, state.worker
     assert(not state.active and #state.queue == 0, "Wait for execution to finish before switching kernels")
+    if options.before_start and options.before_start({ path = doc.path }) == false then
+        return
+    end
     kernel.discover(options.python, vim.fs.dirname(doc.path), function(specs, err)
         if sessions[state.buf] ~= state or state.doc ~= doc then
             return
@@ -682,7 +715,9 @@ function M.run_advance()
     end
     local cell = state.doc.data.cells[index]
     if cell.cell_type == "code" and document.text(cell.source):match "%S" then
-        enqueue(state, { index })
+        if not enqueue(state, { index }) then
+            return
+        end
     end
     -- Advance immediately; execution never steals focus when it completes.
     focus(state, math.min(#state.doc.data.cells, index + 1))
@@ -771,13 +806,15 @@ function M.info()
         "Bridge Python: " .. (state.worker and state.worker.python or "not started"),
         "State: "
             .. (
-                state.active and "running"
+                state.failed and "failed"
+                or state.active and "running"
                 or state.ready and "ready"
                 or state.worker and not state.worker.closed and "starting"
                 or "stopped"
             ),
         "Queued cells: " .. #state.queue,
         "Images: " .. images.info(state.buf),
+        state.last_error and ("Last error: " .. state.last_error) or nil,
     }, "\n")
     notify(text)
     return text

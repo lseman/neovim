@@ -3,6 +3,8 @@ vim.opt.rtp:prepend(root)
 vim.opt.rtp:append(root .. "/after")
 local api = vim.api
 local temp = vim.fn.tempname() .. " project ' $literal"
+vim.fn.mkdir(temp, "p")
+temp = assert(vim.uv.fs_realpath(temp))
 local inherited = { path = vim.env.PATH, venv = vim.env.VIRTUAL_ENV }
 local buffers = {}
 local python = vim.fn.exepath "python3"
@@ -76,3 +78,13 @@ assert(vim.lsp.config.clangd.offset_encoding == "utf-16", "native LSP discovers 
 assert(vim.env.PATH == inherited.path and vim.env.VIRTUAL_ENV == inherited.venv)
 vim.fn.delete(temp, "rf")
 print "PASS: project-specific Python jobs, shell reuse, repeat context, native LSP overrides"
+
+-- Project switching intentionally keeps hidden shells; release them before -l exits.
+local terminal_jobs = {}
+for _, channel in ipairs(vim.api.nvim_list_chans()) do
+    if channel.mode == "terminal" then
+        terminal_jobs[#terminal_jobs + 1] = channel.id
+        vim.fn.jobstop(channel.id)
+    end
+end
+vim.fn.jobwait(terminal_jobs, 5000)

@@ -3,6 +3,16 @@
 local M = {}
 local api = vim.api
 
+local function resize(win, width, height)
+    if api.nvim_win_resize then
+        api.nvim_win_resize(win, width or -1, height or -1, {})
+    elseif width then
+        api.nvim_win_set_width(win, width)
+    elseif height then
+        api.nvim_win_set_height(win, height)
+    end
+end
+
 -- The windows a session restores (named file buffers), in layout order.
 local function editing_windows(tab)
     local windows = {}
@@ -57,7 +67,7 @@ end
 --- beside it. Splits are left alone if the restored windows differ from the saved.
 function M.apply(sidebar, sidebar_width, saved)
     if type(sidebar_width) == "number" and sidebar_width > 0 and sidebar_width < vim.o.columns then
-        api.nvim_win_set_width(sidebar, sidebar_width)
+        resize(sidebar, sidebar_width)
     end
     if type(saved) ~= "table" or type(saved.windows) ~= "table" then
         return
@@ -79,10 +89,10 @@ function M.apply(sidebar, sidebar_width, saved)
         for index, win in ipairs(windows) do
             local size = saved.windows[index]
             if size.width < saved.width then
-                api.nvim_win_set_width(win, math.max(1, math.floor(size.width * width / saved.width + 0.5)))
+                resize(win, math.max(1, math.floor(size.width * width / saved.width + 0.5)))
             end
             if size.height < saved.height then
-                api.nvim_win_set_height(win, math.max(1, math.floor(size.height * height / saved.height + 0.5)))
+                resize(win, nil, math.max(1, math.floor(size.height * height / saved.height + 0.5)))
             end
         end
     end

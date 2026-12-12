@@ -30,8 +30,9 @@ return {
                 multi_line = true,
             },
             search = {
-                enabled = true,
-                keys = { "s", "S" },
+                -- Flash's incsearch integration uses internal C symbols removed
+                -- from newer Neovim builds. Keep / and ? on native search.
+                enabled = false,
             },
             treesitter = {
                 enabled = true,
@@ -80,16 +81,6 @@ return {
                 require("flash").treesitter_search()
             end,
             desc = "Treesitter Search",
-        },
-
-        -- Very useful when you want to toggle flash mid-search
-        {
-            "<c-s>",
-            mode = "c",
-            function()
-                require("flash").toggle()
-            end,
-            desc = "Toggle Flash (cmdline)",
         },
     },
 }
