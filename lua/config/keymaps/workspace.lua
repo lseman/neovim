@@ -20,6 +20,11 @@ function M.setup(map)
         require("editor.sessions").stop()
     end, { desc = "Disable session autosave" })
 
+    map("n", "<leader>jt", "<cmd>Task<CR>", { desc = "Run project task" })
+    map("n", "<leader>jr", "<cmd>TaskRepeat<CR>", { desc = "Repeat project task" })
+    map("n", "<leader>jx", "<cmd>TaskStop<CR>", { desc = "Cancel project task" })
+    map("n", "<leader>jq", "<cmd>copen<CR>", { desc = "Task / quickfix output" })
+
     -- ── Buffers & Tabs ──────────────────────────────────────────────────
 
     map("n", "<C-]>", function()

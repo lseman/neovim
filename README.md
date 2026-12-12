@@ -53,6 +53,7 @@ their existing behavior.
 | `:ToolsInfo` / `:ToolsInstall` | Inspect or install language servers and formatters |
 | `:RootInfo` / `:ProjectRoot` | Explain or override the project root |
 | `:FormatInfo`, `:FormatDisable`, `:FormatEnable` | Inspect or toggle formatting |
+| `:Task` / `:TaskRepeat` / `:TaskStop` | Run, repeat, or cancel a project command |
 | `:BufferInfo` | Explain large-buffer limits |
 | `:SessionLoad` / `:SessionSelect` | Restore a saved workspace |
 | `:reload` | Reload preferences, mappings, and commands |

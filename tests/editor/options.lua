@@ -9,6 +9,9 @@ options.setup()
 assert(vim.o.number and vim.bo.shiftwidth == 4)
 assert(vim.o.writebackup and not vim.o.backup, "temporary write protection without permanent backups")
 
+assert(vim.bo.swapfile, "ordinary files should retain swap recovery")
+assert(vim.opt.directory:get()[1] == vim.fs.joinpath(vim.fn.stdpath "state", "swap") .. "//")
+
 -- Stand in for FileType/EditorConfig and content-policy local overrides.
 local overrides = {
     shiftwidth = 2,
@@ -17,6 +20,7 @@ local overrides = {
     expandtab = false,
     wrap = true,
     undofile = false,
+    swapfile = false,
     synmaxcol = 0,
 }
 for key, value in pairs(overrides) do

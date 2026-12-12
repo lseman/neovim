@@ -22,6 +22,7 @@ lua/editor/                    Shared editor behavior and policy
   buffer.lua                   Size limits and modified-buffer inspection
   root.lua, format.lua         Shared project-root and formatting policy
   terminal.lua                 Reusable shell/window lifecycle
+  tasks.lua                    Project commands, repeat history, cancellation, quickfix
   tab_buffers.lua, tabline.lua Tab membership, safe closing, and Lualine adapter
   statusline.lua               Cached environment/kernel labels
   folding.lua, editing.lua     Folding policy and editor conveniences
@@ -103,6 +104,7 @@ and search mappings with `<leader>?k`.
 | `gh` | Git hunks | `ghs` stage, `ghr` reset, `ghp` preview, `ghu` undo stage, `ghb` blame, `ghd` diff; uppercase `S`/`R` act on the buffer |
 | `h` | Harpoon | `ha` add, `hm` list, `hd` remove, `hc` clear |
 | `t` | Tabs | `tn` new, `tc` close, `to` close others, `th`/`tl` previous/next |
+| `j` | Project tasks | `jt` run, `jr` repeat, `jx` cancel, `jq` quickfix output |
 | `T` | Terminals | `Tt` project, `TT` cwd; Ctrl-T keeps its existing terminal behavior |
 | `S` | Sessions | `Ss` save and enable autosave, `Sl` load project, `Sf` find saved workspace, `SL` load last, `Sx` stop autosave |
 | `p` | Python | `pr` run file, `pR` repeat, `pa` arguments, `pi` interactive, `pl` line, `pv` selection, `ph` history, `pt` terminal |

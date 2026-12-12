@@ -60,7 +60,7 @@ Simultaneous session saves use independent staging files and publish one complet
 `.ipynb` files open directly through the local `notebook.nvim` plugin, using the
 `notebook` filetype and Markdown syntax/rendering. Code, Markdown, math, and saved
 outputs are shown without conversion. No Quarto executable is needed for these
-files. Use F5/F6 for current/all cells, F7/F8 to navigate, Space `ce` to edit a
+files. Use F5/F6 for current/all cells, F7/F8 to navigate, Enter to edit a
 cell, `:write` to apply its source, and `:NotebookSave` to save the notebook.
 Execution uses its own Jupyter bridge (`jupyter-client` and a kernelspec), not
 Molten/Magma. See the [plugin guide](../local/notebook.nvim/README.md) for kernel
@@ -120,7 +120,7 @@ restored when leaving the notebook.
 
 ## LSP, selection, and navigation
 
-LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Neovim's `grn`, `gra`, `grr`, `gri`, `grt`, and `grx` defaults are removed so that `gr` (references) responds immediately; use `<leader>rn`, `<leader>ca`, `gr`, `gI`, `<leader>D`, and `<leader>cx` (code lens). Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.
+LSP action shortcuts are buffer-local and appear only when an attached server supports the action. Neovim's `grn`, `gra`, `grr`, `gri`, `grt`, and `grx` defaults are removed so that `gr` (references) responds immediately; use `<leader>cr`, `<leader>ca`, `gr`, `gI`, `<leader>cd`, and `<leader>cx` (code lens). Capabilities combine across servers and refresh on attach, detach, and dynamic registration. User buffer-local replacements survive refreshes. Diagnostic navigation (`[d`, `]d`) and `<leader>dl` remain available without an LSP client.
 
 Syntax selection uses Neovim 0.12 defaults: `van` selects a node, Visual `an` expands, and `in` shrinks. `]n` / `[n` move between nodes; `]N` / `[N` extend to siblings. Visual `<C-Space>` expands to a parent node. Function/class text objects (`af`, `if`, `ac`, `ic`) remain available. `<leader>tn` creates a new tab.
 
@@ -132,3 +132,25 @@ Quickfix (`[q` / `]q`) and location-list (`[l` / `]l`) navigation honor counts. 
 
 - `:ConfigHealth` (or `:checkhealth config`) checks configuration dependencies without loading optional plugins. `:HealthCheck` remains an alias.
 - Type `:reload` (expands to `:Reload`) to reload shared UI preferences, editor options, mappings, autocommands, diagnostics, highlights, and workflow commands. `:Rconf` remains an alias; scripts can call `vim.cmd.Reload()`. It preserves terminals and Python history, removes obsolete owned mappings, and leaves mappings replaced by other owners alone. Restart Neovim after changing plugin specs, providers, or helper implementations.
+
+## Project tasks and file recovery
+
+`:Task <shell command>` runs asynchronously in the current project root. `:Task`
+prompts for a command; `:TaskRepeat` repeats the last command for that project,
+and `:TaskStop` cancels its running task. Space `jt`, `jr`, `jx`, and `jq`
+run, repeat, cancel, and open quickfix output. Commands use Neovim's configured
+shell and the invoking buffer's `errorformat` (including native `:compiler`
+settings). Output is collected on completion, capped at 10,000 displayed lines and 16,384 bytes per line.
+Tasks do not save files automatically. Repeat history and jobs survive `:reload`
+but not an editor restart. Only one task per project runs at a time.
+
+Examples: `:Task cargo test`, `:Task cmake --build build`, and, from this
+configuration's project, `:Task tests/run`. Configure project-specific commands
+and compiler settings in a trusted `.nvim.lua` when useful.
+
+Ordinary files keep swap data under `stdpath("state")/swap`, with full paths
+encoded to avoid filename collisions. After a crash, use Neovim's recovery
+prompt or `:recover`; `nvim -r` lists available swap files. Swap recovery follows
+Neovim's periodic updates, so the very latest edits may be missing. Special
+buffers and content restricted by the large-buffer policy do not use swap.
+Notebook drafts retain their independent recovery workflow.

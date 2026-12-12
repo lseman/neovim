@@ -11,7 +11,7 @@ NOTEBOOK_PYTHON=/path/to/python tests/run --notebook
 
 | Directory | Coverage |
 | --- | --- |
-| `editor/` | Editing, save-time trimming, cursor restore, clipboard selection, formatting, roots, mappings/reload, LSP actions/capabilities/file operations, tools/install planning, content resource guards/recovery, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, and appearance |
+| `editor/` | Editing, save-time trimming, cursor restore, clipboard selection, formatting, roots, mappings/reload, LSP actions/capabilities/file operations, tools/install planning, content resource guards/recovery, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, project tasks/cancellation/quickfix paths, and appearance |
 | `features/` | Dashboard, cheatsheet, snippets, Python execution, project/source context,  explorer sidebar and drag and drop, automatic workspace restore, and Oil Git status |
 | `plugins/` | Complete Lazy specification graph, plugin directory imports, and the pinned Blink capability contract |
 | `theme-picker/` | Selection, persistence, preview/cancellation, background palette sampling, disk caches, invalidation, and process races |
