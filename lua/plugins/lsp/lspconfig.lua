@@ -13,7 +13,8 @@ return {
     {
         "neovim/nvim-lspconfig",
         event = { "BufReadPre", "BufNewFile" },
-        version = "*", -- pinned by :Lazy update
+        -- Use the native Copilot config absent from the previously installed stable release.
+        branch = "master",
         dependencies = {
             {
                 "mason-org/mason-lspconfig.nvim",

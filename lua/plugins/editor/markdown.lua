@@ -20,7 +20,7 @@ return {
             render_modes = { "n", "c" }, -- render in normal + command mode only (not insert)
             latex = {
                 enabled = true,
-                converter = { "latex2text" },
+                converter = "latex2text",
                 position = "center", -- or "above" / "below" / "center"
                 top_pad = 0,
                 bottom_pad = 0,

@@ -2,7 +2,7 @@ return {
     "saghen/blink.cmp",
     event = { "InsertEnter", "CmdlineEnter" },
     build = function()
-        require("blink.cmp").build():pwait()
+        require("blink.cmp").build():wait()
     end,
 
     dependencies = { "saghen/blink.lib", "L3MON4D3/LuaSnip" },
