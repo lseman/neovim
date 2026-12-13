@@ -140,13 +140,28 @@ prompts for a command; `:TaskRepeat` repeats the last command for that project,
 and `:TaskStop` cancels its running task. Space `jt`, `jr`, `jx`, and `jq`
 run, repeat, cancel, and open quickfix output. Commands use Neovim's configured
 shell and the invoking buffer's `errorformat` (including native `:compiler`
-settings). Output is collected on completion, capped at 10,000 displayed lines and 16,384 bytes per line.
-Tasks do not save files automatically. Repeat history and jobs survive `:reload`
-but not an editor restart. Only one task per project runs at a time.
+settings). Output updates in quickfix at most once every 150 ms, with a final update on completion. Output is capped at 10,000 displayed lines and 16,384 bytes per line. Updates target the task’s own list without switching away from another quickfix list.
+Lualine shows the current project’s running task and elapsed time (for example, `▶ test · 12s`). Named tasks show their name; shell commands use a shortened label. The indicator updates once per second and clears on completion or cancellation.
+Tasks do not save files automatically. Jobs survive `:reload`. The last command and compiler settings for each project are saved privately under `stdpath("state")/tasks` and survive restart; restoring history never executes a command automatically. Only one task per project runs at a time.
 
 Examples: `:Task cargo test`, `:Task cmake --build build`, and, from this
 configuration's project, `:Task tests/run`. Configure project-specific commands
 and compiler settings in a trusted `.nvim.lua` when useful.
+
+Define named tasks in a trusted project `.nvim.lua`:
+
+```lua
+require("editor.tasks").configure({
+    test = "pytest -q",
+    lint = "ruff check .",
+    build = { command = "make", errorformat = "%f:%l:%c: %m" },
+})
+```
+
+Run `:TaskRun test` (with name completion), or use `:TaskPick` / Space `jp`.
+Named tasks use the same project root, output limits, repeat history, and
+cancellation as shell tasks. Definitions are scoped to the current project root and survive `:reload`;
+`configure(definitions, root)` accepts an explicit root when needed. Commands are run exactly as configured and do not save files.
 
 Ordinary files keep swap data under `stdpath("state")/swap`, with full paths
 encoded to avoid filename collisions. After a crash, use Neovim's recovery

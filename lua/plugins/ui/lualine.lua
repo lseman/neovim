@@ -92,6 +92,14 @@ return {
                             return { fg = ui.color "warning", gui = "bold" }
                         end,
                     },
+                    {
+                        function()
+                            return status.task()
+                        end,
+                        color = function()
+                            return { fg = ui.color "warning" }
+                        end,
+                    },
                     "encoding",
                     "fileformat",
                     "filetype",

@@ -70,6 +70,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;hc</code> | Harpoon: Clear all | global |
 | <code>&lt;leader&gt;hd</code> | Harpoon: Remove current | global |
 | <code>&lt;leader&gt;hm</code> | Harpoon: List | global |
+| <code>&lt;leader&gt;jp</code> | Select project task | global |
 | <code>&lt;leader&gt;jq</code> | Task / quickfix output | global |
 | <code>&lt;leader&gt;jr</code> | Repeat project task | global |
 | <code>&lt;leader&gt;jt</code> | Run project task | global |

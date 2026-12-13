@@ -61,7 +61,8 @@ their existing behavior.
 | `:ToolsInfo` / `:ToolsInstall` | Inspect or install language servers and formatters |
 | `:RootInfo` / `:ProjectRoot` | Explain or override the project root |
 | `:FormatInfo`, `:FormatDisable`, `:FormatEnable` | Inspect or toggle formatting |
-| `:Task` / `:TaskRepeat` / `:TaskStop` | Run, repeat, or cancel a project command |
+| `:Task` / `:TaskRun` / `:TaskPick` | Run a shell command or named project task |
+| `:TaskRepeat` / `:TaskStop` | Repeat the saved project command or cancel its running task |
 | `:BufferInfo` | Explain large-buffer limits |
 | `:SessionLoad` / `:SessionSelect` | Restore a saved workspace |
 | `:reload` | Reload preferences, mappings, and commands |

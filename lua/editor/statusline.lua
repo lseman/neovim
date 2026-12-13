@@ -1,7 +1,7 @@
 -- Renderers read strings; environment discovery and notebook queries run on events.
 local M = {}
 local api = vim.api
-local cache, pending = {}, {}
+local cache, pending, task_cache = {}, {}, {}
 
 local function target(buf)
     if buf and buf ~= 0 then
@@ -91,8 +91,39 @@ function M.kernel(buf)
     return (cache[target(buf)] or {}).kernel or ""
 end
 
+function M.task()
+    local win = vim.g.statusline_winid or api.nvim_get_current_win()
+    return task_cache[win] or ""
+end
+
+local function refresh_tasks()
+    task_cache = {}
+    local tasks = package.loaded["editor.tasks"]
+    if tasks and tasks.running() then
+        for _, win in ipairs(api.nvim_list_wins()) do
+            task_cache[win] = api.nvim_win_call(win, function()
+                return tasks.status(require("editor.root").get())
+            end)
+        end
+    end
+    local lualine = package.loaded.lualine
+    if lualine and type(lualine.refresh) == "function" then
+        lualine.refresh({ place = { "statusline" } })
+    end
+end
+
 function M.setup()
     local group = api.nvim_create_augroup("StatuslineCache", { clear = true })
+    api.nvim_create_autocmd({ "BufEnter", "WinEnter", "TabEnter", "DirChanged", "LspAttach", "LspDetach" }, {
+        group = group,
+        callback = refresh_tasks,
+    })
+    api.nvim_create_autocmd("User", {
+        group = group,
+        pattern = { "ProjectTaskChanged", "ProjectRootChanged" },
+        callback = refresh_tasks,
+    })
+    refresh_tasks()
     api.nvim_create_autocmd({ "BufEnter", "BufWinEnter", "BufFilePost", "BufWritePost", "CmdlineLeave" }, {
         group = group,
         callback = function(args)
