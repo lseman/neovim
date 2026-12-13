@@ -129,7 +129,9 @@ function M.setup(reload)
     vim.opt.directory = { swapdir .. "//" }
 
     local undodir = vim.fs.joinpath(vim.fn.stdpath "state", "undo")
-    vim.fn.mkdir(undodir, "p")
+    vim.fn.mkdir(undodir, "p", 448)
+    -- mkdir does not update permissions on directories created by earlier setups.
+    assert(vim.uv.fs_chmod(undodir, 448))
     vim.opt.undodir = undodir
 
     if vim.fn.executable "rg" == 1 then

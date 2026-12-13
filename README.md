@@ -1,6 +1,10 @@
 # Neovim configuration
 
-Personal Neovim setup for code, Markdown, and Jupyter notebooks. Space is the leader; comma is the local leader. The default colorscheme is `ayu-mirage`.
+Personal Neovim setup for code, Markdown, and Jupyter notebooks, with project-aware tools, saved workspaces, and direct `.ipynb` editing.
+
+**Leader:** Space · **Local leader:** comma · **Theme:** `ayu-mirage`
+
+[Getting started](#getting-started) · [Daily use](#daily-use) · [Notebooks](#notebooks) · [Configuration](#configuration) · [Validation](#validation)
 
 ## Requirements
 
@@ -9,23 +13,77 @@ Personal Neovim setup for code, Markdown, and Jupyter notebooks. Space is the le
 - Tree-sitter CLI and a C compiler for parsers; Cargo for Blink's native completion library.
 - Language servers and formatters for the languages you use. See `lua/config/tools.lua`, `after/lsp/`, and `lua/plugins/lsp/conform.lua` for the configured tools.
 - Direct notebook execution needs Python with `jupyter-client` and an installed Jupyter kernel. No Neovim Python provider, Jupytext conversion, or Quarto CLI is required.
+- Recommended: `rg` for project search and `fd` for file search.
 - Optional: `lazygit` for the Git interface.
 
-Start `nvim` to bootstrap lazy.nvim and install missing plugins. The committed `lazy-lock.json` records plugin revisions. Updates are not checked automatically; run `:Lazy check`. Use `:Lazy` to inspect plugins and `:checkhealth` to diagnose missing dependencies.
+## Getting started
 
-For notebooks, run `:NotebookSetup` and accept the install prompt. The first
-execution also offers setup when Jupyter dependencies are missing. Setup uses
-a dedicated environment under Neovim's data directory; project kernels get a
-separate prompt if their Python environment needs `ipykernel`. Run the cell again
-after installation. Opening a notebook does not install packages or execute code.
+Place this checkout in Neovim's configuration directory (`~/.config/nvim` on
+macOS and Linux, or `$XDG_CONFIG_HOME/nvim` when set). Move any existing
+configuration aside first.
 
-To create the notebook environment manually from the configuration root:
+1. Start `nvim`. It bootstraps lazy.nvim and installs missing plugins. The first launch also provisions configured Tree-sitter parsers.
+2. Run `:ConfigHealth` to check dependencies, then `:ToolsInfo` to inspect language servers and formatters for your project. Use `:ToolsInstall` to install missing managed tools.
+3. Open a project with `nvim /path/to/project/`, or a file with `nvim /path/to/file`.
+4. Press Space to explore shortcut groups, or `<leader>?s` for the shortcut cheatsheet.
 
-```sh
-bridge=~/.local/share/nvim/notebook-python
-uv venv "$bridge"
-uv pip install --python "$bridge/bin/python" -r tests/integration/requirements.in
-```
+The committed [lazy-lock.json](lazy-lock.json) records plugin revisions. Use
+`:Lazy` to inspect plugins and `:Lazy check` to check for updates; automatic
+update checks are disabled. Run `:checkhealth` for plugin-specific diagnostics.
+
+## Daily use
+
+Start on a project directory to restore its saved workspace. Sessions are scoped
+to project root and Git branch. Starting with a named file leaves session autosave
+off until you explicitly save or restore a session. Sessions preserve layout and
+buffer membership; they do not store unsaved text or running processes.
+
+| Workflow | Shortcut or command |
+| --- | --- |
+| Browse shortcuts | Space, or `<leader>?s` |
+| Switch buffers in the current tab | Tab / Shift+Tab |
+| Format the current buffer | `<leader>cf` or `:Format` |
+| Explain formatter selection | `:FormatInfo` |
+| Run a project task | `<leader>jt` or `:Task` |
+| Pick / repeat / stop a task | `<leader>jp` / `<leader>jr` / `<leader>jx` |
+| Run the current Python file | `<leader>pr` |
+| Save / restore a workspace | `<leader>Ss` / `<leader>Sl` |
+| Reload preferences and mappings | `:reload` |
+
+Surround editing: `gsaiw"` quotes a word, `gsr"'` changes quotes, and `gsd'` removes them.
+
+Leader groups include `f` files, `b` buffers, `c` code, `d` diagnostics, `s` search,
+`r` replace, `g` Git, `j` tasks, `p` Python, `m` notebooks, `t` tabs, `T` terminals,
+`S` sessions, and `?` help. F1–F12 and familiar editing/clipboard shortcuts retain
+their existing behavior. See [all keymaps](KEYMAPS.md) and the
+[shortcut migration table](docs/architecture.md#shortcut-organization).
+
+## Notebooks
+
+Open an `.ipynb` file normally or run `:NotebookOpen /path/to/notebook.ipynb`.
+The local [notebook.nvim](local/notebook.nvim/README.md) plugin displays cells
+and saved outputs directly. Opening a notebook does not install packages or
+execute code.
+
+To enable execution, run `:NotebookSetup` and accept the install prompt. Setup
+creates a dedicated Python environment under Neovim's data directory; project
+kernels get a separate prompt if their environment needs `ipykernel`. The first
+execution also offers setup when dependencies are missing. Run the cell again
+after installation. Execution uses `jupyter-client` and a Jupyter kernel; no
+Neovim Python provider, Jupytext conversion, or Quarto CLI is required.
+
+| Action | Shortcut |
+| --- | --- |
+| Edit a cell | Enter |
+| Apply, run, and advance | Shift+Enter |
+| Open notebook actions | `<leader>m?` |
+| Browse cell operations | `<leader>mc` |
+| Undo / redo notebook edits | `<leader>mu` / `<leader>mU` |
+| Search cells and headings | `<leader>mn` |
+
+Drafts, cursor position, and collapsed state recover locally without running
+code. Changed files get a recovery comparison and separate export. See the
+[notebook guide](local/notebook.nvim/README.md) for kernel controls and limitations.
 
 ## Configured stack
 
@@ -39,18 +97,6 @@ uv pip install --python "$bridge/bin/python" -r tests/integration/requirements.i
 | AI | Copilot through native LSP inline completion |
 | Git | Gitsigns and Snacks Git/Lazygit integrations |
 | Notebooks | Local notebook.nvim: direct `.ipynb` rendering, cell editing, and Jupyter execution |
-
-The local [notebook.nvim](local/notebook.nvim/README.md) plugin opens `.ipynb`
-files directly, renders their cells and saved outputs, and executes code through
-its own Jupyter kernel bridge. Open a notebook normally or use
-`:NotebookOpen /path/to/notebook.ipynb`. Jupytext conversion has been removed; opening
-and running `.ipynb` files does not require Quarto, Molten, or Magma.
-In the notebook view, Enter edits a cell and Shift+Enter applies, runs, and advances.
-Space `m?` opens notebook actions, Space `mc` groups cell operations, and
-Space `mu`/`mU` undo/redo notebook edits. Space `mn` searches cells and headings.
-Notebook drafts, cursor position, and collapsed state recover locally without
-running code; changed files get a recovery comparison and separate export. F1–F12 and clipboard shortcuts keep
-their existing behavior.
 
 ## Everyday commands
 
@@ -68,10 +114,20 @@ their existing behavior.
 | `:reload` | Reload preferences, mappings, and commands |
 | `<leader>?s` | Open the shortcut cheatsheet |
 
-Surround editing: `gsaiw"` quotes a word, `gsr"'` changes quotes, and `gsd'` removes them.
-Leader groups: `f` files, `b` buffers, `c` code, `d` diagnostics, `s` search, `r` replace, `g` Git, `t` tabs, `T` terminals, `S` sessions, `?` help.
-F1–F12 and familiar editing/clipboard shortcuts retain their existing behavior.
-See the [shortcut migration table](docs/architecture.md#shortcut-organization) for moved bindings.
+## Configuration
+
+| Change | Location |
+| --- | --- |
+| Editor defaults and clipboard | [lua/config/options.lua](lua/config/options.lua) |
+| Global shortcuts | [lua/config/keymaps/](lua/config/keymaps/) |
+| Plugins, grouped by purpose | [lua/plugins/](lua/plugins/) |
+| Language servers and tool inventory | [after/lsp/](after/lsp/), [lua/config/tools.lua](lua/config/tools.lua) |
+| Formatters | [lua/plugins/lsp/conform.lua](lua/plugins/lsp/conform.lua) |
+| Project, buffer, task, and session behavior | [lua/editor/](lua/editor/) |
+
+Use `:reload` after changing preferences, mappings, or commands. Restart Neovim
+for plugin graph changes. Keep local backup copies under the ignored `backups/`
+directory; Git history retains older configuration versions.
 
 ## Documentation
 
@@ -82,4 +138,17 @@ See the [shortcut migration table](docs/architecture.md#shortcut-organization) f
 
 ## Validation
 
-Run `stylua --check .` (StyLua 2.3.1 with LuaJIT syntax) and `tests/run`. Keep local backup copies under the ignored `backups/` directory; Git history retains older configuration versions.
+From the configuration root:
+
+```sh
+stylua --check .
+tests/run
+tests/run --startup
+```
+
+Use StyLua 2.3.1 with LuaJIT syntax. Startup checks require the complete locked
+plugin graph. The separate notebook smoke test also needs a provisioned Python
+bridge and kernel; see [test setup and commands](tests/README.md).
+
+GitHub Actions runs formatting, regressions, startup checks, and the real-kernel
+notebook smoke test on pushes and pull requests.

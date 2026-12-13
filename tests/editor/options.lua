@@ -5,7 +5,11 @@ local api = vim.api
 vim.o.number = false
 local options = require "config.options"
 assert(not vim.o.number, "requiring preferences must not apply them")
+local undodir = vim.fs.joinpath(vim.fn.stdpath "state", "undo")
+vim.fn.mkdir(undodir, "p")
+assert(vim.uv.fs_chmod(undodir, 493)) -- Simulate an existing directory with mode 0755.
 options.setup()
+assert(vim.fn.getfperm(undodir) == "rwx------", "existing undo directory must be private")
 assert(vim.o.number and vim.bo.shiftwidth == 4)
 assert(vim.o.writebackup and not vim.o.backup, "temporary write protection without permanent backups")
 
@@ -32,6 +36,7 @@ options.setup(true)
 for key, value in pairs(overrides) do
     assert(vim.deep_equal(vim.opt_local[key]:get(), value), "reload discarded local " .. key)
 end
+assert(vim.fn.getfperm(undodir) == "rwx------", "reload must retain private undo permissions")
 assert(vim.o.number, "ordinary UI defaults still refresh")
 assert(vim.go.shiftwidth == 4 and vim.go.expandtab and vim.go.undofile, "global defaults remain configured")
 assert(not vim.api.nvim_get_option_value("wrap", { scope = "global" }))
