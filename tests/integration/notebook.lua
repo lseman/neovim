@@ -100,7 +100,9 @@ local ok, err = xpcall(function()
     assert(state.kernel_python == selected_python, "the project venv, rather than the bridge interpreter, runs code")
     local intelligence = require "notebook.intelligence"
     local completion
-    for _ = 1, 4 do
+    -- A cold kernel can miss the request's short timeout, notably on CI runners.
+    local deadline = vim.uv.now() + 15000
+    repeat
         local done = false
         intelligence.request(state, "complete", "val", 3, function(content)
             completion, done = content, true
@@ -108,13 +110,12 @@ local ok, err = xpcall(function()
         wait(function()
             return done
         end, "runtime completion did not return")
-        if completion then
-            break
+        if not completion then
+            vim.wait(300, function()
+                return false
+            end)
         end
-        vim.wait(300, function()
-            return false
-        end)
-    end
+    until completion or vim.uv.now() > deadline
     assert(completion and vim.tbl_contains(completion.matches, "value"), "completion sees live kernel variables")
     local inspected, inspected_done
     intelligence.request(state, "inspect", "value", 5, function(content)
