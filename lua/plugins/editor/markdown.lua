@@ -21,12 +21,12 @@ return {
             latex = {
                 enabled = true,
                 converter = "latex2text",
-                position = "center", -- or "above" / "below" / "center"
+                position = "below", -- or "above"
                 top_pad = 0,
                 bottom_pad = 0,
             },
             -- Native notebook display math uses explicit Snacks image placements.
-            overrides = { filetype = { notebook = { latex = { block = false } } } },
+            overrides = { filetype = { notebook = { latex = { enabled = false } } } },
             anti_conceal = {
                 enabled = true, -- reveal raw syntax on the cursor line while editing
             },
@@ -72,7 +72,6 @@ return {
                 right_pad = 4,
                 min_width = 45,
                 border = "thin",
-                inline = true,
                 inline_pad = 1,
             },
 

@@ -4,7 +4,7 @@ return {
     name = "notebook.nvim",
     dir = root .. "/local/notebook.nvim",
     lazy = false, -- Own *.ipynb reads before the first notebook opens.
-    dependencies = { "MeanderingProgrammer/render-markdown.nvim", "folke/snacks.nvim" },
+    dependencies = { "folke/snacks.nvim" },
     keys = {
         { "<F5>", "<cmd>NotebookRun<CR>", desc = "Run current cell (F5)" },
         { "<F6>", "<cmd>NotebookRunAll<CR>", desc = "Run all cells (F6)" },

@@ -18,6 +18,8 @@ vim.g.maplocalleader = ","
 
 -- No remote plugins remain; ignore stale manifests from the former notebook stack.
 vim.g.loaded_remote_plugins = 1
+-- Nothing uses :python3; skip the host lookup in the Python ftplugin.
+vim.g.loaded_python3_provider = 0
 if not require("config.bootstrap").setup() then
     return
 end
