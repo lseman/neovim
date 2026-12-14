@@ -62,7 +62,7 @@ local function session_for(buf)
     if session then
         return session
     end
-    local tool = require("config.tools").servers.basedpyright
+    local tool = require("config.tools").servers.ty
     local executable = require("editor.tools").executable(tool, state.doc.path)
     if not executable then
         return
@@ -76,18 +76,14 @@ local function session_for(buf)
     session = { state = state, buf = projection }
     sessions[state.buf] = session
     sync(session)
-    local context = require("features.python.context").resolve(state.doc.path)
     session.id = vim.lsp.start({
         name = "notebook-python",
-        cmd = { executable, "--stdio" },
+        cmd = { executable, "server" },
         root_dir = directory,
         get_language_id = function()
             return "python"
         end,
-        settings = {
-            python = { pythonPath = context.executable },
-            basedpyright = { analysis = { diagnosticMode = "openFilesOnly", typeCheckingMode = "standard" } },
-        },
+        settings = { ty = require("features.python.ty").settings(state.doc.path) },
     }, {
         bufnr = projection,
         reuse_client = function()

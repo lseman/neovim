@@ -133,5 +133,38 @@ local result = vim.system({ vim.v.progpath, "--headless", "-u", "NONE", "-i", "N
     :wait()
 assert(result.code == 0, "persistent repeat failed: " .. (result.stderr or ""))
 vim.fn.delete(child)
+vim.fn.writefile({ "build:", "VAR := value", ".PHONY: build", "test: build" }, project .. "/Makefile")
+vim.fn.writefile({ "lint:", "var := 'x'", "deploy target:" }, project .. "/justfile")
+vim.fn.writefile({}, project .. "/Cargo.toml")
+vim.fn.writefile({}, project .. "/pyproject.toml")
+local found = vim.fn.getcompletion("TaskRun ", "cmdline")
+for _, task in ipairs({
+    "make:build",
+    "make:test",
+    "just:lint",
+    "cargo:check",
+    "python:ty:check",
+    "python:pytest",
+    "python:ruff:check",
+}) do
+    assert(vim.tbl_contains(found, task), vim.inspect(found))
+end
+for _, task in ipairs({ "just:deploy", "just:var", "make:VAR", "make:.PHONY" }) do
+    assert(not vim.tbl_contains(found, task))
+end
+vim.ui.select = function(items, opts, callback)
+    assert(#items > 1 and opts.format_item(items[1]):find("named", 1, true))
+    assert(items[1].command ~= items[2].command, "history must deduplicate repeated commands")
+    choose = function()
+        callback(items[1])
+    end
+end
+vim.cmd.TaskHistory()
+vim.t.project_root = "/other-project"
+choose()
+finished()
+assert(vim.fn.getqflist()[1].lnum == 8)
+assert(vim.api.nvim_buf_get_name(vim.fn.getqflist()[1].bufnr) == project .. "/main.c")
+vim.ui.select = select
 vim.fn.delete(project, "rf")
 print "PASS: project tasks, live output, named tasks, persistent repeat, isolation, and cancellation"

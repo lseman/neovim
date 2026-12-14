@@ -46,3 +46,7 @@ jobs:
           NOTEBOOK_KERNEL: nvim-smoke
           JUPYTER_PATH: ${{ runner.temp }}/notebook-python/share/jupyter
         run: tests/run --notebook
+      - name: Check Python breakpoints and stepping
+        env:
+          NOTEBOOK_PYTHON: ${{ runner.temp }}/notebook-python/bin/python
+        run: nvim --headless -u NONE -i NONE -l tests/integration/debug.lua

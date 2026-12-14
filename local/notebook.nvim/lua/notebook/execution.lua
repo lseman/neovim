@@ -32,6 +32,22 @@ local function cancel_queue(state)
     state.queue = {}
 end
 
+local function finish(state, outcome)
+    local item = state.active
+    local cell = state.doc.data.cells[item.cell]
+    status.finish(state, item.cell)
+    state.execution_history = state.execution_history or {}
+    table.insert(state.execution_history, 1, {
+        -- Deleted cells can hold large images. History must not retain their outputs.
+        ref = setmetatable({ cell }, { __mode = "v" }),
+        index = item.cell,
+        outcome = outcome,
+        elapsed = state.execution[cell].elapsed or 0,
+        preview = vim.fn.strcharpart(item.code:match "[^\n]+" or "", 0, 100),
+    })
+    state.execution_history[51] = nil
+end
+
 local function fail(state, message)
     if state.failed then
         return
@@ -40,7 +56,7 @@ local function fail(state, message)
     state.last_error = tostring(message)
     cancel_queue(state)
     if state.active then
-        status.finish(state, state.active.cell)
+        finish(state, "kernel error")
         state.states[state.active.cell] = "kernel error"
     end
     state.active, state.ready = nil, false
@@ -100,6 +116,7 @@ local function start(state, name)
             return intelligence.receive(state, event)
         elseif event.event == "ready" then
             state.ready = true
+            state.kernel_language = event.language or state.kernel_language
             state.kernel_pid = event.pid
             state.kernel_python = event.python
             kernel_changed(state)
@@ -157,7 +174,7 @@ local function start(state, name)
                 if unchanged and state.recovery then
                     state.recovery:changed()
                 end
-                status.finish(state, item.cell)
+                finish(state, event.event == "cancelled" and "cancelled" or item.error and "error" or "ok")
                 state.states[item.cell] = unchanged and (item.error and "error" or nil) or "source changed"
                 state.active = nil
                 if item.error then
@@ -395,7 +412,7 @@ function M.restart()
         return start(state)
     end
     if state.active then
-        status.finish(state, state.active.cell)
+        finish(state, "cancelled")
         state.states[state.active.cell] = "cancelled"
     end
     state.active, state.ready = nil, false
@@ -409,7 +426,7 @@ function M.stop()
     state.output_routes = {}
     cancel_queue(state)
     if state.active then
-        status.finish(state, state.active.cell)
+        finish(state, "cancelled")
         state.states[state.active.cell] = "cancelled"
     end
     state.active, state.ready = nil, false

@@ -68,7 +68,12 @@ controls and current limitations. Jupytext, Quarto, Molten, and Otter are no
 longer configured; `.qmd` conversion, preview, and embedded-LSP commands have
 been removed.
 
-Python runs, Ruff formatters, notebook execution, and Basedpyright interpreter
+The `ty` language server checks open files. When ty is available, Ruff leaves
+undefined-name checks (F821 and F823) to ty in the editor. Command-line Ruff
+and Conform keep their normal project settings. Use `:TaskRun python:ty:check`
+to check the whole project with the selected Python environment.
+
+Python runs, Ruff formatters, notebook execution, and ty interpreter
 selection resolve their project environment explicitly. Buffer switches do not
 change Neovim's `PATH` or `VIRTUAL_ENV`. Python terminals are reused per
 project/environment, and history/repeat retain the original execution context.
@@ -164,6 +169,21 @@ The picker and completion also discover executable `tests/run` and simple
 `package.json` script names such as `npm:test` and `npm:build:dev`. The picker
 shows each command. Discovery reads the project root without running anything.
 Only run tasks in projects you trust. Configured names take precedence.
+
+| Root files | Examples in the picker |
+| --- | --- |
+| Makefile, makefile, GNUmakefile | `make:build` for a simple literal target |
+| justfile, Justfile, .justfile | `just:lint` for a recipe without parameters |
+| Cargo.toml | `cargo:check`, `cargo:test`, `cargo:build`, `cargo:fmt`, `cargo:clippy` |
+| ty.toml, pyproject.toml, setup.py, setup.cfg, pytest.ini | `python:ty:check`, `python:pytest`, `python:ruff:check`, `python:ruff:format-check` |
+
+Discovery skips Make and Just files over 1 MiB. It does not evaluate includes or
+dynamic targets. Cargo and Python suggestions assume the corresponding tools
+are installed. Python tasks use the project interpreter.
+
+Space `jh` or `:TaskHistory` offers the 20 most recent distinct commands per
+project in this session. Selecting one runs it with its original compiler settings.
+Only the last task is stored on disk and offered after a restart.
 
 Use `:TaskOutput` or Space `jq` to return to this project’s latest task list
 after a search. With no task yet it opens the current quickfix list. If the

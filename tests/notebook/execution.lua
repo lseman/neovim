@@ -77,6 +77,16 @@ assert(state.active.cell == 2)
 notebook.interrupt()
 assert(#state.queue == 0 and sent[#sent].op == "interrupt")
 receive({ event = "fatal", message = "kernel disappeared" })
+assert(state.execution_history[1].outcome == "kernel error")
+assert(state.execution_history[2].outcome == "ok" and state.execution_history[2].elapsed >= 0)
+local select = vim.ui.select
+vim.ui.select = function(items, opts, callback)
+    assert(opts.format_item(items[2]):find("Cell 1", 1, true))
+    callback(items[2])
+end
+vim.cmd.NotebookHistory()
+assert(api.nvim_win_get_cursor(0)[1] == state.spans[1].start + 1)
+vim.ui.select = select
 assert(state.failed and state.last_error == "kernel disappeared")
 assert(notebook.info():find("State: failed", 1, true) and notebook.info():find("kernel disappeared", 1, true))
 notebook.run()

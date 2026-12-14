@@ -99,6 +99,23 @@ local ok, err = xpcall(function()
     assert(state.doc.data.cells[3].execution_count == 2)
     assert(state.kernel_python == selected_python, "the project venv, rather than the bridge interpreter, runs code")
     local intelligence = require "notebook.intelligence"
+    local original_select, variable = vim.ui.select, nil
+    vim.ui.select = function(items, opts, choose)
+        for _, item in ipairs(items) do
+            if item.name == "value" then
+                variable = opts.format_item(item)
+                choose(item)
+                return
+            end
+        end
+    end
+    vim.cmd.NotebookVariables()
+    wait(function()
+        return variable ~= nil
+    end, "variable picker timed out")
+    vim.ui.select = original_select
+    assert(variable:match "value%s+int%s+40" and vim.fn.getreg '"' == "value", variable)
+    assert(#state.execution_history == 2 and state.execution_history[1].outcome == "ok")
     local completion
     -- A cold kernel can miss the request's short timeout, notably on CI runners.
     local deadline = vim.uv.now() + 15000

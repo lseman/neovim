@@ -2,7 +2,7 @@
 local M = {}
 local tasks, history, named = {}, {}, {}
 
-local output_ids = {}
+local output_ids, recent = {}, {}
 local ticker
 
 function M.status(root)
@@ -47,6 +47,16 @@ local function history_path(root)
 end
 
 local function remember(root, last)
+    local items = recent[root] or {}
+    for i, entry in ipairs(items) do
+        if entry.command == last.command then
+            table.remove(items, i)
+            break
+        end
+    end
+    table.insert(items, 1, last)
+    items[21] = nil
+    recent[root] = items
     history[root] = last
     local path = history_path(root)
     local temporary = path .. "." .. vim.fn.getpid() .. ".tmp"
@@ -102,6 +112,7 @@ local function definitions(root)
             end
         end
     end
+    require("editor.task_discovery").add(root, available)
     return available
 end
 
@@ -267,6 +278,24 @@ function M.repeat_last()
     )
 end
 
+function M.pick_history()
+    local root = require("editor.root").get()
+    local items = vim.deepcopy(recent[root] or { previous(root) })
+    if #items == 0 then
+        return notify "No task history for this project"
+    end
+    vim.ui.select(items, {
+        prompt = "Repeat project task",
+        format_item = function(item)
+            return item.command
+        end,
+    }, function(item)
+        if item then
+            M.run(item.command, { root = root, errorformat = item.errorformat, name = item.name })
+        end
+    end)
+end
+
 function M.output()
     local id = output_ids[require("editor.root").get()]
     if id then
@@ -318,6 +347,7 @@ function M.setup()
         end,
         desc = "Run a named project task",
     })
+    vim.api.nvim_create_user_command("TaskHistory", M.pick_history, { desc = "Pick a recent project command" })
     vim.api.nvim_create_user_command("TaskOutput", M.output, { desc = "Open project task output or quickfix" })
     vim.api.nvim_create_user_command("TaskPick", M.pick, { desc = "Select a named project task" })
     vim.api.nvim_create_user_command("TaskRepeat", M.repeat_last, { desc = "Repeat this project's last task" })

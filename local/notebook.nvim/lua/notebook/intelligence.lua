@@ -32,7 +32,7 @@ function M.request(state, op, code, cursor, callback)
     end
     vim.defer_fn(function()
         request.finish(nil)
-    end, 250)
+    end, op == "variables" and 2200 or 250)
     if not pcall(kernel.send, request.worker, { op = op, id = request.id, code = code, cursor = cursor }) then
         request.finish(nil)
     end

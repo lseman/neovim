@@ -20,6 +20,27 @@ from pathlib import Path
 from typing import Any
 
 
+# A silent Python user expression keeps inspection out of cell output and In/Out.
+# Avoid arbitrary object reprs and sending entire arrays across the bridge.
+VARIABLES = """
+__import__('IPython.display', fromlist=['JSON']).JSON([
+    dict(name=k, kind=type(v).__name__,
+         detail=(repr(v[:120]) if type(v) is str else
+                 repr(v)[:120] if type(v) in (float, bool, complex, type(None)) else
+                 str(v) if type(v) is int and v.bit_length() < 400 else
+                 str(len(v)) + ' items' if type(v) in (list, tuple, dict, set, bytes) else
+                 str(v.shape) if type(v).__module__.split('.')[0] in ('pandas', 'numpy')
+                 and hasattr(v, 'shape') else ''),
+         columns=[str(c)[:50] for c in v.columns[:20]]
+                 if type(v).__name__ == 'DataFrame' and type(v).__module__.startswith('pandas.')
+                 else [])
+    for k, v in list(globals().items()) if isinstance(k, str) and not k.startswith('_')
+    and k not in ('In', 'Out', 'get_ipython', 'exit', 'quit', 'open')
+    and type(v).__name__ not in ('module', 'function', 'type')
+][:500])
+""".strip()
+
+
 def emit(event: str, **fields: Any) -> None:
     print(json.dumps({"event": event, **fields}, default=str), flush=True)
 
@@ -96,6 +117,7 @@ def run(
         emit(
             "ready",
             kernel=kernel,
+            language=manager.kernel_spec.language.lower(),
             python=interpreter,
             pid=getattr(manager.provisioner, "pid", None),
         )
@@ -134,13 +156,22 @@ def run(
                         for msg, request in executions.items()
                         if request not in forgotten
                     }
-                elif op in {"complete", "inspect"}:
+                elif op in {"complete", "inspect", "variables"}:
                     request_id = command.get("id")
                     if active or query or not isinstance(command.get("code"), str):
                         emit("intelligence", id=request_id)
                     else:
-                        msg_id = getattr(client, op)(command["code"], command["cursor"])
-                        query = (msg_id, request_id, time.monotonic() + 1)
+                        if op == "variables":
+                            if manager.kernel_spec.language.lower() != "python":
+                                emit("intelligence", id=request_id)
+                                continue
+                            msg_id = client.execute(
+                                "", silent=True, store_history=False, allow_stdin=False,
+                                user_expressions={"variables": VARIABLES},
+                            )
+                        else:
+                            msg_id = getattr(client, op)(command["code"], command["cursor"])
+                        query = (msg_id, request_id, time.monotonic() + 2, op)
                 elif op == "interrupt":
                     manager.interrupt_kernel()
                 elif op == "restart":
@@ -173,7 +204,11 @@ def run(
                 except queue.Empty:
                     break
                 if query and reply.get("parent_header", {}).get("msg_id") == query[0]:
-                    emit("intelligence", id=query[1], content=reply["content"])
+                    content = reply["content"]
+                    if query[3] == "variables":
+                        result = content.get("user_expressions", {}).get("variables", {})
+                        content = result.get("data", {}).get("application/json")
+                    emit("intelligence", id=query[1], content=content)
                     query = None
                 if (
                     active

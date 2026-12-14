@@ -46,6 +46,8 @@ function M.register()
         NotebookRestart = notebook.restart,
         NotebookStop = notebook.stop,
         NotebookInfo = notebook.info,
+        NotebookVariables = notebook.variables,
+        NotebookHistory = notebook.history,
         NotebookImage = notebook.image,
         NotebookOutputClear = notebook.clear_output,
         NotebookOutputExpand = function()

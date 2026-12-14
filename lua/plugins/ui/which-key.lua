@@ -76,6 +76,7 @@ return {
         wk.add({
             { "<leader>b", group = "󰓩 buffers" },
             { "<leader>c", group = "󰘦 code / lsp" },
+            { "<leader>D", group = "debug" },
             { "<leader>d", group = "󰃤 diagnostics" },
             { "<leader>f", group = "󰈞 files" },
             { "<leader>g", group = "󰊢 git" },

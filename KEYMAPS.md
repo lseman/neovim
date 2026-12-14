@@ -20,6 +20,16 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;?k</code> | Keymaps | global |
 | <code>&lt;leader&gt;?p</code> | Plugin Spec Search | global |
 | <code>&lt;leader&gt;?s</code> | Open keymap cheatsheet | global |
+| <code>&lt;leader&gt;Db</code> | Toggle breakpoint | global |
+| <code>&lt;leader&gt;Dc</code> | Start or continue debugging | global |
+| <code>&lt;leader&gt;Dh</code> | Inspect expression | global |
+| <code>&lt;leader&gt;Di</code> | Step into | global |
+| <code>&lt;leader&gt;Dn</code> | Step over | global |
+| <code>&lt;leader&gt;Do</code> | Step out | global |
+| <code>&lt;leader&gt;Dr</code> | Toggle debug REPL | global |
+| <code>&lt;leader&gt;Dv</code> | Toggle debug variables | global |
+| <code>&lt;leader&gt;Dw</code> | Toggle watch under cursor | global |
+| <code>&lt;leader&gt;Dx</code> | Stop debugging | global |
 | <code>&lt;leader&gt;SL</code> | Restore last workspace | global |
 | <code>&lt;leader&gt;Sf</code> | Select saved workspace | global |
 | <code>&lt;leader&gt;Sl</code> | Restore workspace | global |
@@ -70,6 +80,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;hc</code> | Harpoon: Clear all | global |
 | <code>&lt;leader&gt;hd</code> | Harpoon: Remove current | global |
 | <code>&lt;leader&gt;hm</code> | Harpoon: List | global |
+| <code>&lt;leader&gt;jh</code> | Recent project tasks | global |
 | <code>&lt;leader&gt;jp</code> | Select project task | global |
 | <code>&lt;leader&gt;jq</code> | Task / quickfix output | global |
 | <code>&lt;leader&gt;jr</code> | Repeat project task | global |

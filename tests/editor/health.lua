@@ -8,7 +8,7 @@ local function executable(path)
     vim.fn.writefile({ "#!/bin/sh", "exit 0" }, path)
     vim.fn.setfperm(path, "rwx------")
 end
-for _, name in ipairs({ "python", "python3", "ruff", "jupyter" }) do
+for _, name in ipairs({ "python", "python3", "ty", "ruff", "jupyter" }) do
     executable(dir .. "/project/.venv/bin/" .. name)
 end
 executable(dir .. "/project/node_modules/.bin/biome")

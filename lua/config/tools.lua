@@ -2,12 +2,7 @@
 -- Project-local tools take precedence over PATH and Mason installations.
 return {
     servers = {
-        basedpyright = {
-            command = "basedpyright-langserver",
-            package = "basedpyright",
-            project = "python",
-            ensure = true,
-        },
+        ty = { command = "ty", package = "ty", project = "python", ensure = true },
         ruff = { command = "ruff", package = "ruff", project = "python", ensure = true },
         lua_ls = { command = "lua-language-server", package = "lua-language-server", ensure = true },
         biome = { command = "biome", package = "biome", project = "node", ensure = true },

@@ -1,5 +1,11 @@
 -- Public notebook API: opening, saving, reloading, and setup.
 local M = {}
+M.variables = function()
+    require("notebook.inspect").variables()
+end
+M.history = function()
+    require("notebook.inspect").history()
+end
 local api = vim.api
 local cells = require "notebook.cells"
 local document = require "notebook.document"
@@ -137,6 +143,7 @@ function M.open(path, target, discard)
                     end
                 end
                 state.doc, state.states, state.queue, state.output_views = doc, {}, {}, {}
+                state.execution_history = nil
                 state.history = cells.history(doc)
                 state.execution = setmetatable({}, { __mode = "k" })
                 state.generation = state.generation + 1

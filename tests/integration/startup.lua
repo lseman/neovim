@@ -15,6 +15,10 @@ vim.wait(100)
 assert(count == 0, "FilePost must not replay FileType after the first file has loaded")
 assert(vim.g.config_file_post and vim.bo.filetype == "lua")
 assert(package.loaded.flash, "FilePost must load its plugins for the first file")
+assert(not package.loaded.dap and vim.fn.exists ":DapContinue" == 2, "debugging should load on demand")
+vim.cmd.DapToggleBreakpoint()
+assert(package.loaded.dap and require("dap").configurations.python[1], "Python debugger missing")
+vim.cmd.DapClearBreakpoints()
 assert(not package.loaded.trouble, "Trouble should wait for first use")
 vim.cmd "Trouble diagnostics open"
 assert(package.loaded.trouble, "Trouble command should load the plugin")
@@ -36,7 +40,7 @@ end
 assert(#Snacks.picker.get({ source = "explorer" }) == 0, "file startup must not open the explorer")
 assert(vim.api.nvim_get_current_buf() == first, "the explorer must not take focus")
 assert(vim.lsp.config.clangd.offset_encoding == "utf-16")
-for _, server in ipairs({ "basedpyright", "ruff", "clangd", "lua_ls", "biome", "vhdl_ls", "copilot" }) do
+for _, server in ipairs({ "ty", "ruff", "clangd", "lua_ls", "biome", "vhdl_ls", "copilot" }) do
     assert(
         type(vim.lsp.config[server].cmd) == "function",
         server .. " must resolve its executable per project at launch"

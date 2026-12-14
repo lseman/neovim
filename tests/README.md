@@ -26,7 +26,16 @@ nvim --headless -u NONE -i NONE -l tests/plugins/manifests.lua
 nvim --headless -u NONE -i NONE -l tests/notebook/model.lua
 ```
 
-The LSP tests use mock clients with real buffers, windows, commands, and events. They cover capability unions, dynamic registration/removal, rapid reattachment, user mapping preservation, UTF-16 rename positions, stale responses, and signature triggers. Notebook model checks do not launch Jupyter.
+With ty and Ruff installed via Mason or on PATH, run the live Python checks.
+The file test creates an isolated venv with a local type stub. The notebook
+test checks cross-cell analysis and unsaved completions without running a kernel.
+
+```sh
+nvim --headless -u NONE -i NONE -l tests/integration/python-lsp.lua
+nvim --headless -u NONE -i NONE -l tests/integration/notebook-intelligence.lua
+```
+
+The editor LSP tests use mock clients with real buffers, windows, commands, and events. They cover capability unions, dynamic registration/removal, rapid reattachment, user mapping preservation, UTF-16 rename positions, stale responses, and signature triggers. Notebook model checks do not launch Jupyter.
 
 The session tests save and restore in fresh Neovim processes. They cover tabs, splits, hidden/shared buffers, root overrides, dirty-buffer protection, simultaneous writers, failed publication, staging cleanup, and legacy sidecar restoration. Python/project checks run real local shell jobs in temporary environments and verify environment isolation, literal quoting, history/repeat, and interpreter selection.
 

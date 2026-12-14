@@ -78,8 +78,8 @@ return {
                         clangd = {
                             icon = progress_display.for_icon(spinner.animate("meter", 1.4), ""),
                         },
-                        basedpyright = {
-                            name = "basedpyright",
+                        ty = {
+                            name = "ty",
                             icon = progress_display.for_icon(spinner.animate("dots", 1.6), ""),
                         },
                         rust_analyzer = {

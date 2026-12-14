@@ -4,6 +4,8 @@ local api = vim.api
 M.markers = {
     ".git",
     "pyproject.toml",
+    "pytest.ini",
+    "ty.toml",
     "setup.py",
     "setup.cfg",
     "_quarto.yml",
@@ -13,6 +15,11 @@ M.markers = {
     "go.mod",
     "CMakeLists.txt",
     "Makefile",
+    "Justfile",
+    "justfile",
+    ".justfile",
+    "makefile",
+    "GNUmakefile",
     "vhdl_ls.toml",
 }
 

@@ -152,7 +152,7 @@ package.preload["cmake-tools"] = function()
     return { setup = function() end }
 end
 vim.lsp.config = setmetatable({
-    basedpyright = { filetypes = { "python" } },
+    ty = { filetypes = { "python" } },
     ruff = { filetypes = { "python" } },
     lua_ls = { filetypes = { "lua" } },
     clangd = { filetypes = { "c", "cpp" } },

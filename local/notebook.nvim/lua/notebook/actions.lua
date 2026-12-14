@@ -30,6 +30,12 @@ function M.list(controller, state, index)
             controller.outline "errors"
         end)
     end
+    if state.ready and not state.active and #state.queue == 0 and state.kernel_language == "python" then
+        add("Inspect Python variables", ":NotebookVariables", controller.variables)
+    end
+    if state.execution_history and #state.execution_history > 0 then
+        add("Execution history", ":NotebookHistory", controller.history)
+    end
     if state.active then
         add("Jump to running cell", ":NotebookOutline running", function()
             controller.outline "running"

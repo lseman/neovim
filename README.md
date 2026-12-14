@@ -60,7 +60,43 @@ Leader groups include `f` files, `b` buffers, `c` code, `d` diagnostics, `s` sea
 their existing behavior. See [all keymaps](KEYMAPS.md) and the
 [shortcut migration table](docs/architecture.md#shortcut-organization).
 
+### Python language tools
+
+`ty` provides type checks, completion, hover and navigation for Python files and
+cross-cell analysis in notebooks. Ruff handles linting and formatting. Run
+`:ToolsInfo` to see which executables Neovim found, or `:ToolsInstall` to
+install missing tools via Mason. Project-local binaries take priority.
+
+Use `:TaskRun python:ty:check` for project-wide type checking in a Python project.
+Space `jq` reopens the results.
+
+### Python debugging
+
+Open a saved Python file. Press Space `Db` on a line to toggle a breakpoint,
+then Space `Dc` to launch or continue. The program runs with the project's
+Python interpreter and working directory. The debug adapter uses
+`vim.g.debugpy_python` if set, then the managed notebook Python if it contains
+`debugpy`, then project Python. If needed, install `debugpy` in the selected
+adapter environment. The debugger loads on first use.
+
+| While paused | Space followed by |
+| --- | --- |
+| Step over / into / out | `Dn` / `Di` / `Do` |
+| Toggle variables / watch expression under cursor | `Dv` / `Dw` |
+| Inspect expression / toggle REPL | `Dh` / `Dr` |
+| End session | `Dx` |
+
+### Project tasks
+
+Space `jp` lists configured and discovered tasks. Space `jh` searches recent commands
+for the current project and reruns the selected command. See [task discovery and
+history](docs/behavior.md#project-tasks-and-file-recovery) for supported files and tools.
+
 ## Notebooks
+
+Use `:NotebookVariables` to inspect the idle Python kernel and copy a variable
+name. Use `:NotebookHistory` to jump to a recent execution. Both are also
+available in `:NotebookActions` when applicable.
 
 Open an `.ipynb` file normally or run `:NotebookOpen /path/to/notebook.ipynb`.
 The local [notebook.nvim](local/notebook.nvim/README.md) plugin displays cells

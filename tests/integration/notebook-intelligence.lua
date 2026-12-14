@@ -1,12 +1,7 @@
 vim.opt.rtp:prepend(vim.fn.getcwd())
 vim.opt.rtp:prepend(vim.fn.getcwd() .. "/local/notebook.nvim")
-if
-    not require("editor.tools").executable(
-        require("config.tools").servers.basedpyright,
-        vim.fn.getcwd() .. "/test.ipynb"
-    )
-then
-    print "SKIP: BasedPyright is unavailable"
+if not require("editor.tools").executable(require("config.tools").servers.ty, vim.fn.getcwd() .. "/test.ipynb") then
+    print "SKIP: ty is unavailable"
     return
 end
 local api = vim.api
@@ -45,7 +40,7 @@ assert(
 assert(
     vim.wait(10000, function()
         for _, d in ipairs(vim.diagnostic.get(buf)) do
-            if d.lnum == 1 and d.code == "reportAssignmentType" then
+            if d.lnum == 1 and d.code == "invalid-assignment" then
                 return true
             end
         end
@@ -80,4 +75,4 @@ assert(
 )
 api.nvim_buf_delete(view, { force = true })
 vim.fn.delete(temp, "rf")
-print "PASS: live BasedPyright cross-cell diagnostics, definition, and unsaved Blink completion"
+print "PASS: live ty cross-cell diagnostics, definition, and unsaved Blink completion"

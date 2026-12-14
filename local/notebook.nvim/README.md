@@ -205,6 +205,8 @@ existing kernel before selecting another.
 | Command | Action |
 | --- | --- |
 | `NotebookRun` | Run the current code cell; starts its kernel on first use |
+| `NotebookVariables` | Inspect up to 500 public variables in an idle IPython kernel. Shows types, scalar previews, NumPy and pandas shapes, and up to 20 DataFrame column names. Select a name to copy it. |
+| `NotebookHistory` | See the last 50 executions with status, duration and a source preview. Select to jump to a surviving cell. History stays in memory until reload or close. |
 | `NotebookRunAll` | Queue nonempty code cells in document order; stop on error |
 | `NotebookRunAbove` | Run code cells before the selected cell |
 | `NotebookRunBelow` | Run code cells from the selected cell through the end |
@@ -302,7 +304,7 @@ undo behavior. The leader shortcuts apply to notebook views and cell editors.
 
 ## Python code intelligence
 
-In this configuration, Python cell editors use BasedPyright for Blink completion
+In this configuration, Python cell editors use ty for Blink completion
 and diagnostics. Space `mg` jumps to a definition, including definitions in
 other cells. Press `K` for hover documentation. Blink also offers live kernel
 completions when the kernel is idle, and hover tries runtime documentation first.
