@@ -19,6 +19,8 @@ function M.register()
             notebook.fold_section(false)
         end,
         NotebookRunAll = notebook.run_all,
+        NotebookRunAbove = notebook.run_above,
+        NotebookRunBelow = notebook.run_below,
         NotebookRunAdvance = notebook.run_advance,
         NotebookActions = function()
             notebook.actions()

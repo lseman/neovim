@@ -2,6 +2,7 @@
 local M = {}
 local tasks, history, named = {}, {}, {}
 
+local output_ids = {}
 local ticker
 
 function M.status(root)
@@ -79,7 +80,29 @@ function M.configure(definitions, root)
 end
 
 local function definitions(root)
-    return named[root or require("editor.root").get()] or {}
+    root = root or require("editor.root").get()
+    local available = vim.deepcopy(named[root] or {})
+    local runner = vim.fs.joinpath(root, "tests/run")
+    if vim.fn.executable(runner) == 1 and vim.fn.filereadable(runner) == 1 then
+        available["tests/run"] = available["tests/run"] or "./tests/run"
+    end
+    -- Only read a regular, bounded manifest. Never evaluate project code to list tasks.
+    local file = vim.fs.joinpath(root, "package.json")
+    local stat = vim.uv.fs_stat(file)
+    if stat and stat.type == "file" and stat.size <= 1024 * 1024 then
+        local ok, scripts = pcall(function()
+            return vim.json.decode(table.concat(vim.fn.readfile(file), "\n")).scripts
+        end)
+        if ok and type(scripts) == "table" then
+            for key, script in pairs(scripts) do
+                if type(key) == "string" and key:match "^[%w_][%w_.:-]*$" and type(script) == "string" then
+                    local name = "npm:" .. key
+                    available[name] = available[name] or ("npm run " .. vim.fn.shellescape(key))
+                end
+            end
+        end
+    end
+    return available
 end
 
 function M.run_named(name, opts)
@@ -98,16 +121,22 @@ function M.run_named(name, opts)
 end
 
 function M.pick()
-    local names = vim.tbl_keys(definitions())
+    local opts = { root = require("editor.root").get(), errorformat = vim.o.errorformat }
+    local available = definitions(opts.root)
+    local names = vim.tbl_keys(available)
     table.sort(names)
     if #names == 0 then
         notify 'No named tasks; call require("editor.tasks").configure in a trusted .nvim.lua'
         return
     end
-    local opts = { root = require("editor.root").get(), errorformat = vim.o.errorformat }
-    -- Capture definitions too: changing projects while the picker is open is safe.
-    local available = vim.deepcopy(definitions())
-    vim.ui.select(names, { prompt = "Project task:" }, function(name)
+    vim.ui.select(names, {
+        prompt = "Project task:",
+        format_item = function(name)
+            local task = available[name]
+            local command = type(task) == "table" and task.command or task
+            return name .. "  ·  " .. tostring(command)
+        end,
+    }, function(name)
         if not name then
             return
         end
@@ -222,6 +251,7 @@ function M.run(command, opts)
         notify("Could not start: " .. command, vim.log.levels.ERROR)
         return false
     end
+    output_ids[root] = task.qfid
     start_status()
     remember(root, { command = command, errorformat = task.errorformat, name = opts.name })
     notify("Started: " .. command)
@@ -235,6 +265,21 @@ function M.repeat_last()
         last and last.command,
         { root = root, errorformat = last and last.errorformat, name = last and last.name }
     )
+end
+
+function M.output()
+    local id = output_ids[require("editor.root").get()]
+    if id then
+        local target = vim.fn.getqflist({ id = id, nr = 0 })
+        if target.id ~= id then
+            return notify("Task output has expired from quickfix history", vim.log.levels.WARN)
+        end
+        local delta = target.nr - vim.fn.getqflist({ nr = 0 }).nr
+        if delta ~= 0 then
+            vim.cmd((delta > 0 and "cnewer " or "colder ") .. math.abs(delta))
+        end
+    end
+    vim.cmd.copen()
 end
 
 function M.stop()
@@ -273,6 +318,7 @@ function M.setup()
         end,
         desc = "Run a named project task",
     })
+    vim.api.nvim_create_user_command("TaskOutput", M.output, { desc = "Open project task output or quickfix" })
     vim.api.nvim_create_user_command("TaskPick", M.pick, { desc = "Select a named project task" })
     vim.api.nvim_create_user_command("TaskRepeat", M.repeat_last, { desc = "Repeat this project's last task" })
     vim.api.nvim_create_user_command("TaskStop", M.stop, { desc = "Cancel this project's running task" })

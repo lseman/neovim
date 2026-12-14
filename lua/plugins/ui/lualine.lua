@@ -1,6 +1,9 @@
 return {
     "nvim-lualine/lualine.nvim",
-    lazy = false,
+    event = "VeryLazy",
+    init = function()
+        vim.o.showtabline = 2 -- Reserve the row before restoring split sizes.
+    end,
     dependencies = { "nvim-tree/nvim-web-devicons" },
 
     config = function()

@@ -15,6 +15,10 @@ vim.wait(100)
 assert(count == 0, "FilePost must not replay FileType after the first file has loaded")
 assert(vim.g.config_file_post and vim.bo.filetype == "lua")
 assert(package.loaded.flash, "FilePost must load its plugins for the first file")
+assert(not package.loaded.trouble, "Trouble should wait for first use")
+vim.cmd "Trouble diagnostics open"
+assert(package.loaded.trouble, "Trouble command should load the plugin")
+vim.cmd "Trouble diagnostics close"
 -- Vimscript is also injected into help/Markdown; stale parsers can fail only
 -- during redraw, long after startup. Compile and exercise the real query here.
 if pcall(vim.treesitter.language.add, "vim") then
@@ -98,3 +102,16 @@ vim.bo.modified = false
 vim.cmd.buffer(first)
 vim.api.nvim_del_augroup_by_id(group)
 print "PASS: real startup/reload, FilePost loading, native LSP overrides, commands, and preserved state"
+
+-- Lazy replays FileType when the Markdown renderer first loads.
+vim.cmd.edit "README.md"
+assert(vim.v.errmsg == "", vim.v.errmsg)
+for _, key in ipairs({ "[[", "]]" }) do
+    assert(vim.fn.maparg(key, "n", false, true).buffer == 1, "missing Markdown heading motion " .. key)
+end
+vim.bo.filetype = "text"
+assert(vim.v.errmsg == "", vim.v.errmsg)
+for _, key in ipairs({ "[[", "]]" }) do
+    assert(vim.fn.maparg(key, "n", false, true).buffer ~= 1, "stale Markdown heading motion " .. key)
+end
+print "PASS: Markdown heading mappings load and clean up without errors"

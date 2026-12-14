@@ -3,7 +3,7 @@ local M = {}
 local api = vim.api
 local directory = vim.fs.joinpath(vim.fn.stdpath "state", "workspace-sessions")
 
-local function branch(root)
+function M.branch(root)
     local result = vim.system({ "git", "-C", root, "symbolic-ref", "--short", "HEAD" }, { text = true, timeout = 1000 })
         :wait()
     if result.code == 0 then
@@ -14,7 +14,7 @@ local function branch(root)
 end
 
 local function location(root)
-    local name = branch(root)
+    local name = M.branch(root)
     local stem = vim.fs.joinpath(directory, vim.fn.sha256(root .. "\0" .. name))
     return stem .. ".json", name
 end

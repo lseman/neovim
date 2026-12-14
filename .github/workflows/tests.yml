@@ -6,8 +6,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        neovim: [v0.12.6, nightly]
     env:
-      NVIM_VERSION: v0.12.6
+      NVIM_VERSION: ${{ matrix.neovim }}
     steps:
       # The runner context is only available inside steps, not in the job's env.
       - name: Use an isolated Neovim data directory

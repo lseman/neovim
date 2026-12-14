@@ -253,11 +253,19 @@ end
 
 function M.run_all()
     local state = current()
-    local indexes = {}
-    for index in ipairs(state.doc.data.cells) do
-        indexes[#indexes + 1] = index
-    end
-    enqueue(state, indexes)
+    return enqueue(state, vim.fn.range(1, #state.doc.data.cells))
+end
+
+function M.run_above()
+    local state = current()
+    local index = assert(selected(state), "Select a cell first")
+    return enqueue(state, vim.fn.range(1, index - 1))
+end
+
+function M.run_below()
+    local state = current()
+    local index = assert(selected(state), "Select a cell first")
+    return enqueue(state, vim.fn.range(index, #state.doc.data.cells))
 end
 
 function M.start(name)

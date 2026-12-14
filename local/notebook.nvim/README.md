@@ -206,6 +206,8 @@ existing kernel before selecting another.
 | --- | --- |
 | `NotebookRun` | Run the current code cell; starts its kernel on first use |
 | `NotebookRunAll` | Queue nonempty code cells in document order; stop on error |
+| `NotebookRunAbove` | Run code cells before the selected cell |
+| `NotebookRunBelow` | Run code cells from the selected cell through the end |
 | `NotebookRunAdvance` | Apply the current editor, run its code, and advance |
 | `NotebookActions` | Search currently available notebook actions |
 | `NotebookOutline [filter]` | Search cells/headings; filters: all, headings, errors, running |

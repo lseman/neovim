@@ -47,7 +47,7 @@ Yanks use the system clipboard (`unnamedplus`). Local sessions use the provider 
 
 Starting Neovim without arguments, or on a folder (`nvim path/`), restores that project's session and saves it again on exit. Sessions are keyed by project root and Git branch, so another branch has its own. A folder start with no session shows the dashboard and leaves the explorer closed. Set `vim.g.workspace_session_autorestore = false` to restore only on request.
 
-Other starts never overwrite a saved session on their own: editing named files, commit messages, diffs, pipes, and other borrowed editor starts leave autosave off. `:SessionSave` saves anyway and turns autosave on; `:SessionLoad` / `<leader>Sl`, `:SessionSelect` / `<leader>Sf`, and `:SessionLast` / `<leader>SL` restore on request. `:SessionStop` / `<leader>Sx` disables autosave until an explicit save or restore. A failed automatic restore also disables it, keeping the saved session. Headless runs skip autosave unless `vim.g.workspace_session_autosave = true`; set it to `false` to disable automatic saving globally.
+Other starts never overwrite a saved session on their own: editing named files, commit messages, diffs, pipes, and other borrowed editor starts leave autosave off. `:SessionSave` saves anyway and turns autosave on; `:SessionLoad` / `<leader>Sl`, `:SessionSelect` / `<leader>Sf`, and `:SessionLast` / `<leader>SL` restore on request. `:SessionStop` / `<leader>Sx` disables autosave until an explicit save or restore. Restoring a different branch with `:SessionLast` or `:SessionSelect` pauses autosave until you run `:SessionSave` or restore the current branch. A failed automatic restore also disables it, keeping the saved session. Headless runs skip autosave unless `vim.g.workspace_session_autosave = true`; set it to `false` to disable automatic saving globally.
 
 The session records the layout as it is at exit. Quitting windows one at a time saves only what remains, so use `Ctrl-Q` or `<leader>qQ` to keep every tab and split.
 
@@ -159,6 +159,16 @@ require("editor.tasks").configure({
 ```
 
 Run `:TaskRun test` (with name completion), or use `:TaskPick` / Space `jp`.
+
+The picker and completion also discover executable `tests/run` and simple
+`package.json` script names such as `npm:test` and `npm:build:dev`. The picker
+shows each command. Discovery reads the project root without running anything.
+Only run tasks in projects you trust. Configured names take precedence.
+
+Use `:TaskOutput` or Space `jq` to return to this project’s latest task list
+after a search. With no task yet it opens the current quickfix list. If the
+task list has expired, repeat the task to collect fresh output.
+
 Named tasks use the same project root, output limits, repeat history, and
 cancellation as shell tasks. Definitions are scoped to the current project root and survive `:reload`;
 `configure(definitions, root)` accepts an explicit root when needed. Commands are run exactly as configured and do not save files.

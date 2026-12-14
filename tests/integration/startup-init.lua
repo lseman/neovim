@@ -57,6 +57,8 @@ lazy.setup = function(opts)
             end,
         }
     end
+    -- mason-lspconfig refreshes the registry even with no tools to install.
+    opts.spec[#opts.spec + 1] = { "mason-org/mason.nvim", opts = { registries = {}, system_registries = {} } }
     opts.install.missing = false
     opts.checker.enabled = false
     opts.change_detection.enabled = false

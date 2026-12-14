@@ -24,7 +24,7 @@ function M.setup(map)
     map("n", "<leader>jt", "<cmd>Task<CR>", { desc = "Run project task" })
     map("n", "<leader>jr", "<cmd>TaskRepeat<CR>", { desc = "Repeat project task" })
     map("n", "<leader>jx", "<cmd>TaskStop<CR>", { desc = "Cancel project task" })
-    map("n", "<leader>jq", "<cmd>copen<CR>", { desc = "Task / quickfix output" })
+    map("n", "<leader>jq", "<cmd>TaskOutput<CR>", { desc = "Task / quickfix output" })
 
     -- ── Buffers & Tabs ──────────────────────────────────────────────────
 

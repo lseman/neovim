@@ -68,10 +68,7 @@ function M.enter(from_stdin)
     local root = require("editor.root").get(vim.fn.getcwd())
     local restored
     if vim.g.workspace_session_autorestore ~= false then
-        if directory and sessions.exists(root) then
-            discard_listing()
-        end
-        restored = sessions.restore_workspace(root)
+        restored = sessions.restore_workspace(root, directory and discard_listing or nil)
         if restored == false then
             -- Keep the saved session instead of overwriting it with a partial one.
             sessions.pause()

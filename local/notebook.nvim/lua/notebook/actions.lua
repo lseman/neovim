@@ -68,14 +68,26 @@ function M.list(controller, state, index)
     if cell and cell.cell_type == "code" and not dirty then
         add("Run current cell", "F5", controller.run)
     end
-    local runnable = false
-    for _, candidate in ipairs(state.doc.data.cells) do
+    local above, below = false, false
+    for i, candidate in ipairs(state.doc.data.cells) do
         if candidate.cell_type == "code" and require("notebook.document").text(candidate.source):match "%S" then
-            runnable = true
-            break
+            if index and i < index then
+                above = true
+            else
+                below = true
+            end
+            if above and below then
+                break
+            end
         end
     end
-    if not dirty and runnable then
+    if not dirty and cell and above then
+        add("Run cells above", ":NotebookRunAbove", controller.run_above)
+    end
+    if not dirty and cell and below then
+        add("Run from current cell", ":NotebookRunBelow", controller.run_below)
+    end
+    if not dirty and (above or below) then
         add("Run all cells", "F6", controller.run_all)
     end
     if idle then

@@ -26,7 +26,18 @@ local restore = require "notebook.recovery_actions"
 local restore_preferences, restore_position = restore.restore_preferences, restore.restore_position
 local apply_recovery = restore.apply_recovery
 
-for _, name in ipairs({ "run", "run_all", "run_advance", "start", "pick_kernel", "interrupt", "restart", "stop" }) do
+for _, name in ipairs({
+    "run",
+    "run_all",
+    "run_above",
+    "run_below",
+    "run_advance",
+    "start",
+    "pick_kernel",
+    "interrupt",
+    "restart",
+    "stop",
+}) do
     M[name] = require("notebook.execution")[name]
 end
 for _, name in ipairs({ "cell_action", "undo", "redo", "apply_edits", "actions", "edit", "edit_at" }) do

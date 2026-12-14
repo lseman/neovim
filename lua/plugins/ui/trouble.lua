@@ -1,6 +1,6 @@
 return {
     "folke/trouble.nvim",
-    event = "User FilePost",
+    cmd = "Trouble",
     opts = {
         win = {
             type = "split",

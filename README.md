@@ -46,6 +46,8 @@ buffer membership; they do not store unsaved text or running processes.
 | Explain formatter selection | `:FormatInfo` |
 | Run a project task | `<leader>jt` or `:Task` |
 | Pick / repeat / stop a task | `<leader>jp` / `<leader>jr` / `<leader>jx` |
+| Reopen the current project’s task output | `<leader>jq` or `:TaskOutput` |
+| Run notebook cells before / from the current cell | `:NotebookRunAbove` / `:NotebookRunBelow` |
 | Run the current Python file | `<leader>pr` |
 | Save / restore a workspace | `<leader>Ss` / `<leader>Sl` |
 | Reload preferences and mappings | `:reload` |

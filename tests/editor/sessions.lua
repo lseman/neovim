@@ -56,6 +56,16 @@ else
     assert(vim.system({ "git", "-C", dir, "symbolic-ref", "HEAD", "refs/heads/alternate" }):wait().code == 0)
     assert(not sessions.load(), "current-workspace restore does not cross Git branches")
     assert(sessions.load({ last = true }), "last workspace can restore across branches")
+    vim.g.workspace_session_autosave = true
+    assert(not sessions.save(), "cross-branch restore must pause autosave")
+    assert(#sessions.list() == 1)
+    assert(sessions.save({ explicit = true }))
+    assert(sessions.save(), "explicit save reenables autosave on the checked-out branch")
+    assert(#sessions.list() == 2)
+    assert(sessions.load({ item = list[1] }))
+    assert(not sessions.save(), "selecting another branch must also pause autosave")
+    assert(sessions.load())
+    assert(sessions.save(), "restoring the current branch reenables autosave")
 end
 ]=],
         "\n"

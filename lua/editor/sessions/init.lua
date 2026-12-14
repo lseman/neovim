@@ -68,7 +68,8 @@ function M.load(opts)
         vim.notify("Save or discard modified buffers before restoring a session.", vim.log.levels.WARN)
         return false
     end
-    local item = opts.item
+    local selected = opts.item or opts.last
+    local item = opts.item or opts.current
     if not item and opts.last then
         item = M.list()[1]
     end
@@ -96,22 +97,24 @@ function M.load(opts)
         vim.notify("Session restore failed: " .. tostring(err), vim.log.levels.ERROR)
         return false
     end
-    enabled = true
+    enabled = not selected or store.branch(workspace) == item.metadata.branch
+    if not enabled then
+        vim.notify("Restored a different branch. Autosave paused until :SessionSave.", vim.log.levels.WARN)
+    end
     return true
-end
-
-function M.exists(root)
-    return store.find(root) ~= nil
 end
 
 --- Restore the saved session for `root`. Returns nil when there is none,
 --- false when restoring failed, and the session's metadata on success.
-function M.restore_workspace(root)
+function M.restore_workspace(root, before_restore)
     local item = store.find(root)
     if not item then
         return nil
     end
-    return M.load({ item = item }) and item.metadata
+    if before_restore then
+        before_restore()
+    end
+    return M.load({ current = item }) and item.metadata
 end
 
 --- Save future sessions under `root`, whichever file is opened first.

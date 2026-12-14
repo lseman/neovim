@@ -70,6 +70,28 @@ assert(vim.wait(3000, function()
     return vim.fn.getqflist({ id = live_id, title = 0 }).title:match "cancelled"
 end, 10))
 assert(vim.fn.getqflist({ title = 0 }).title == "unrelated", "task stole the current quickfix list")
+vim.cmd.TaskOutput()
+assert(vim.fn.getqflist({ id = 0 }).id == live_id and vim.bo.filetype == "qf")
+vim.cmd.cclose()
+vim.cmd.cnewer()
+assert(vim.fn.getqflist({ title = 0 }).title == "unrelated", "TaskOutput lost quickfix history")
+
+vim.fn.mkdir(project .. "/tests")
+vim.fn.writefile({ "#!/bin/sh", "echo discovered" }, project .. "/tests/run")
+assert(vim.fn.setfperm(project .. "/tests/run", "rwx------") == 1)
+vim.fn.writefile({ '{"scripts":{"test:unit":"exit 1","bad;name":"exit 1"}}' }, project .. "/package.json")
+local names = vim.fn.getcompletion("TaskRun ", "cmdline")
+assert(vim.deep_equal(names, { "npm:test:unit", "tests/run" }), vim.inspect(names))
+assert(tasks.run_named "tests/run")
+finished()
+assert(vim.fn.getqflist()[1].text == "discovered")
+tasks.configure({ ["npm:test:unit"] = "echo override" })
+assert(tasks.run_named "npm:test:unit")
+finished()
+assert(vim.fn.getqflist()[1].text == "override")
+vim.fn.writefile({ "{" }, project .. "/package.json")
+vim.fn.delete(project .. "/tests/run")
+assert(not tasks.run_named "npm:missing", "malformed manifest should be ignored")
 
 tasks.configure({
     test = { command = "printf 'main.c:8:2: named\\n'", errorformat = efm },
