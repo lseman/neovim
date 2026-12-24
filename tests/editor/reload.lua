@@ -9,6 +9,13 @@ vim.keymap.set("n", "<leader>zx", "gg", { desc = "User replacement" })
 mappings.reset "test"
 assert(vim.fn.maparg(" zz", "n") == "" and vim.fn.maparg(" zz", "x") == "" and vim.fn.maparg(" zz", "s") == "")
 assert(vim.fn.maparg(" zx", "n") == "gg", "reload preserves mappings replaced by another owner")
+local shadow = mappings.reset "shadow"
+shadow("n", "<leader>zy", "<Nop>", { desc = "Global shortcut" })
+vim.keymap.set("n", "<leader>zy", "gg", { buffer = true })
+mappings.reset "shadow"
+assert(vim.fn.maparg(" zy", "n") == "gg", "local override survives global cleanup")
+vim.keymap.del("n", "<leader>zy", { buffer = true })
+assert(vim.fn.maparg(" zy", "n", false, true).lhs == nil, "shadowed global binding was removed")
 local buffer = vim.api.nvim_create_buf(true, false)
 map = mappings.reset "buffer"
 map("n", "<leader>zz", "<Nop>", { buffer = buffer, desc = "Temporary" })

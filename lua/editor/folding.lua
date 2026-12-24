@@ -7,7 +7,7 @@ local function update_folds(bufnr)
     if vim.b[bufnr].notebook_section_folds then
         return
     end
-    local policy = require("editor.buffer").inspect(bufnr)
+    local policy = require("editor.buffers").inspect(bufnr)
     if policy.restricted then
         return
     end

@@ -3,7 +3,7 @@ vim.opt.rtp:prepend(root)
 vim.o.hidden = true
 vim.g.mapleader = " "
 local api = vim.api
-local buffers = require "editor.tab_buffers"
+local buffers = require "editor.buffers.tabs"
 buffers.setup()
 local temp = vim.fn.tempname()
 vim.fn.mkdir(temp, "p")

@@ -13,7 +13,7 @@ return {
     enabled = true,
     ui_select = true,
     sources = {
-        buffers = require("editor.tab_buffers").picker_options(),
+        buffers = require "editor.buffers.picker"(),
         files = {
             hidden = true,
             ignored = false,

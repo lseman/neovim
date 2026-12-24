@@ -5,7 +5,7 @@ assert(vim.fn.isdirectory(path) == 1, "Install lualine.nvim before running this 
 vim.opt.rtp:prepend(path)
 vim.o.hidden = true
 local api = vim.api
-local buffers = require "editor.tab_buffers"
+local buffers = require "editor.buffers.tabs"
 buffers.setup()
 local first = api.nvim_get_current_tabpage()
 api.nvim_buf_set_name(0, "/tmp/tabline-first.lua")

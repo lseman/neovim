@@ -2,7 +2,6 @@ local M = {}
 
 function M.setup(map)
     local actions = require "editor.actions"
-    local buffers = require "editor.tab_buffers"
     local default_opts = { noremap = true, silent = true }
 
     -- ── Navigation ───────────────────────────────────────────────────────
@@ -56,7 +55,7 @@ function M.setup(map)
         "n",
         ",",
         function()
-            Snacks.picker.buffers(buffers.picker_options())
+            Snacks.picker.buffers(require "editor.buffers.picker"())
         end,
         vim.tbl_extend("force", default_opts, {
             desc = "Buffers",

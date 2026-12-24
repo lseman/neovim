@@ -129,7 +129,7 @@ return {
     },
 
     config = function(_, opts)
-        for name, tool in pairs(require("config.tools").formatters) do
+        for name, tool in pairs(require("editor.tools.catalog").formatters) do
             opts.formatters[name] = vim.tbl_extend("keep", opts.formatters[name] or {}, {
                 command = function(_, ctx)
                     return require("editor.tools").executable(tool, ctx.filename) or tool.command

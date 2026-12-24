@@ -10,7 +10,7 @@ vim.opt.rtp:prepend(assert(vim.env.SESSION_TEST_ROOT))
 vim.o.hidden = true
 local api = vim.api
 local dir = assert(vim.env.SESSION_TEST_DIR)
-local tabs = require "editor.tab_buffers"
+local tabs = require "editor.buffers.tabs"
 tabs.setup()
 local sessions = require "editor.sessions"
 vim.notify = function() end

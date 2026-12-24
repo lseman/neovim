@@ -1,9 +1,8 @@
 -- Project-scoped asynchronous commands. Reload keeps active jobs and repeat history.
 local M = {}
-local tasks, history, named = {}, {}, {}
-
-local output_ids, recent = {}, {}
-local ticker
+local tasks, named, output_ids = {}, {}, {}
+local clock = require "editor.tasks.status"
+local history = require "editor.tasks.history"
 
 function M.status(root)
     return tasks[root] and tasks[root].status or ""
@@ -13,76 +12,8 @@ function M.running()
     return next(tasks) ~= nil
 end
 
-local function refresh_status()
-    for _, task in pairs(tasks) do
-        local seconds = math.floor((vim.uv.hrtime() - task.started) / 1e9)
-        local elapsed = seconds < 60 and (seconds .. "s")
-            or string.format("%dm%02ds", math.floor(seconds / 60), seconds % 60)
-        task.status = "▶ " .. task.label .. " · " .. elapsed
-    end
-    if not next(tasks) and ticker then
-        ticker:stop()
-        ticker:close()
-        ticker = nil
-    end
-    vim.api.nvim_exec_autocmds("User", { pattern = "ProjectTaskChanged", modeline = false })
-end
-
-local function start_status()
-    if not ticker then
-        ticker = assert(vim.uv.new_timer())
-        ticker:start(1000, 1000, vim.schedule_wrap(refresh_status))
-        ticker:unref()
-    end
-    refresh_status()
-end
-
 local function notify(message, level)
     vim.notify(message, level or vim.log.levels.INFO, { title = "Project task" })
-end
-
--- One private, atomically replaced history file per project avoids cross-project races.
-local function history_path(root)
-    return vim.fs.joinpath(vim.fn.stdpath "state", "tasks", vim.fn.sha256(root) .. ".json")
-end
-
-local function remember(root, last)
-    local items = recent[root] or {}
-    for i, entry in ipairs(items) do
-        if entry.command == last.command then
-            table.remove(items, i)
-            break
-        end
-    end
-    table.insert(items, 1, last)
-    items[21] = nil
-    recent[root] = items
-    history[root] = last
-    local path = history_path(root)
-    local temporary = path .. "." .. vim.fn.getpid() .. ".tmp"
-    local ok, err = pcall(function()
-        vim.fn.mkdir(vim.fs.dirname(path), "p", 448)
-        assert(vim.fn.writefile({ vim.json.encode(last) }, temporary) == 0)
-        assert(vim.uv.fs_chmod(temporary, 384))
-        assert(vim.uv.fs_rename(temporary, path))
-    end)
-    if not ok then
-        vim.fn.delete(temporary)
-        notify("Could not save task history: " .. tostring(err), vim.log.levels.WARN)
-    end
-end
-
-local function previous(root)
-    if history[root] then
-        return history[root]
-    end
-    local ok, last = pcall(function()
-        return vim.json.decode(table.concat(vim.fn.readfile(history_path(root)), "\n"))
-    end)
-    if ok and type(last) == "table" and type(last.command) == "string" and type(last.errorformat) == "string" then
-        history[root] = last
-        return last
-    end
 end
 
 function M.configure(definitions, root)
@@ -112,7 +43,7 @@ local function definitions(root)
             end
         end
     end
-    require("editor.task_discovery").add(root, available)
+    require("editor.tasks.discovery").add(root, available)
     return available
 end
 
@@ -245,7 +176,7 @@ function M.run(command, opts)
         on_stderr = collect,
         on_exit = function(_, code)
             tasks[root] = nil
-            refresh_status()
+            clock.refresh(tasks)
             for _, stream in ipairs({ "stdout", "stderr" }) do
                 if partial[stream] ~= "" then
                     append(partial[stream])
@@ -263,15 +194,15 @@ function M.run(command, opts)
         return false
     end
     output_ids[root] = task.qfid
-    start_status()
-    remember(root, { command = command, errorformat = task.errorformat, name = opts.name })
+    clock.start(tasks)
+    history.remember(root, { command = command, errorformat = task.errorformat, name = opts.name })
     notify("Started: " .. command)
     return true
 end
 
 function M.repeat_last()
     local root = require("editor.root").get()
-    local last = previous(root)
+    local last = history.previous(root)
     return M.run(
         last and last.command,
         { root = root, errorformat = last and last.errorformat, name = last and last.name }
@@ -280,7 +211,7 @@ end
 
 function M.pick_history()
     local root = require("editor.root").get()
-    local items = vim.deepcopy(recent[root] or { previous(root) })
+    local items = history.list(root)
     if #items == 0 then
         return notify "No task history for this project"
     end

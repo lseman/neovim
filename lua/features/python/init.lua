@@ -216,40 +216,7 @@ function M.setup(opts)
         clear_terminal = M.config.clear_terminal,
         focus_terminal = M.config.focus_terminal,
     })
-    vim.api.nvim_create_user_command("PyRun", function(args)
-        M.run_file(args.args ~= "" and args.args or nil)
-    end, {
-        nargs = "?",
-        complete = "file",
-    })
-
-    vim.api.nvim_create_user_command("PyRunArgs", function()
-        M.run_with_args()
-    end, {})
-    vim.api.nvim_create_user_command("PyRunLine", M.run_line, {})
-    vim.api.nvim_create_user_command("PyRunSelection", M.run_selection, {
-        range = true,
-    })
-    vim.api.nvim_create_user_command("PyInteractive", M.run_interactive, {})
-    vim.api.nvim_create_user_command("PyRepeat", M.repeat_last, {})
-    vim.api.nvim_create_user_command("PyHistory", M.run_from_history, {})
-    vim.api.nvim_create_user_command("PyTermToggle", M.toggle_terminal, {})
-    vim.api.nvim_create_user_command("PyTermClose", M.close_terminal, {})
-    vim.api.nvim_create_user_command("PyClearHistory", M.clear_history, {})
-
-    vim.api.nvim_create_autocmd("FileType", {
-        group = vim.api.nvim_create_augroup("PythonRunner", { clear = true }),
-        pattern = "python",
-        callback = function()
-            vim.keymap.set("n", "<leader>pl", M.run_line, { buffer = true, silent = true, desc = "Run Python line" })
-            vim.keymap.set(
-                "x",
-                "<leader>pv",
-                M.run_selection,
-                { buffer = true, silent = true, desc = "Run Python selection" }
-            )
-        end,
-    })
+    require "features.python.commands"(M)
 end
 
 return M

@@ -14,11 +14,11 @@ return {
     opts = {
         auto_open = true,
         python = require("config.notebook").python,
-        before_start = require("config.notebook").ensure,
-        on_refresh = require("editor.notebook_lsp").refresh,
+        prepare_start = require("config.notebook").ensure,
+        on_refresh = require("features.notebook.lsp").refresh,
     },
     config = function(_, opts)
         require("notebook").setup(opts)
-        require("editor.notebook_lsp").setup()
+        require("features.notebook.lsp").setup()
     end,
 }

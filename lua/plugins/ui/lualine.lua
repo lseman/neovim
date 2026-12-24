@@ -142,7 +142,7 @@ return {
             },
 
             tabline = {
-                lualine_a = { { require "editor.tabline" } },
+                lualine_a = { { require "editor.buffers.tabline" } },
                 lualine_z = { "tabs" },
             },
 

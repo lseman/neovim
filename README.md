@@ -11,7 +11,7 @@ Personal Neovim setup for code, Markdown, and Jupyter notebooks, with project-aw
 - Neovim 0.12+ (the completion setup uses native LSP inline completion).
 - Git for plugin installation; a Nerd Font for icons.
 - Tree-sitter CLI and a C compiler for parsers; Cargo for Blink's native completion library.
-- Language servers and formatters for the languages you use. See `lua/config/tools.lua`, `after/lsp/`, and `lua/plugins/lsp/conform.lua` for the configured tools.
+- Language servers and formatters for the languages you use. See `lua/editor/tools/catalog.lua`, `after/lsp/`, and `lua/plugins/lsp/conform.lua` for the configured tools.
 - Direct notebook execution needs Python with `jupyter-client` and an installed Jupyter kernel. No Neovim Python provider, Jupytext conversion, or Quarto CLI is required.
 - Recommended: `rg` for project search and `fd` for file search.
 - Optional: `lazygit` for the Git interface.
@@ -106,7 +106,7 @@ execute code.
 To enable execution, run `:NotebookSetup` and accept the install prompt. Setup
 creates a dedicated Python environment under Neovim's data directory; project
 kernels get a separate prompt if their environment needs `ipykernel`. The first
-execution also offers setup when dependencies are missing. Run the cell again
+execution checks dependencies in the background and offers setup if needed. Run the cell again
 after installation. Execution uses `jupyter-client` and a Jupyter kernel; no
 Neovim Python provider, Jupytext conversion, or Quarto CLI is required.
 
@@ -159,12 +159,14 @@ code. Changed files get a recovery comparison and separate export. See the
 | Editor defaults and clipboard | [lua/config/options.lua](lua/config/options.lua) |
 | Global shortcuts | [lua/config/keymaps/](lua/config/keymaps/) |
 | Plugins, grouped by purpose | [lua/plugins/](lua/plugins/) |
-| Language servers and tool inventory | [after/lsp/](after/lsp/), [lua/config/tools.lua](lua/config/tools.lua) |
+| Language servers and tool inventory | [after/lsp/](after/lsp/), [lua/editor/tools/catalog.lua](lua/editor/tools/catalog.lua) |
 | Formatters | [lua/plugins/lsp/conform.lua](lua/plugins/lsp/conform.lua) |
-| Project, buffer, task, and session behavior | [lua/editor/](lua/editor/) |
+| Startup order and reload | [runtime.lua](lua/config/runtime.lua), [reload.lua](lua/config/reload.lua) |
+| Buffers, tasks, and workspaces | [buffers/](lua/editor/buffers/), [tasks/](lua/editor/tasks/), [sessions/](lua/editor/sessions/) |
+| Python and notebook integration | [python/](lua/features/python/), [notebook/](lua/features/notebook/) |
 
 Use `:reload` after changing preferences, mappings, or commands. Restart Neovim
-for plugin graph changes. Keep local backup copies under the ignored `backups/`
+for plugin graph changes, module moves, or changes to stateful editor code. Keep local backup copies under the ignored `backups/`
 directory; Git history retains older configuration versions.
 
 ## Documentation

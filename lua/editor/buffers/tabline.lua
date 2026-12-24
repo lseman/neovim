@@ -9,7 +9,7 @@ end
 
 function M:buffers()
     local result = {}
-    Buffers.bufpos2nr = require("editor.tab_buffers").list()
+    Buffers.bufpos2nr = require("editor.buffers.tabs").list()
     for index, buf in ipairs(Buffers.bufpos2nr) do
         result[index] = self:new_buffer(buf, index)
     end

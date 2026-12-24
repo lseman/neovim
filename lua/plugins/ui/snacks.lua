@@ -9,7 +9,7 @@ return {
     opts = {
         dashboard = require "features.dashboard",
         bigfile = {
-            enabled = false, -- editor.buffer owns content-aware guards without replacing filetypes.
+            enabled = false, -- editor.buffers owns content-aware guards without replacing filetypes.
         },
         explorer = {
             enabled = true,

@@ -11,7 +11,7 @@ local mode = assert(vim.env.SESSION_TEST_MODE)
 local api = vim.api
 vim.notify = function(message) io.stderr:write(message .. "\n") end
 vim.cmd.cd(vim.fn.fnameescape(dir))
-require("editor.tab_buffers").setup()
+require("editor.buffers.tabs").setup()
 local sessions = require "editor.sessions"
 if mode == "a" or mode == "b" then
     vim.cmd.edit(vim.fn.fnameescape(dir .. "/" .. mode .. ".lua"))

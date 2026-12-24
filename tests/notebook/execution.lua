@@ -92,6 +92,26 @@ assert(notebook.info():find("State: failed", 1, true) and notebook.info():find("
 notebook.run()
 assert(starts == 2 and not state.last_error, "a new kernel clears the previous failure")
 notebook.stop()
+local complete, checks = nil, 0
+notebook.setup({
+    prepare_start = function(_, done)
+        checks = checks + 1
+        complete = done
+    end,
+})
+notebook.run_all()
+notebook.run_all()
+assert(checks == 1 and #state.queue == 2 and starts == 2, "queued runs share one probe")
+notebook.stop()
+assert(not complete(true) and starts == 2, "stop invalidates an outstanding probe")
+notebook.run_all()
+assert(complete(false) and #state.queue == 0 and starts == 2, "failed probe clears queued work")
+notebook.run_all()
+assert(complete(true) and starts == 3 and #state.queue == 2, "successful probe resumes queued execution")
+assert(not complete(true) and starts == 3, "a callback can only launch one kernel")
+notebook.stop()
+notebook.run_all()
 api.nvim_buf_delete(buf, { force = true })
+assert(not complete(true) and starts == 3, "closing the notebook invalidates its probe")
 vim.fn.delete(path)
 print "PASS: setup gating, run-and-advance focus, queue deduplication, interrupts, failure diagnostics, and retry"

@@ -1,7 +1,7 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
-local policy = require "editor.buffer"
+local policy = require "editor.buffers"
 policy.large_file_bytes, policy.treesitter_bytes, policy.max_lines, policy.max_average_line = 100, 50, 100, 80
 local buf = api.nvim_get_current_buf()
 vim.bo.filetype, vim.bo.undofile, vim.wo.foldmethod = "python", true, "expr"

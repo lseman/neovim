@@ -27,7 +27,7 @@ vim.o.hidden = true
 vim.o.showtabline = 2 -- Keep the editor height constant as tabs come and go.
 vim.cmd "filetype on"
 require("snacks").setup({ picker = { enabled = true } })
-require("editor.tab_buffers").setup()
+require("editor.buffers.tabs").setup()
 require("editor.sessions").setup()
 require("features.explorer.sidebar").setup()
 require("features.startup").setup()
@@ -70,7 +70,7 @@ local function saved()
 end
 local function layout()
     return lua [[
-        local tabs, result = require "editor.tab_buffers", {}
+        local tabs, result = require "editor.buffers.tabs", {}
         for index, tab in ipairs(vim.api.nvim_list_tabpages()) do
             result[index] = vim.tbl_map(function(buf)
                 return vim.fs.basename(vim.api.nvim_buf_get_name(buf))

@@ -28,7 +28,7 @@ return function()
     -- ── Main blink.cmp config ──────────────────────────────────────────────────
     return {
         enabled = function()
-            return not require("editor.buffer").is_large(0)
+            return not require("editor.buffers").is_large(0)
         end,
         keymap = {
             preset = "default",
@@ -140,13 +140,13 @@ return function()
             providers = {
                 notebook_runtime = {
                     name = "Kernel",
-                    module = "editor.notebook_runtime_completion",
+                    module = "features.notebook.runtime_completion",
                     async = true,
                     max_items = 12,
                 },
                 notebook_python = {
                     name = "Notebook",
-                    module = "editor.notebook_completion",
+                    module = "features.notebook.completion",
                     async = true,
                     max_items = 12,
                 },

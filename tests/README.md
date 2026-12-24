@@ -12,10 +12,10 @@ NOTEBOOK_PYTHON=/path/to/python tests/run --notebook
 | Directory | Coverage |
 | --- | --- |
 | `editor/` | Editing, save-time trimming, cursor restore, clipboard selection, formatting, roots, mappings/reload, LSP actions/capabilities/file operations, tools/install planning, content resource guards/recovery, sessions/concurrency, cached statusline, tab buffers/pickers, terminal lifecycle, project tasks/cancellation/quickfix paths, and appearance |
-| `features/` | Dashboard, cheatsheet, snippets, Python execution, project/source context,  explorer sidebar and drag and drop, automatic workspace restore, and Oil Git status |
+| `features/` | Dashboard, cheatsheet, snippets, Python execution, project/source context,  asynchronous notebook dependency checks, explorer sidebar and drag and drop, automatic workspace restore, and Oil Git status |
 | `plugins/` | Complete Lazy specification graph, plugin directory imports, and the pinned Blink capability contract |
 | `theme-picker/` | Selection, persistence, preview/cancellation, background palette sampling, disk caches, invalidation, and process races |
-| `notebook/` | Independent notebook metadata round-trips, output reduction, safe source fences, image extraction, and external-write protection |
+| `notebook/` | Independent notebook metadata round-trips, output reduction, safe source fences, image extraction, cancellation during kernel startup, and external-write protection |
 | `integration/` | Real startup/reload, completion triggers, Harpoon, and independent Jupyter smoke tests |
 
 Run an individual test by its path, for example:

@@ -1,6 +1,8 @@
 vim.opt.rtp:prepend(vim.fn.getcwd())
 vim.opt.rtp:prepend(vim.fn.getcwd() .. "/local/notebook.nvim")
-if not require("editor.tools").executable(require("config.tools").servers.ty, vim.fn.getcwd() .. "/test.ipynb") then
+if
+    not require("editor.tools").executable(require("editor.tools.catalog").servers.ty, vim.fn.getcwd() .. "/test.ipynb")
+then
     print "SKIP: ty is unavailable"
     return
 end
@@ -22,8 +24,8 @@ vim.fn.writefile({
     }),
 }, path)
 local nb = require "notebook"
-nb.setup({ recovery = false, images = false, on_refresh = require("editor.notebook_lsp").refresh })
-local lsp = require "editor.notebook_lsp"
+nb.setup({ recovery = false, images = false, on_refresh = require("features.notebook.lsp").refresh })
+local lsp = require "features.notebook.lsp"
 lsp.setup()
 local view = nb.open(path)
 local buf = nb.edit_at(view, 2)
@@ -61,7 +63,7 @@ api.nvim_buf_set_lines(first, 1, 2, false, { "    def unsaved_method(self) -> in
 nb.edit_at(view, 2)
 api.nvim_buf_set_lines(buf, 0, -1, false, { "model." })
 local response
-require("editor.notebook_completion").new():get_completions({ bufnr = buf, cursor = { 1, 6 } }, function(result)
+require("features.notebook.completion").new():get_completions({ bufnr = buf, cursor = { 1, 6 } }, function(result)
     response = result
 end)
 assert(vim.wait(5000, function()

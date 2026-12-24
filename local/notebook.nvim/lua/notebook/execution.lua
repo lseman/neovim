@@ -24,6 +24,7 @@ local sequence = 0
 local dispatch
 
 local function cancel_queue(state)
+    state.preparing = nil
     for _, item in ipairs(state.queue) do
         if not state.active or state.active.cell ~= item.cell then
             state.states[item.cell] = "queue cancelled"
@@ -65,32 +66,7 @@ local function fail(state, message)
     redraw(state)
 end
 
-local function start(state, name)
-    if state.worker and not state.worker.closed then
-        return
-    end
-    local kernel_name = name or state.kernel_name or document.kernel(state.doc)
-    local explicit = name or state.explicit_kernel
-    local interpreter = state.selected_python
-    if not interpreter and not explicit and options.kernel_python ~= false then
-        if type(options.kernel_python) == "function" then
-            interpreter = options.kernel_python(state.doc.path)
-        else
-            interpreter = options.kernel_python or kernel.project_python(state.doc.path)
-        end
-    end
-    if
-        options.before_start
-        and options.before_start({
-                path = state.doc.path,
-                kernel = kernel_name,
-                language = document.language(state.doc),
-                kernel_python = interpreter,
-            })
-            == false
-    then
-        return false
-    end
+local function launch(state, name, kernel_name, interpreter)
     state.ready, state.failed = false, false
     state.last_error = nil
     state.output_routes = {}
@@ -199,6 +175,76 @@ local function start(state, name)
     kernel_changed(state)
 end
 
+-- A deferred check belongs to one document and can be cancelled by stop or reload.
+local function prepare(state, context, proceed)
+    if options.before_start and options.before_start(context) == false then
+        return false
+    end
+    if not options.prepare_start then
+        proceed()
+        return true
+    end
+    local request = { doc = state.doc, discovery = not context.kernel }
+    state.preparing = request
+    local accepted
+    local function complete(ready)
+        if sessions[state.buf] ~= state or state.doc ~= request.doc or state.preparing ~= request then
+            return false
+        end
+        state.preparing = nil
+        accepted = ready
+        if not ready then
+            cancel_queue(state)
+            refresh(state)
+        else
+            local ok, err = pcall(proceed)
+            if not ok then
+                accepted = false
+                fail(state, err)
+            elseif request.advance then
+                request.advance()
+            end
+        end
+        return true
+    end
+    local ok, err = pcall(options.prepare_start, context, complete)
+    if not ok then
+        state.preparing = nil
+        error(err)
+    end
+    return accepted ~= false
+end
+
+local function start(state, name)
+    if state.preparing then
+        if not state.preparing.discovery then
+            return
+        end
+        state.preparing = nil
+    end
+    if state.worker and not state.worker.closed then
+        return
+    end
+    local kernel_name = name or state.kernel_name or document.kernel(state.doc)
+    local explicit = name or state.explicit_kernel
+    local interpreter = state.selected_python
+    if not interpreter and not explicit and options.kernel_python ~= false then
+        if type(options.kernel_python) == "function" then
+            interpreter = options.kernel_python(state.doc.path)
+        else
+            interpreter = options.kernel_python or kernel.project_python(state.doc.path)
+        end
+    end
+    return prepare(state, {
+        path = state.doc.path,
+        kernel = kernel_name,
+        language = document.language(state.doc),
+        kernel_python = interpreter,
+    }, function()
+        launch(state, name, kernel_name, interpreter)
+    end)
+end
+
 function dispatch(state)
     if state.active or not state.ready or #state.queue == 0 then
         return
@@ -296,13 +342,8 @@ function M.start(name)
     start(state, name ~= "" and name or nil)
 end
 
-function M.pick_kernel()
-    local state = current()
+local function discover(state)
     local doc, original_worker = state.doc, state.worker
-    assert(not state.active and #state.queue == 0, "Wait for execution to finish before switching kernels")
-    if options.before_start and options.before_start({ path = doc.path }) == false then
-        return
-    end
     kernel.discover(options.python, vim.fs.dirname(doc.path), function(specs, err)
         if sessions[state.buf] ~= state or state.doc ~= doc then
             return
@@ -394,6 +435,16 @@ function M.pick_kernel()
     end)
 end
 
+function M.pick_kernel()
+    local state = current()
+    assert(not state.active and #state.queue == 0, "Wait for execution to finish before switching kernels")
+    if not state.preparing then
+        prepare(state, { path = state.doc.path }, function()
+            discover(state)
+        end)
+    end
+end
+
 function M.interrupt()
     local state = current()
     cancel_queue(state)
@@ -453,7 +504,21 @@ function M.run_advance()
             return
         end
     end
-    -- Advance immediately; execution never steals focus when it completes.
+    -- Only advance after setup succeeds, without moving a user who navigated away.
+    if state.preparing then
+        local win, cursor = api.nvim_get_current_win(), api.nvim_win_get_cursor(0)
+        state.preparing.advance = function()
+            if
+                api.nvim_get_current_win() == win
+                and api.nvim_get_current_buf() == buf
+                and vim.deep_equal(api.nvim_win_get_cursor(0), cursor)
+                and selected(state) == index
+            then
+                focus(state, math.min(#state.doc.data.cells, index + 1))
+            end
+        end
+        return
+    end
     focus(state, math.min(#state.doc.data.cells, index + 1))
 end
 

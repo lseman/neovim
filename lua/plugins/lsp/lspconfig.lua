@@ -1,4 +1,4 @@
-local catalog = require("config.tools").servers
+local catalog = require("editor.tools.catalog").servers
 local servers, ensured = {}, {}
 for name, tool in pairs(catalog) do
     servers[#servers + 1] = name
@@ -73,7 +73,7 @@ return {
                     local client = vim.lsp.get_client_by_id(args.data.client_id)
                     if
                         client
-                        and not require("editor.buffer").is_large(args.buf)
+                        and not require("editor.buffers").is_large(args.buf)
                         and client:supports_method "textDocument/inlineCompletion"
                     then
                         vim.lsp.inline_completion.enable(true, { bufnr = args.buf })

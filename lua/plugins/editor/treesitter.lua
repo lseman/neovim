@@ -74,10 +74,9 @@ return {
                     },
                 })
 
-                local select = require "nvim-treesitter-textobjects.select"
                 local function textobj(query)
                     return function()
-                        select.select_textobject(query, "textobjects")
+                        require("nvim-treesitter-textobjects.select").select_textobject(query, "textobjects")
                     end
                 end
 
@@ -106,7 +105,7 @@ return {
                 end
 
                 -- Measure projected content, not an .ipynb file's embedded output data.
-                if require("editor.buffer").is_large(args.buf, require("editor.buffer").treesitter_bytes) then
+                if require("editor.buffers").is_large(args.buf, require("editor.buffers").treesitter_bytes) then
                     return
                 end
 
@@ -163,7 +162,10 @@ return {
                                     return
                                 end
                                 if
-                                    require("editor.buffer").is_large(bufnr, require("editor.buffer").treesitter_bytes)
+                                    require("editor.buffers").is_large(
+                                        bufnr,
+                                        require("editor.buffers").treesitter_bytes
+                                    )
                                 then
                                     return
                                 end

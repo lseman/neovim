@@ -38,7 +38,7 @@ function M.save(opts)
     then
         return false
     end
-    local snapshot = require("editor.tab_buffers").snapshot()
+    local snapshot = require("editor.buffers.tabs").snapshot()
     local count = 0
     for _, tab in ipairs(snapshot) do
         count = count + #tab.buffers
@@ -64,7 +64,7 @@ M.list = store.list
 
 function M.load(opts)
     opts = opts or {}
-    if require("editor.buffer").has_modified() then
+    if require("editor.buffers").has_modified() then
         vim.notify("Save or discard modified buffers before restoring a session.", vim.log.levels.WARN)
         return false
     end
@@ -85,7 +85,7 @@ function M.load(opts)
         api.nvim_exec_autocmds("User", { pattern = "WorkspaceLoadPre" })
         local restored, message = store.restore(item)
         assert(restored, message)
-        require("editor.tab_buffers").restore(item.metadata.tabs)
+        require("editor.buffers.tabs").restore(item.metadata.tabs)
         workspace = item.metadata.root
         api.nvim_exec_autocmds("User", {
             pattern = "WorkspaceLoadPost",

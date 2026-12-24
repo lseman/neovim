@@ -3,9 +3,24 @@ local M = {}
 local owners = {}
 
 local function lookup(mode, lhs, buffer)
+    -- maparg is indexed, but it only sees the current buffer and local maps
+    -- shadow global ones. Inspect the requested scope directly in those cases.
+    if not buffer or buffer == vim.api.nvim_get_current_buf() then
+        local map = vim.fn.maparg(lhs, mode, false, true)
+        if map.buffer == (buffer and 1 or 0) then
+            if map.rhs == "<Nop>" then
+                map.rhs = ""
+            end
+            return map
+        end
+        if buffer or not map.buffer then
+            return
+        end
+    end
+    local key = vim.keycode(lhs)
     local maps = buffer and vim.api.nvim_buf_get_keymap(buffer, mode) or vim.api.nvim_get_keymap(mode)
     for _, map in ipairs(maps) do
-        if vim.keycode(map.lhs) == vim.keycode(lhs) then
+        if vim.keycode(map.lhs) == key then
             return map
         end
     end

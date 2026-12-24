@@ -1,5 +1,8 @@
 -- Run with the full installed plugin set:
 -- nvim --headless -u ./init.lua lua/features/python/environment.lua '+luafile tests/integration/startup.lua' +qa
+assert(not package.loaded["notebook.execution"], "kernel execution should load on demand")
+assert(not package.loaded["features.cheatsheet.mappings"], "collect shortcuts on demand")
+assert(not package.loaded["nvim-treesitter-textobjects.select"], "load selection on first text object")
 local count = 0
 local group = vim.api.nvim_create_augroup("StartupSmoke", { clear = true })
 local first = vim.api.nvim_get_current_buf()
@@ -62,12 +65,12 @@ end
 for _, key in ipairs({ "<F10>", "<F11>", "<F12>" }) do
     assert(vim.fn.maparg(key, "n") == "", key .. " must stay unassigned")
 end
-local sessions, buffers = require "editor.sessions", require "editor.tab_buffers"
+local sessions, buffers = require "editor.sessions", require "editor.buffers.tabs"
 vim.o.number = false
 vim.cmd.Reload()
 assert(vim.o.number, "reload reapplies preferences")
 assert(
-    require "editor.sessions" == sessions and require "editor.tab_buffers" == buffers,
+    require "editor.sessions" == sessions and require "editor.buffers.tabs" == buffers,
     "reload preserves live module state"
 )
 local after = #vim.api.nvim_get_autocmds({})

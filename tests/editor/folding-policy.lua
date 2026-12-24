@@ -2,7 +2,7 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
 local buf = api.nvim_get_current_buf()
-local policy = require "editor.buffer"
+local policy = require "editor.buffers"
 policy.treesitter_bytes, policy.large_file_bytes = 50, 100
 vim.treesitter.stop = function() end
 local get_clients, lsp = vim.lsp.get_clients, false

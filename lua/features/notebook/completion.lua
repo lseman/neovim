@@ -8,7 +8,7 @@ function M:enabled()
 end
 
 function M:get_completions(ctx, callback)
-    local lsp = require "editor.notebook_lsp"
+    local lsp = require "features.notebook.lsp"
     return lsp.request(ctx.bufnr, ctx.cursor, "textDocument/completion", function(result)
         if not result then
             callback(lsp.empty)

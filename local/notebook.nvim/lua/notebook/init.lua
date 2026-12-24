@@ -7,13 +7,10 @@ M.history = function()
     require("notebook.inspect").history()
 end
 local api = vim.api
-local cells = require "notebook.cells"
 local document = require "notebook.document"
-local editing = require "notebook.editing"
 local images = require "notebook.images"
 local kernel = require "notebook.kernel"
 local outline = require "notebook.outline"
-local recovery = require "notebook.recovery"
 local render = require "notebook.render"
 local session = require "notebook.session"
 local status = require "notebook.status"
@@ -27,12 +24,16 @@ local refresh = session.refresh
 local close_inspectors = session.close_inspectors
 local edits_saved = session.edits_saved
 local guarded = session.guarded
-local attach_keys = require("notebook.keys").attach
-local restore = require "notebook.recovery_actions"
-local restore_preferences, restore_position = restore.restore_preferences, restore.restore_position
-local apply_recovery = restore.apply_recovery
+-- Register commands on startup, load their implementations on first use.
+local function export(module, names)
+    for _, name in ipairs(names) do
+        M[name] = function(...)
+            return require(module)[name](...)
+        end
+    end
+end
 
-for _, name in ipairs({
+export("notebook.execution", {
     "run",
     "run_all",
     "run_above",
@@ -43,21 +44,11 @@ for _, name in ipairs({
     "interrupt",
     "restart",
     "stop",
-}) do
-    M[name] = require("notebook.execution")[name]
-end
-for _, name in ipairs({ "cell_action", "undo", "redo", "apply_edits", "actions", "edit", "edit_at" }) do
-    M[name] = require("notebook.cell_editor")[name]
-end
-for _, name in ipairs({ "toggle_output", "expand_output", "clear_output", "table_view" }) do
-    M[name] = require("notebook.output_views")[name]
-end
-for _, name in ipairs({ "jump", "outline", "fold_section" }) do
-    M[name] = require("notebook.navigation")[name]
-end
-for _, name in ipairs({ "recover", "recovery_diff", "recovery_export", "recovery_discard" }) do
-    M[name] = require("notebook.recovery_actions")[name]
-end
+})
+export("notebook.cell_editor", { "cell_action", "undo", "redo", "apply_edits", "actions", "edit", "edit_at" })
+export("notebook.output_views", { "toggle_output", "expand_output", "clear_output", "table_view" })
+export("notebook.navigation", { "jump", "outline", "fold_section" })
+export("notebook.recovery_actions", { "recover", "recovery_diff", "recovery_export", "recovery_discard" })
 
 function M.save()
     local state = current()
@@ -106,6 +97,14 @@ function M.image()
 end
 
 function M.open(path, target, discard)
+    local cells = require "notebook.cells"
+    local editing = require "notebook.editing"
+    local recovery = require "notebook.recovery"
+    local attach_keys = require("notebook.keys").attach
+    local restore = require "notebook.recovery_actions"
+    local restore_preferences, restore_position = restore.restore_preferences, restore.restore_position
+    local apply_recovery = restore.apply_recovery
+
     assert(type(path) == "string" and path ~= "", "Provide a notebook path")
     local doc = document.load(path, options.max_file_bytes)
     for buf, state in pairs(sessions) do
@@ -143,6 +142,7 @@ function M.open(path, target, discard)
                     end
                 end
                 state.doc, state.states, state.queue, state.output_views = doc, {}, {}, {}
+                state.preparing = nil
                 state.execution_history = nil
                 state.history = cells.history(doc)
                 state.execution = setmetatable({}, { __mode = "k" })

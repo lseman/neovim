@@ -85,7 +85,7 @@ function M.refresh(buf, excluded)
         end
         return false
     end
-    if not require("editor.buffer").is_large(buf) then
+    if not require("editor.buffers").is_large(buf) then
         for _, spec in ipairs(specs) do
             if supports(spec[5]) then
                 for _, mode in ipairs(type(spec[1]) == "table" and spec[1] or { spec[1] }) do
@@ -98,7 +98,7 @@ function M.refresh(buf, excluded)
         end
     end
     signature.clear(buf)
-    if require("editor.buffer").is_large(buf) then
+    if require("editor.buffers").is_large(buf) then
         return
     end
     for _, client in pairs(attached) do
@@ -149,11 +149,11 @@ local function watch(client)
 end
 
 function M.attach(client, buf)
-    if require("editor.buffer").is_large(buf) then
+    if require("editor.buffers").is_large(buf) then
         suspended[buf] = suspended[buf] or {}
         suspended[buf][client.id] = client
         vim.schedule(function()
-            if api.nvim_buf_is_valid(buf) and require("editor.buffer").is_large(buf) then
+            if api.nvim_buf_is_valid(buf) and require("editor.buffers").is_large(buf) then
                 vim.lsp.buf_detach_client(buf, client.id)
             end
         end)

@@ -1,7 +1,7 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(root)
 local api = vim.api
-local policy = require "editor.buffer"
+local policy = require "editor.buffers"
 policy.large_file_bytes = 100
 vim.treesitter.stop = function() end
 vim.o.hidden = true

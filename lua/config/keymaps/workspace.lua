@@ -1,7 +1,7 @@
 local M = {}
 
 function M.setup(map)
-    local buffers = require "editor.tab_buffers"
+    local buffers = require "editor.buffers.tabs"
     local default_opts = { noremap = true, silent = true }
 
     map("n", "<leader>Ss", function()

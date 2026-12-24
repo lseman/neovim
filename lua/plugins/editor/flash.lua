@@ -30,8 +30,7 @@ return {
                 multi_line = true,
             },
             search = {
-                -- Flash's incsearch integration uses internal C symbols removed
-                -- from newer Neovim builds. Keep / and ? on native search.
+                -- Keep / and ? on native search.
                 enabled = false,
             },
             treesitter = {

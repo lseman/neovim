@@ -12,18 +12,16 @@ end
 local fail_install = false
 vim.system = function(command, _, callback)
     commands[#commands + 1] = command
-    if callback then
+    assert(callback, "dependency checks must be asynchronous")
+    if command[2] == "-c" then
+        local ready = true
+        for index = 4, #command do
+            ready = ready and (modules[command[1]] or {})[command[index]] == true
+        end
+        callback({ code = ready and 0 or 1 })
+    else
         callback({ code = fail_install and 1 or 0, stderr = fail_install and "offline" or "" })
     end
-    return {
-        wait = function()
-            local ready = true
-            for index = 4, #command do
-                ready = ready and (modules[command[1]] or {})[command[index]] == true
-            end
-            return { code = ready and 0 or 1, stderr = "missing module" }
-        end,
-    }
 end
 vim.notify = function(message)
     messages[#messages + 1] = message
@@ -34,10 +32,21 @@ vim.ui.select = function(_, opts, callback)
     prompt = { opts = opts, callback = callback }
 end
 local setup = require "config.notebook"
+local function ensure(ctx)
+    local result
+    setup.ensure(ctx, function(ready)
+        result = ready
+        return true
+    end)
+    assert(vim.wait(1000, function()
+        return result ~= nil
+    end))
+    return result
+end
 local context = { kernel = "python3", language = "python" }
-assert(setup.ensure(context) == false and prompts == 1)
+assert(ensure(context) == false and prompts == 1)
 assert(#commands == 0, "missing dependencies must not install without consent")
-assert(setup.ensure(context) == false and prompts == 1, "repeated runs share one setup prompt")
+assert(ensure(context) == false and prompts == 1, "repeated runs share one setup prompt")
 prompt.callback "Cancel"
 assert(#commands == 0)
 setup.install()
@@ -59,12 +68,23 @@ assert(
 )
 available[managed] = true
 modules[managed] = { jupyter_client = true, ipykernel = true }
-assert(setup.ensure(context))
+local ready_count = 0
+local function checked(ready)
+    assert(ready)
+    ready_count = ready_count + 1
+    return true
+end
+setup.ensure(context, checked)
+setup.ensure(context, checked)
+assert(ready_count == 0 and #commands == 3, "concurrent requests share a nonblocking probe")
+assert(vim.wait(1000, function()
+    return ready_count == 2
+end))
 local before = #commands
-assert(setup.ensure(context) and #commands == before, "successful probes are cached")
+assert(ensure(context) and #commands == before, "successful probes are cached")
 local project = "/project with spaces/.venv/bin/python"
 available[project] = true
-assert(setup.ensure({ kernel = "python3", kernel_python = project }) == false)
+assert(ensure({ kernel = "python3", kernel_python = project }) == false)
 assert(prompt.opts.prompt:find(project, 1, true))
 before = #commands
 prompt.callback "Install"
@@ -74,17 +94,17 @@ end))
 assert(#commands == before + 1, "project setup does not recreate its environment")
 assert(vim.deep_equal(commands[#commands], { "/test/uv", "pip", "install", "--python", project, "ipykernel>=6,<8" }))
 assert(
-    setup.ensure({ kernel = "julia", language = "julia", kernel_python = project }),
+    ensure({ kernel = "julia", language = "julia", kernel_python = project }),
     "non-Python kernels do not need ipykernel"
 )
 fail_install = true
-setup.ensure({ kernel = "python3", kernel_python = project })
+ensure({ kernel = "python3", kernel_python = project })
 prompt.callback "Install"
 assert(vim.wait(1000, function()
     return messages[#messages]:find("offline", 1, true)
 end))
 uv, fail_install = "", false
-setup.ensure({ kernel = "python3", kernel_python = project })
+ensure({ kernel = "python3", kernel_python = project })
 prompt.callback "Install"
 assert(vim.wait(1000, function()
     return messages[#messages]:find("installed", 1, true)

@@ -4,7 +4,7 @@ vim.opt.rtp:prepend(vim.fn.stdpath "data" .. "/lazy/snacks.nvim")
 vim.o.hidden = true
 vim.o.showtabline = 0
 local api = vim.api
-local buffers = require "editor.tab_buffers"
+local buffers = require "editor.buffers.tabs"
 buffers.setup()
 local source = require "plugins.ui.snacks"
 require("snacks").setup({ picker = { enabled = true, sources = { buffers = source.opts.picker.sources.buffers } } })

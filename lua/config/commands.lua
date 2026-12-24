@@ -19,7 +19,6 @@ function M.setup()
     })
 
     vim.api.nvim_create_user_command("Reload", function()
-        package.loaded["config.reload"] = nil
         require("config.reload").reload()
     end, {
         desc = "Reload editor configuration",

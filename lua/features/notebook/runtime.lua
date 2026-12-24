@@ -48,7 +48,7 @@ function M.hover()
             local plain = data["text/plain"]:gsub("\27%[[%d;]*m", "")
             return show(vim.split(plain, "\n", { plain = true }), "text")
         end
-        require("editor.notebook_lsp").request(buf, cursor, "textDocument/hover", function(static)
+        require("features.notebook.lsp").request(buf, cursor, "textDocument/hover", function(static)
             if not current() then
                 return
             end

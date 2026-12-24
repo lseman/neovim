@@ -7,7 +7,6 @@ init.lua                       Version gate, leaders, and bootstrap
 lua/config/                    Preferences and startup/reload wiring
   runtime.lua, reload.lua      Explicit setup order; preserve live state
   options.lua, ui.lua          Editor preferences and shared visual settings
-  tools.lua                    Language-server/formatter executable and Mason catalog
   autocmds.lua                 General editor events
   commands.lua                 Reload, health, and keymap-export commands
   keymaps/init.lua             One owner for global mapping groups
@@ -19,11 +18,19 @@ lua/config/                    Preferences and startup/reload wiring
   bootstrap.lua, lazy.lua      Plugin manager and category imports
   notebook.lua, health.lua     Jupyter bridge interpreter and health reporting
 lua/editor/                    Shared editor behavior and policy
-  buffer.lua                   Size limits and modified-buffer inspection
+  buffers/init.lua             Size limits and modified-buffer inspection
+  buffers/tabs.lua             Tab membership, safe closing, session snapshots
+  buffers/picker.lua           Snacks filtering and tab-aware deletion
+  buffers/tabline.lua          Lualine adapter
   root.lua, format.lua         Shared project-root and formatting policy
   terminal.lua                 Reusable shell/window lifecycle
-  tasks.lua                    Project commands, repeat history, cancellation, quickfix
-  tab_buffers.lua, tabline.lua Tab membership, safe closing, and Lualine adapter
+  tasks/init.lua               Project commands, cancellation, quickfix
+  tasks/discovery.lua          Named command discovery
+  tasks/history.lua            Per-project command history and persistence
+  tasks/status.lua             Elapsed time and status updates
+  tools/init.lua               Executable resolution and Mason installation
+  tools/catalog.lua            Language server and formatter definitions
+  tools/plan.lua               Tool selection, fallbacks, and availability
   statusline.lua               Cached environment/kernel labels
   folding.lua, editing.lua     Folding policy and editor conveniences
   actions.lua, mappings.lua    Editor actions and mapping ownership
@@ -34,9 +41,14 @@ lua/editor/                    Shared editor behavior and policy
   sessions/init.lua            Session lifecycle, commands, and autosave
   sessions/store.lua           Atomic storage, schema, and native session commands
 lua/features/                  Domain workflows and custom interfaces
-  dashboard.lua, cheatsheet.lua Dashboard layout and live shortcut reference
+  dashboard.lua               Dashboard layout
+  cheatsheet/                 Shortcut collection and rendering
+  notebook/lsp.lua            Notebook language server lifecycle and requests
+  notebook/source.lua         Combined Python source and cell diagnostics
+  notebook/runtime.lua        Live kernel requests and hover
+  notebook/*completion.lua    Blink sources for static and runtime results
   snippets.lua                 Explicit snippet loaders and cleanup
-  python/                     Execution, history, project context, and environment
+  python/                     Commands, execution, history, context, and environment
   oil/git.lua                  Git status, caching, and signs
   startup.lua                  Start classification and automatic session restore
   explorer/                    Sidebar lifecycle, its session state, drag and drop
@@ -71,7 +83,11 @@ interpreter and optional rendering dependencies; the Python bridge uses
 editors, preserving the original notebook object for explicit saves. This is the
 direct reader for `.ipynb` files. No Jupytext, Quarto, Molten, Otter, or Python
 remote-plugin host is used. `config/notebook.lua` selects the ordinary bridge
-interpreter; the plugin discovers project kernels independently.
+interpreter and checks imports asynchronously. The plugin discovers project kernels independently.
+Concurrent requests for the same interpreter and imports share one probe. Successful results
+are cached for 30 seconds. Stopping, closing, or reloading the notebook invalidates pending
+execution. Commands and the file reader register at startup, while execution, navigation,
+and output inspection load on demand.
 Cell transactions and bounded undo/redo live in `notebook/cells.lua`.
 `notebook/editing.lua` rebinds editors and transient display references by cell
 identity after structural changes; `notebook/status.lua` owns clocks and view-only
@@ -162,7 +178,9 @@ surrounding character to wrap the selection. `gsf`/`gsF` find surroundings and
 
 ## Startup, reload, and shared state
 
-Startup disables stale remote-plugin manifests and bootstraps Lazy before loading editor options and plugins. Modules that register editor commands, mappings, or autocommands expose an explicit `setup()` entry point called by startup and reload; requiring those configuration modules alone does not install callbacks. Live runtime state stays in the feature/editor modules. `config/runtime.lua` owns editor setup ordering; reload refreshes configuration and mappings while keeping those stateful module instances. Plugin-specific initialization stays with its specification. LSP attachment uses one `LspAttach` handler.
+After bootstrap, `config/runtime.lua` applies editor preferences before loading Lazy. It then sets up events, editor modules, features, and finally mappings and commands. Each phase reports failures by module. Plugin initialization runs once.
+
+On reload, the dispatcher refreshes configuration modules, keymap groups, and editor actions. The UI module refreshes its contents in place so existing callbacks see the new preferences. Editor and feature modules retain their state, including live jobs, terminals, and session data. Restart after moving files or changing a stateful module. Mapping ownership uses direct lookups where possible and checks the original scope when a local binding hides a global shortcut.
 
 The local `theme-picker` plugin restores the saved theme before other UI plugins load; its picker UI loads only when opened. `<leader>uC` opens the picker, with preview, cancellation, and persistent selection. Cold openings display immediately with provisional swatches; a background Neovim samples the real palettes without changing the live editor. Swatches are saved under `stdpath("cache")/theme-picker/` for later sessions. Theme script timestamps, plugin locks, UI/highlight/sampler source, Neovim version, and background preference invalidate cached data. Run `:ThemePaletteRefresh` after changing theme setup options or dependent theme modules that are not tracked by those inputs. Existing saved selections are retained. Snacks loads at startup so its dashboard and big-file hooks can observe the first buffer.
 

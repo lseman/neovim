@@ -49,7 +49,8 @@ function M.add(root, available)
         local python = require("features.python.context").resolve(file "pyproject.toml").executable
         local prefix = vim.fn.shellescape(python) .. " -m "
         add("python:pytest", prefix .. "pytest")
-        local ty = require("editor.tools").executable(require("config.tools").servers.ty, file "pyproject.toml") or "ty"
+        local ty = require("editor.tools").executable(require("editor.tools.catalog").servers.ty, file "pyproject.toml")
+            or "ty"
         add("python:ty:check", {
             command = vim.fn.shellescape(ty) .. " check --output-format concise --python " .. vim.fn.shellescape(
                 python

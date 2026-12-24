@@ -8,7 +8,7 @@ function M:enabled()
 end
 
 function M:get_completions(ctx, callback)
-    local runtime = require "editor.notebook_runtime"
+    local runtime = require "features.notebook.runtime"
     return runtime.request(ctx.bufnr, ctx.cursor, "complete", function(result, prefix, row)
         local items = {}
         if result and type(result.matches) == "table" then

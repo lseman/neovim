@@ -12,26 +12,40 @@ local function notify(message, level)
 end
 
 -- Probe the actual interpreter rather than relying on a `jupyter` command on PATH.
-function M.check(python, modules)
+local pending = {}
+local function check(python, modules, done)
     if not python or python == "" or vim.fn.executable(python) ~= 1 then
-        return false, "Python is unavailable"
+        return done(false)
     end
     local key = python .. "\0" .. table.concat(modules, ",")
     if checked[key] and vim.uv.now() - checked[key] < 30000 then
-        return true
+        return done(true)
     end
+    if pending[key] then
+        table.insert(pending[key], done)
+        return
+    end
+    pending[key] = { done }
     local command = {
         python,
         "-c",
         "import importlib, sys; [importlib.import_module(m) for m in sys.argv[1:]]",
     }
     vim.list_extend(command, modules)
-    local result = vim.system(command, { text = true, timeout = 5000 }):wait()
-    if result.code == 0 then
-        checked[key] = vim.uv.now()
-        return true
+    local function finish(result)
+        local callbacks = pending[key]
+        pending[key] = nil
+        if result.code == 0 then
+            checked[key] = vim.uv.now()
+        end
+        for _, callback in ipairs(callbacks) do
+            callback(result.code == 0)
+        end
     end
-    return false, vim.trim(result.stderr or "")
+    local ok = pcall(vim.system, command, { text = true, timeout = 5000 }, vim.schedule_wrap(finish))
+    if not ok then
+        finish({ code = 1 })
+    end
 end
 
 local function offer(python, project)
@@ -111,27 +125,36 @@ function M.python()
 end
 
 function M.install()
-    if M.check(managed_python(), { "jupyter_client", "ipykernel" }) then
-        return notify("Notebook runtime is ready: " .. managed_python())
-    end
-    offer(managed_python(), false)
+    check(managed_python(), { "jupyter_client", "ipykernel" }, function(ready)
+        if ready then
+            notify("Notebook runtime is ready: " .. managed_python())
+        else
+            offer(managed_python(), false)
+        end
+    end)
 end
 
-function M.ensure(context)
+function M.ensure(context, done)
     local modules = { "jupyter_client" }
     local python_kernel = context.kernel == "python3" or context.language == "python"
     if context.kernel == "python3" and not context.kernel_python then
         modules[#modules + 1] = "ipykernel"
     end
-    if not M.check(M.python(), modules) then
-        offer(managed_python(), false)
-        return false
-    end
-    if python_kernel and context.kernel_python and not M.check(context.kernel_python, { "ipykernel" }) then
-        offer(context.kernel_python, true)
-        return false
-    end
-    return true
+    check(M.python(), modules, function(ready)
+        if not ready then
+            if done(false) then
+                offer(managed_python(), false)
+            end
+        elseif python_kernel and context.kernel_python then
+            check(context.kernel_python, { "ipykernel" }, function(installed)
+                if done(installed) and not installed then
+                    offer(context.kernel_python, true)
+                end
+            end)
+        else
+            done(true)
+        end
+    end)
 end
 
 return M
