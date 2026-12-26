@@ -174,6 +174,7 @@ Only run tasks in projects you trust. Configured names take precedence.
 | --- | --- |
 | Makefile, makefile, GNUmakefile | `make:build` for a simple literal target |
 | justfile, Justfile, .justfile | `just:lint` for a recipe without parameters |
+| CMakeLists.txt | `cmake:configure`, `cmake:build`, `cmake:test`, using the `build` directory |
 | Cargo.toml | `cargo:check`, `cargo:test`, `cargo:build`, `cargo:fmt`, `cargo:clippy` |
 | ty.toml, pyproject.toml, setup.py, setup.cfg, pytest.ini | `python:ty:check`, `python:pytest`, `python:ruff:check`, `python:ruff:format-check` |
 

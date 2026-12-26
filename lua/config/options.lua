@@ -139,7 +139,7 @@ function M.setup(reload)
         vim.opt.grepformat = "%f:%l:%c:%m,%f:%l:%m"
     end
 
-    vim.opt.diffopt:append "linematch:60"
+    vim.opt.diffopt:append({ "linematch:60", "algorithm:histogram" })
     vim.opt.shortmess:append "Ic"
     vim.opt.sessionoptions:append "globals"
 

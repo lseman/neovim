@@ -13,6 +13,7 @@ return {
             ensure = true,
         },
         clangd = { command = "clangd", package = "clangd" },
+        rust_analyzer = { command = "rust-analyzer", package = "rust-analyzer" },
         vhdl_ls = { command = "vhdl_ls", package = "rust_hdl" },
     },
     formatters = {
@@ -31,6 +32,7 @@ return {
         ["google-java-format"] = { command = "google-java-format", package = "google-java-format" },
         ["cmake-format"] = { command = "cmake-format", package = "cmakelang", project = "python" },
         goimports = { command = "goimports", package = "goimports" },
+        rustfmt = { command = "rustfmt" }, -- Supplied by the Rust toolchain.
         gofmt = { command = "gofmt" }, -- Supplied by the Go toolchain, not Mason.
     },
 }

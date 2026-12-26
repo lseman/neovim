@@ -158,6 +158,7 @@ vim.lsp.config = setmetatable({
     clangd = { filetypes = { "c", "cpp" } },
     biome = { filetypes = { "javascript", "typescript" } },
     vhdl_ls = { filetypes = { "vhdl" } },
+    rust_analyzer = { filetypes = { "rust" } },
 }, {
     __call = function(configs, name, opts)
         configs[name] = vim.tbl_deep_extend("force", configs[name] or {}, opts)

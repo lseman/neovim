@@ -1,6 +1,18 @@
 local M = {}
 local busy = false
 
+-- Rustup installs a proxy for every tool, including components it does not have.
+local function usable(path, dir)
+    local target = vim.uv.fs_realpath(path)
+    if not target or vim.fs.basename(target) ~= "rustup" then
+        return true
+    end
+    -- Toolchain overrides depend on the directory.
+    local cwd = vim.fn.isdirectory(dir) == 1 and dir or nil
+    local ok, process = pcall(vim.system, { target, "which", vim.fs.basename(path) }, { cwd = cwd })
+    return ok and process:wait(2000).code == 0
+end
+
 function M.executable(tool, source)
     local path = type(source) == "string" and source or vim.api.nvim_buf_get_name(source or 0)
     local dir = path ~= "" and vim.fs.dirname(vim.fn.fnamemodify(path, ":p")) or vim.fn.getcwd()
@@ -19,7 +31,7 @@ function M.executable(tool, source)
         end
     end
     local found = vim.fn.exepath(tool.command)
-    if found ~= "" then
+    if found ~= "" and usable(found, dir) then
         return found, "PATH"
     end
     local settings = package.loaded["mason.settings"]

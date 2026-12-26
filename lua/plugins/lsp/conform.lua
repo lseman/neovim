@@ -85,6 +85,7 @@ return {
 
             cpp = { "clang-format" },
             c = { "clang-format" },
+            rust = { "rustfmt" },
             java = { "google-java-format" },
             cmake = { "cmake-format" },
 

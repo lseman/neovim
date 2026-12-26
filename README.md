@@ -70,6 +70,24 @@ install missing tools via Mason. Project-local binaries take priority.
 Use `:TaskRun python:ty:check` for project-wide type checking in a Python project.
 Space `jq` reopens the results.
 
+### Rust
+
+rust-analyzer checks with Clippy, and rustfmt formats on save. If `:ToolsInfo` reports
+`rust-analyzer` as missing, run `rustup component add rust-analyzer` or `:ToolsInstall`.
+
+### Python tests
+
+Space `pn` runs the pytest function, method, or class at the cursor, and Space `pN`
+runs the file. Space `Dt` debugs the test at the cursor. Tests use the project's
+interpreter, which needs `pytest`.
+
+### C, C++, and Rust debugging
+
+These use GDB's built-in debug adapter (GDB 14 or newer), with no extra adapter to
+install. Space `Dc` offers to launch an executable, launch it with arguments, or
+attach to a process. Build with debug symbols first. In CMake projects, `:CMakeDebug`
+builds the selected target and starts the debugger.
+
 ### Python debugging
 
 Open a saved Python file. Press Space `Db` on a line to toggle a breakpoint,
@@ -84,6 +102,9 @@ adapter environment. The debugger loads on first use.
 | Step over / into / out | `Dn` / `Di` / `Do` |
 | Toggle variables / watch expression under cursor | `Dv` / `Dw` |
 | Inspect expression / toggle REPL | `Dh` / `Dr` |
+| Run to cursor / conditional breakpoint | `DC` / `DB` |
+| Go to calling / called frame | `Du` / `Dd` |
+| Repeat last debug session | `Dl` |
 | End session | `Dx` |
 
 ### Project tasks
@@ -132,6 +153,7 @@ code. Changed files get a recovery comparison and separate export. See the
 | Editing | Treesitter, mini.surround, mini.map, Grug Far, TODO comments, render-markdown, Nabla, Kulala |
 | Completion | blink.cmp, LuaSnip, nvim-autopairs |
 | Language tooling | nvim-lspconfig, Mason, lazydev, Conform; local rename/signature helpers |
+| Debugging | nvim-dap with debugpy and GDB |
 | AI | Copilot through native LSP inline completion |
 | Git | Gitsigns and Snacks Git/Lazygit integrations |
 | Notebooks | Local notebook.nvim: direct `.ipynb` rendering, cell editing, and Jupyter execution |

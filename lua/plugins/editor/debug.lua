@@ -19,11 +19,57 @@ return {
     },
     keys = {
         { "<leader>Db", "<cmd>DapToggleBreakpoint<CR>", desc = "Toggle breakpoint" },
+        {
+            "<leader>DB",
+            function()
+                vim.ui.input({ prompt = "Break when: " }, function(condition)
+                    if condition and condition ~= "" then
+                        require("dap").set_breakpoint(condition)
+                    end
+                end)
+            end,
+            desc = "Conditional breakpoint",
+        },
         { "<leader>Dc", "<cmd>DapContinue<CR>", desc = "Start or continue debugging" },
         { "<leader>Dn", "<cmd>DapStepOver<CR>", desc = "Step over" },
         { "<leader>Di", "<cmd>DapStepInto<CR>", desc = "Step into" },
         { "<leader>Do", "<cmd>DapStepOut<CR>", desc = "Step out" },
         { "<leader>Dx", "<cmd>DapTerminate<CR>", desc = "Stop debugging" },
+        {
+            "<leader>DC",
+            function()
+                require("dap").run_to_cursor()
+            end,
+            desc = "Run to cursor",
+        },
+        {
+            "<leader>Dl",
+            function()
+                require("dap").run_last()
+            end,
+            desc = "Repeat last debug session",
+        },
+        {
+            "<leader>Dt",
+            function()
+                require("features.debug").python_test()
+            end,
+            desc = "Debug Python test at cursor",
+        },
+        {
+            "<leader>Du",
+            function()
+                require("dap").up()
+            end,
+            desc = "Go to calling frame",
+        },
+        {
+            "<leader>Dd",
+            function()
+                require("dap").down()
+            end,
+            desc = "Go to called frame",
+        },
         { "<leader>Dr", "<cmd>DapToggleRepl<CR>", desc = "Toggle debug REPL" },
         {
             "<leader>Dh",
@@ -54,43 +100,6 @@ return {
         },
     },
     config = function()
-        local dap = require "dap"
-        local function context()
-            return require("features.python.context").resolve(0)
-        end
-        dap.adapters.python = function(callback, config)
-            -- The adapter can live outside the project's Python environment.
-            local managed = vim.fs.joinpath(vim.fn.stdpath "data", "notebook-python")
-            local bridge = vim.fs.joinpath(managed, "bin", "python")
-            local python = vim.g.debugpy_python
-            if
-                not python
-                and vim.fn.executable(bridge) == 1
-                and vim.fn.globpath(managed, "lib/python*/site-packages/debugpy/adapter/__main__.py") ~= ""
-            then
-                python = bridge
-            end
-            callback({
-                type = "executable",
-                command = python or config.pythonPath or context().executable,
-                args = { "-m", "debugpy.adapter" },
-            })
-        end
-        dap.configurations.python = {
-            {
-                type = "python",
-                request = "launch",
-                name = "Python: current file",
-                program = "${file}",
-                cwd = function()
-                    return context().root
-                end,
-                pythonPath = function()
-                    return context().executable
-                end,
-                console = "internalConsole",
-                justMyCode = true,
-            },
-        }
+        require("features.debug").setup()
     end,
 }

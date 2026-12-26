@@ -35,6 +35,12 @@ nvim --headless -u NONE -i NONE -l tests/integration/python-lsp.lua
 nvim --headless -u NONE -i NONE -l tests/integration/notebook-intelligence.lua
 ```
 
+With GDB 14+ and a C++ compiler, check native debugging:
+
+```sh
+nvim --headless -u NONE -i NONE -l tests/integration/debug-native.lua
+```
+
 The editor LSP tests use mock clients with real buffers, windows, commands, and events. They cover capability unions, dynamic registration/removal, rapid reattachment, user mapping preservation, UTF-16 rename positions, stale responses, and signature triggers. Notebook model checks do not launch Jupyter.
 
 The session tests save and restore in fresh Neovim processes. They cover tabs, splits, hidden/shared buffers, root overrides, dirty-buffer protection, simultaneous writers, failed publication, staging cleanup, and legacy sidecar restoration. Python/project checks run real local shell jobs in temporary environments and verify environment isolation, literal quoting, history/repeat, and interpreter selection.

@@ -16,6 +16,16 @@ function M.setup()
     map("n", "<leader>pa", runner.run_with_args, {
         desc = "Run with args",
     })
+    map("n", "<leader>pn", function()
+        runner.run_test()
+    end, {
+        desc = "Run test at cursor",
+    })
+    map("n", "<leader>pN", function()
+        runner.run_test "file"
+    end, {
+        desc = "Run tests in file",
+    })
     map("n", "<leader>pi", runner.run_interactive, {
         desc = "Python interactive",
     })

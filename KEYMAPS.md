@@ -20,13 +20,19 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;?k</code> | Keymaps | global |
 | <code>&lt;leader&gt;?p</code> | Plugin Spec Search | global |
 | <code>&lt;leader&gt;?s</code> | Open keymap cheatsheet | global |
+| <code>&lt;leader&gt;DB</code> | Conditional breakpoint | global |
+| <code>&lt;leader&gt;DC</code> | Run to cursor | global |
 | <code>&lt;leader&gt;Db</code> | Toggle breakpoint | global |
 | <code>&lt;leader&gt;Dc</code> | Start or continue debugging | global |
+| <code>&lt;leader&gt;Dd</code> | Go to called frame | global |
 | <code>&lt;leader&gt;Dh</code> | Inspect expression | global |
 | <code>&lt;leader&gt;Di</code> | Step into | global |
+| <code>&lt;leader&gt;Dl</code> | Repeat last debug session | global |
 | <code>&lt;leader&gt;Dn</code> | Step over | global |
 | <code>&lt;leader&gt;Do</code> | Step out | global |
 | <code>&lt;leader&gt;Dr</code> | Toggle debug REPL | global |
+| <code>&lt;leader&gt;Dt</code> | Debug Python test at cursor | global |
+| <code>&lt;leader&gt;Du</code> | Go to calling frame | global |
 | <code>&lt;leader&gt;Dv</code> | Toggle debug variables | global |
 | <code>&lt;leader&gt;Dw</code> | Toggle watch under cursor | global |
 | <code>&lt;leader&gt;Dx</code> | Stop debugging | global |
@@ -45,6 +51,8 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;bh</code> | Previous buffer | global |
 | <code>&lt;leader&gt;bl</code> | Next buffer | global |
 | <code>&lt;leader&gt;bn</code> | New buffer | global |
+| <code>&lt;leader&gt;c&lt;</code> | Move argument left | global |
+| <code>&lt;leader&gt;c&gt;</code> | Move argument right | global |
 | <code>&lt;leader&gt;cS</code> | Workspace Symbols | global |
 | <code>&lt;leader&gt;ce</code> | Edit notebook cell | buffer |
 | <code>&lt;leader&gt;cf</code> | Format buffer (Conform) | global |
@@ -121,10 +129,12 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>&lt;leader&gt;nd</code> | Dismiss all notifications | global |
 | <code>&lt;leader&gt;nh</code> | Notification History | global |
 | <code>&lt;leader&gt;nn</code> | Notifications | global |
+| <code>&lt;leader&gt;pN</code> | Run tests in file | global |
 | <code>&lt;leader&gt;pR</code> | Repeat last run | global |
 | <code>&lt;leader&gt;pa</code> | Run with args | global |
 | <code>&lt;leader&gt;ph</code> | Run from history | global |
 | <code>&lt;leader&gt;pi</code> | Python interactive | global |
+| <code>&lt;leader&gt;pn</code> | Run test at cursor | global |
 | <code>&lt;leader&gt;pr</code> | Run Python file | global |
 | <code>&lt;leader&gt;pt</code> | Toggle Python terminal | global |
 | <code>&lt;leader&gt;qQ</code> | Quit All | global |
@@ -237,6 +247,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>[B</code> | :brewind | global |
 | <code>[C</code> | Jump to Treesitter Context | global |
 | <code>[D</code> | Jump to the first diagnostic in the current buffer | global |
+| <code>[F</code> | Previous function end | global |
 | <code>[L</code> | :lrewind | global |
 | <code>[Q</code> | :crewind | global |
 | <code>[T</code> | :trewind | global |
@@ -245,6 +256,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>[c</code> | Previous notebook cell | buffer |
 | <code>[d</code> | Previous diagnostic | global |
 | <code>[e</code> | Previous error | global |
+| <code>[f</code> | Previous function | global |
 | <code>[l</code> | Previous location | global |
 | <code>[q</code> | Previous quickfix | global |
 | <code>[t</code> | Previous todo comment | global |
@@ -256,6 +268,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>]A</code> | :last | global |
 | <code>]B</code> | :blast | global |
 | <code>]D</code> | Jump to the last diagnostic in the current buffer | global |
+| <code>]F</code> | Next function end | global |
 | <code>]L</code> | :llast | global |
 | <code>]Q</code> | :clast | global |
 | <code>]T</code> | :tlast | global |
@@ -264,6 +277,7 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>]c</code> | Next notebook cell | buffer |
 | <code>]d</code> | Next diagnostic | global |
 | <code>]e</code> | Next error | global |
+| <code>]f</code> | Next function | global |
 | <code>]l</code> | Next location | global |
 | <code>]q</code> | Next quickfix | global |
 | <code>]t</code> | Next todo comment | global |
@@ -326,16 +340,22 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | <code>@</code> | :help v_@-default | global |
 | <code>R</code> | Treesitter Search | global |
 | <code>S</code> | Flash Treesitter | global |
+| <code>[F</code> | Previous function end | global |
 | <code>[N</code> | Select previous sibling node | global |
+| <code>[f</code> | Previous function | global |
 | <code>[n</code> | Select previous node | global |
+| <code>]F</code> | Next function end | global |
 | <code>]N</code> | Select next sibling node | global |
+| <code>]f</code> | Next function | global |
 | <code>]n</code> | Select next node | global |
+| <code>aa</code> | Around argument | global |
 | <code>ac</code> | Around class | global |
 | <code>af</code> | Around function | global |
 | <code>an</code> | Select parent (outer) node | global |
 | <code>gc</code> | Toggle comment | global |
 | <code>gsa</code> | Add surrounding | global |
 | <code>gx</code> | Opens filepath or URI under cursor with the system handler (file explorer, web browser, …) | global |
+| <code>ia</code> | Inside argument | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
 | <code>in</code> | Select child (inner) node | global |
@@ -365,10 +385,16 @@ Lazy plugin shortcuts appear before loading; filetype-specific mappings appear w
 | --- | --- | --- |
 | <code>R</code> | Treesitter Search | global |
 | <code>S</code> | Flash Treesitter | global |
+| <code>[F</code> | Previous function end | global |
+| <code>[f</code> | Previous function | global |
+| <code>]F</code> | Next function end | global |
+| <code>]f</code> | Next function | global |
+| <code>aa</code> | Around argument | global |
 | <code>ac</code> | Around class | global |
 | <code>af</code> | Around function | global |
 | <code>an</code> | Select parent (outer) node | global |
 | <code>gc</code> | Comment textobject | global |
+| <code>ia</code> | Inside argument | global |
 | <code>ic</code> | Inside class | global |
 | <code>if</code> | Inside function | global |
 | <code>in</code> | Select child (inner) node | global |

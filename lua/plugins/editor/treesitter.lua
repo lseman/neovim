@@ -84,6 +84,42 @@ return {
                 vim.keymap.set({ "x", "o" }, "if", textobj "@function.inner", { desc = "Inside function" })
                 vim.keymap.set({ "x", "o" }, "ac", textobj "@class.outer", { desc = "Around class" })
                 vim.keymap.set({ "x", "o" }, "ic", textobj "@class.inner", { desc = "Inside class" })
+                vim.keymap.set({ "x", "o" }, "aa", textobj "@parameter.outer", { desc = "Around argument" })
+                vim.keymap.set({ "x", "o" }, "ia", textobj "@parameter.inner", { desc = "Inside argument" })
+
+                -- The plugin applies counts itself and raises errors without a parser.
+                local function call(module, action, query)
+                    return function()
+                        if vim.treesitter.get_parser(0, nil, { error = false }) then
+                            require("nvim-treesitter-textobjects." .. module)[action](query, "textobjects")
+                        end
+                    end
+                end
+                for key, motion in pairs({
+                    ["]f"] = { "goto_next_start", "Next function" },
+                    ["[f"] = { "goto_previous_start", "Previous function" },
+                    ["]F"] = { "goto_next_end", "Next function end" },
+                    ["[F"] = { "goto_previous_end", "Previous function end" },
+                }) do
+                    vim.keymap.set(
+                        { "n", "x", "o" },
+                        key,
+                        call("move", motion[1], "@function.outer"),
+                        { desc = motion[2] }
+                    )
+                end
+                vim.keymap.set(
+                    "n",
+                    "<leader>c>",
+                    call("swap", "swap_next", "@parameter.inner"),
+                    { desc = "Move argument right" }
+                )
+                vim.keymap.set(
+                    "n",
+                    "<leader>c<",
+                    call("swap", "swap_previous", "@parameter.inner"),
+                    { desc = "Move argument left" }
+                )
             end,
         },
     },

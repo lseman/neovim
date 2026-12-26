@@ -34,6 +34,12 @@ function M.add(root, available)
     end
     recipes({ "GNUmakefile", "makefile", "Makefile" }, "make", "^([%w_][%w_.%-]*)%s*:")
     recipes({ "justfile", "Justfile", ".justfile" }, "just", "^@?([%a_][%w_%-]*)%s*:")
+    if exists "CMakeLists.txt" then
+        -- Same build directory and compile database as :CMakeGenerate.
+        add("cmake:configure", "cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=1")
+        add("cmake:build", "cmake --build build --parallel " .. vim.uv.available_parallelism())
+        add("cmake:test", "ctest --test-dir build --output-on-failure")
+    end
     if exists "Cargo.toml" then
         for _, task in ipairs({ "build", "check", "test", "clippy", "fmt" }) do
             add("cargo:" .. task, "cargo " .. task)

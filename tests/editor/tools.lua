@@ -34,6 +34,22 @@ assert(found.ruff.path == dir .. "/project/.venv/bin/ruff" and #found.ruff.roles
 assert(found.biome.path == dir .. "/project/node_modules/.bin/biome")
 assert(found.prettier.status == "available" and found.prettierd.status == "fallback")
 assert(found.gofmt.status == "manual")
+-- A rustup proxy counts only when its toolchain contains the component.
+vim.fn.writefile({ "#!/bin/sh", '[ "$1 $2" = "which rustfmt" ]' }, dir .. "/rustup")
+vim.fn.setfperm(dir .. "/rustup", "rwx------")
+for _, name in ipairs({ "rustfmt", "rust-analyzer" }) do
+    assert(vim.uv.fs_symlink(dir .. "/rustup", dir .. "/system/" .. name))
+end
+local exepath = vim.fn.exepath
+vim.fn.exepath = function(name)
+    return name:match "^rust" and dir .. "/system/" .. name or exepath(name)
+end
+assert(tools.executable({ command = "rustfmt" }) == dir .. "/system/rustfmt")
+assert(not tools.executable({ command = "rust-analyzer" }), "a proxy without its component is unusable")
+executable(dir .. "/data/mason/bin/rust-analyzer")
+assert(select(2, tools.executable({ command = "rust-analyzer" })) == "Mason", "Mason replaces a dead proxy")
+vim.fn.delete(dir .. "/data/mason/bin/rust-analyzer")
+vim.fn.exepath = exepath
 -- Exercise the same Conform setup and native RPC transport used in normal startup.
 vim.opt.rtp:prepend(stdpath "data" .. "/lazy/conform.nvim")
 local conform_spec = require "plugins.lsp.conform"

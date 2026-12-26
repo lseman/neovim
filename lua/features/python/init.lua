@@ -82,7 +82,26 @@ local function save_source(buf)
     return true
 end
 
+function M.save(buf)
+    return save_source(buf == 0 and vim.api.nvim_get_current_buf() or buf)
+end
+
 -- Execution
+-- Run the pytest test or class at the cursor; scope "file" runs the whole file.
+function M.run_test(scope)
+    if vim.bo.filetype ~= "python" then
+        return notify("Tests run from Python buffers", vim.log.levels.WARN)
+    end
+    local target = require("features.python.pytest").target(0, scope)
+    if not target or not M.save(0) then
+        return
+    end
+    local execution_context = context.resolve(0, M.config.python_cmd)
+    local cmd =
+        string.format("%s -m pytest %s", vim.fn.shellescape(execution_context.executable), vim.fn.shellescape(target))
+    execute(cmd, "Testing: " .. vim.fs.basename(target), execution_context)
+end
+
 function M.run_file(path)
     path = path or vim.api.nvim_buf_get_name(0)
     if path == "" then

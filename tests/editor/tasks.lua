@@ -136,6 +136,7 @@ vim.fn.delete(child)
 vim.fn.writefile({ "build:", "VAR := value", ".PHONY: build", "test: build" }, project .. "/Makefile")
 vim.fn.writefile({ "lint:", "var := 'x'", "deploy target:" }, project .. "/justfile")
 vim.fn.writefile({}, project .. "/Cargo.toml")
+vim.fn.writefile({}, project .. "/CMakeLists.txt")
 vim.fn.writefile({}, project .. "/pyproject.toml")
 local found = vim.fn.getcompletion("TaskRun ", "cmdline")
 for _, task in ipairs({
@@ -143,6 +144,9 @@ for _, task in ipairs({
     "make:test",
     "just:lint",
     "cargo:check",
+    "cmake:configure",
+    "cmake:build",
+    "cmake:test",
     "python:ty:check",
     "python:pytest",
     "python:ruff:check",

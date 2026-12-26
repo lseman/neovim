@@ -43,7 +43,7 @@ end
 assert(#Snacks.picker.get({ source = "explorer" }) == 0, "file startup must not open the explorer")
 assert(vim.api.nvim_get_current_buf() == first, "the explorer must not take focus")
 assert(vim.lsp.config.clangd.offset_encoding == "utf-16")
-for _, server in ipairs({ "ty", "ruff", "clangd", "lua_ls", "biome", "vhdl_ls", "copilot" }) do
+for _, server in ipairs({ "ty", "ruff", "clangd", "rust_analyzer", "lua_ls", "biome", "vhdl_ls", "copilot" }) do
     assert(
         type(vim.lsp.config[server].cmd) == "function",
         server .. " must resolve its executable per project at launch"
